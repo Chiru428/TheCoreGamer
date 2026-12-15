@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheCoreGamer — Homepage Redesign Mockup</title>
+<style>
+:root{
+  --bg:#0a0e13; --bg2:#10161d; --bg3:#161e27; --line:#1f2a36;
+  --text:#e8edf2; --muted:#8a97a6; --strong:#fff;
+  --accent:#19d68a; --accent-d:#0f9f66; --hot:#ff4d4f; --warn:#ffb020; --blue:#3b82f6;
+  --r:10px;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+img,svg{display:block}
+
+/* placeholder art (swap for real <Image> thumbnails) */
+.ph{background:linear-gradient(135deg,var(--a,#26324a),var(--b,#0d1320));position:relative;overflow:hidden}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 0%,rgba(255,255,255,.10),transparent 55%)}
+
+/* ---------- header ---------- */
+.ticker{background:var(--bg2);border-bottom:1px solid var(--line);font-size:12.5px;overflow:hidden}
+.ticker .wrap{display:flex;align-items:center;gap:14px;height:34px}
+.ticker b{background:var(--hot);color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;letter-spacing:.08em;flex:none}
+.ticker .track{white-space:nowrap;overflow:hidden;flex:1;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.ticker .track span{display:inline-block;padding-left:100%;animation:tick 45s linear infinite;color:var(--muted)}
+.ticker .track span i{font-style:normal;color:var(--text);margin:0 22px 0 0}
+.ticker .track span em{color:var(--accent);font-style:normal;margin-right:22px}
+@keyframes tick{to{transform:translateX(-100%)}}
+header{position:sticky;top:0;z-index:50;background:rgba(10,14,19,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;height:62px;gap:34px}
+.logo{font-weight:900;letter-spacing:.04em;font-size:21px;color:var(--strong)}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:26px;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+nav a:hover,nav a.on{color:var(--strong)}
+.hdr-r{margin-left:auto;display:flex;gap:14px;align-items:center}
+.search{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--muted);min-width:230px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#04130c;font-weight:800;border-radius:8px;padding:9px 16px;font-size:13px;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.1)}
+
+/* ---------- section scaffolding ---------- */
+section{padding:46px 0 6px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap}
+.sec-h h2{font-size:22px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;color:var(--strong);display:flex;align-items:center;gap:12px}
+.sec-h h2::before{content:"";width:5px;height:24px;border-radius:3px;background:var(--bar,var(--accent))}
+.sec-h .more{font-size:13px;font-weight:700;color:var(--accent)}
+.sec-h .more:hover{text-decoration:underline}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tc,var(--accent))}
+.meta{font-size:12px;color:var(--muted)}
+.card h3{font-size:16px;line-height:1.3;color:var(--strong);font-weight:700;margin:6px 0 6px}
+.card:hover h3{color:var(--accent)}
+.card .thumb{border-radius:var(--r);aspect-ratio:16/9;transition:transform .35s}
+.card:hover .thumb{transform:scale(1.02)}
+.card .thumb-w{border-radius:var(--r);overflow:hidden}
+
+/* ---------- quick nav ---------- */
+.quick{position:sticky;top:62px;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.quick .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--strong);border-color:#2c3b4c}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#04130c}
+
+/* ---------- 1 hero ---------- */
+.hero{padding-top:26px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px}
+.feature{position:relative;border-radius:14px;overflow:hidden;min-height:480px;display:flex;align-items:flex-end}
+.feature .ph{position:absolute;inset:0}
+.feature::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 30%,rgba(5,8,12,.92))}
+.feature .in{position:relative;z-index:2;padding:30px;max-width:760px}
+.feature h1{font-size:34px;line-height:1.15;color:#fff;margin:10px 0;font-weight:900}
+.feature p{color:#c3cdd8;max-width:620px}
+.pill{display:inline-block;background:var(--hot);color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;padding:3px 9px;border-radius:5px;text-transform:uppercase}
+.pill.g{background:var(--accent);color:#04130c}
+.top{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px}
+.top h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.top a{display:grid;grid-template-columns:30px 1fr 74px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.top a:first-of-type{border-top:0}
+.top .n{font-size:24px;font-weight:900;color:#2b394a}
+.top a:hover .n{color:var(--accent)}
+.top .t{font-size:14px;font-weight:700;color:var(--strong);line-height:1.3}
+.top .th{width:74px;height:52px;border-radius:8px}
+
+/* ---------- 2 just in (scroll strip) ---------- */
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#2b394a transparent}
+.strip .card{scroll-snap-align:start}
+
+/* ---------- 3 reviews ---------- */
+.rv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rv{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.2s}
+.rv:hover{transform:translateY(-3px);border-color:#2c3b4c}
+.rv .ph{aspect-ratio:4/3}
+.rv .body{padding:14px 16px 16px}
+.rv h3{font-size:16px;color:var(--strong);margin:4px 0 6px;line-height:1.25}
+.rv p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.score{position:absolute;top:12px;right:12px;width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:21px;color:#04130c;background:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.score small{display:block;font-size:9px;letter-spacing:.1em;margin-top:-8px;font-weight:800;opacity:.75;text-align:center}
+.score.mid{background:var(--warn)}
+.score.lo{background:var(--hot);color:#fff}
+.rv.big{grid-column:span 2}
+.rv.big .ph{aspect-ratio:16/8.3}
+
+/* ---------- 4 news + sidebar ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start}
+.news-lead{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.news-lead .ph{aspect-ratio:16/10;border-radius:12px}
+.news-lead h3{font-size:25px;line-height:1.2;margin:8px 0 10px}
+.news-lead p{color:var(--muted);font-size:14px}
+.list .row{display:grid;grid-template-columns:168px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.list .row .ph{aspect-ratio:16/10;border-radius:9px}
+.list .row h3{margin-top:4px;font-size:17px}
+.list .row p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+aside{position:sticky;top:122px;display:flex;flex-direction:column;gap:20px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h4{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--strong);margin-bottom:12px}
+.trend li{list-style:none;display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--strong);line-height:1.3}
+.trend li:first-child{border-top:0}
+.trend li b{color:var(--accent);font-size:15px}
+.trend li:hover{color:var(--accent)}
+.poll .opt{margin:10px 0;font-size:13px;cursor:pointer}
+.poll .bar{height:8px;border-radius:5px;background:var(--bg3);margin-top:5px;overflow:hidden}
+.poll .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .7s}
+.poll .opt:hover span:first-child{color:var(--accent)}
+.poll .row2{display:flex;justify-content:space-between}
+.nl{background:linear-gradient(135deg,#0f2a6b,#1c4fd6);border:0}
+.nl p{font-size:13px;color:#cfdcff;margin-bottom:12px}
+.nl input{width:100%;padding:10px 12px;border-radius:8px;border:0;margin-bottom:8px;font:inherit;background:rgba(255,255,255,.95)}
+.nl .btn{width:100%;justify-content:center;background:#fff;color:#0c2c7a}
+
+/* ---------- 5 games ---------- */
+.tabs{display:flex;gap:8px}
+.posters{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.poster .ph{aspect-ratio:2/3;border-radius:12px;border:1px solid var(--line);transition:.25s}
+.poster:hover .ph{transform:translateY(-4px);border-color:var(--accent)}
+.poster .date{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.06em}
+.poster .sc{position:absolute;top:8px;right:8px;z-index:2;background:var(--accent);color:#04130c;font-weight:900;border-radius:7px;padding:2px 8px;font-size:13px}
+.poster h5{font-size:14px;margin-top:9px;color:var(--strong)}
+.poster span{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+
+/* ---------- 6 deals ---------- */
+.deals{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.deal{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.deal:hover{border-color:var(--accent)}
+.deal .ph{aspect-ratio:16/9}
+.deal .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.deal h5{font-size:14.5px;color:var(--strong)}
+.price{display:flex;align-items:center;gap:8px;margin-top:auto}
+.price .off{background:var(--accent);color:#04130c;font-weight:900;font-size:13px;padding:3px 8px;border-radius:6px}
+.price s{color:var(--muted);font-size:13px}
+.price b{font-size:18px;color:var(--strong);margin-left:auto}
+.store{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- 7 guides ---------- */
+.gd{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.gd .card .ph{aspect-ratio:16/10}
+.gd .card p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- 8 editorial band ---------- */
+.band{margin-top:52px;border-radius:18px;overflow:hidden;position:relative;display:grid;grid-template-columns:1.1fr 1fr;min-height:340px;border:1px solid var(--line)}
+.band .ph{min-height:300px}
+.band .txt{padding:40px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--bg2)}
+.band h2{font-size:32px;line-height:1.15;color:#fff;font-weight:900}
+.band p{color:var(--muted)}
+.band .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* ---------- footer ---------- */
+footer{margin-top:64px;border-top:1px solid var(--line);background:var(--bg2);padding:38px 0 26px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+footer nav{font-size:12px;gap:18px;flex-wrap:wrap}
+footer small{width:100%;color:var(--muted);font-size:12px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1100px){
+  .hero-grid,.two,.band{grid-template-columns:1fr}
+  aside{position:static}
+  .rv-grid{grid-template-columns:repeat(2,1fr)}
+  .posters{grid-template-columns:repeat(3,1fr)}
+  .deals{grid-template-columns:repeat(2,1fr)}
+  .gd{grid-template-columns:repeat(2,1fr)}
+  nav,.search{display:none}
+}
+@media(max-width:680px){
+  .feature{min-height:380px}.feature h1{font-size:25px}
+  .news-lead{grid-template-columns:1fr}
+  .list .row{grid-template-columns:120px 1fr}
+  .rv.big{grid-column:auto}
+  .posters{grid-template-columns:repeat(2,1fr)}
+  .deals,.gd{grid-template-columns:1fr}
+  .band .txt{padding:24px}.band h2{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<!-- BREAKING TICKER -->
+<div class="ticker"><div class="wrap">
+  <b>BREAKING</b>
+  <div class="track"><span>
+    <i>Bodycam's Fourth and Final Devlog Covers Everything the Community Asked For</i><em>●</em>
+    <i>We Finally Saw GTA VI in Action — Here's Everything the Extended Look Revealed</i><em>●</em>
+    <i>Gears of War: E-Day's New Story Trailer Shows the Night Everything Went Wrong</i><em>●</em>
+    <i>The Witcher 3: Wild Hunt Is Getting a Switch 2 Release</i><em>●</em>
+  </span></div>
+</div></div>
+
+<!-- HEADER -->
+<header><div class="wrap">
+  <a class="logo" href="#">THE<span>CORE</span>GAMER</a>
+  <nav>
+    <a class="on" href="#">Home</a><a href="#news">News</a><a href="#reviews">Reviews</a><a href="#games">Games</a><a href="#guides">Guides</a><a href="#deals">Deals</a>
+  </nav>
+  <div class="hdr-r">
+    <div class="search">Search games, reviews, guides…</div>
+    <a class="btn ghost" href="#">Sign in</a>
+  </div>
+</div></header>
+
+<!-- STICKY QUICK NAV: lets readers jump the long page -->
+<div class="quick"><div class="wrap">
+  <a class="chip on" href="#top">★ Top Stories</a><a class="chip" href="#just-in">Just In</a><a class="chip" href="#reviews">Reviews</a><a class="chip" href="#news">News</a><a class="chip" href="#games">Games</a><a class="chip" href="#deals">Deals</a><a class="chip" href="#guides">Guides</a>
+</div></div>
+
+<main class="wrap">
+
+<!-- 1 · HERO: one big story + ranked Top Stories -->
+<section class="hero" id="top">
+  <div class="hero-grid">
+    <a class="feature" href="#">
+      <div class="ph" style="--a:#7a1d1d;--b:#0b0d12"></div>
+      <div class="in">
+        <span class="pill">Featured</span>
+        <h1>Bodycam's Fourth and Final Devlog Covers Everything the Community Asked For</h1>
+        <p>Performance, weapon handling and the long-awaited optimization pass — the last devlog before launch.</p>
+        <div class="meta" style="margin-top:10px;color:#9fb0c1">TheCoreGamer · Aug 26, 2026 · 4 min read</div>
+      </div>
+    </a>
+    <div class="top">
+      <h4>Top Stories</h4>
+      <a href="#"><span class="n">1</span><span><span class="tag" style="--tc:#ff6b6b">Review</span><div class="t">Black Myth: Wukong Review</div></span><span class="th ph" style="--a:#6b3b1a;--b:#141008"></span></a>
+      <a href="#"><span class="n">2</span><span><span class="tag" style="--tc:#ff6b6b">Review</span><div class="t">Crimson Desert Review</div></span><span class="th ph" style="--a:#5a1b1b;--b:#10080a"></span></a>
+      <a href="#"><span class="n">3</span><span><span class="tag" style="--tc:#ff6b6b">Review</span><div class="t">Forza Horizon 6 Review</div></span><span class="th ph" style="--a:#1d4f7a;--b:#081018"></span></a>
+      <a href="#"><span class="n">4</span><span><span class="tag" style="--tc:#ffb020">Mod Guide</span><div class="t">ETS2 Map Combo: Complete Load Order Guide</div></span><span class="th ph" style="--a:#a06a10;--b:#141008"></span></a>
+      <a href="#"><span class="n">5</span><span><span class="tag">News</span><div class="t">Xbox at Gamescom 2026: Lineup Revealed</div></span><span class="th ph" style="--a:#1a6b3b;--b:#08140d"></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · JUST IN: compact horizontal strip replaces the three small hero cards -->
+<section id="just-in">
+  <div class="sec-h"><h2>Just In</h2><a class="more" href="#news">All latest →</a></div>
+  <div class="strip">
+    <a class="card" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#3a2a6b;--b:#0c0a18"></div></div><span class="tag" style="margin-top:10px;display:block">News</span><h3>We Finally Saw GTA VI in Action</h3><div class="meta">Aug 26 · 4 min</div></a>
+    <a class="card" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#40505f;--b:#0b0f14"></div></div><span class="tag" style="margin-top:10px;display:block">News</span><h3>Tides of Annihilation Brings King Arthur's Legend Into a Ruined London</h3><div class="meta">Aug 26 · 3 min</div></a>
+    <a class="card" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#7a5a1d;--b:#100c06"></div></div><span class="tag" style="margin-top:10px;display:block">News</span><h3>The Witcher 3: Wild Hunt Is Coming to Switch 2 — and It's Free</h3><div class="meta">Aug 26 · 3 min</div></a>
+    <a class="card" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#2a5a4a;--b:#08120e"></div></div><span class="tag" style="margin-top:10px;display:block">Guide</span><h3>Black Myth: Wukong Chapter 1 Boss Strategies</h3><div class="meta">Jul 15 · 8 min</div></a>
+    <a class="card" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#6b1d3a;--b:#12080c"></div></div><span class="tag" style="margin-top:10px;display:block">Deal</span><h3>Resident Evil Requiem hits its lowest price yet</h3><div class="meta">Aug 25 · 2 min</div></a>
+  </div>
+</section>
+
+<!-- 3 · REVIEWS: score-first cards, promoted high on the page -->
+<section id="reviews">
+  <div class="sec-h" style="--bar:var(--warn)"><h2>Latest Verdicts</h2><a class="more" href="#">All reviews →</a></div>
+  <div class="rv-grid">
+    <a class="rv big" href="#"><div class="ph" style="--a:#5b6b4a;--b:#0d120a"></div><div class="score">9.5<small>/10</small></div><div class="body"><span class="tag" style="--tc:var(--warn)">Review</span><h3>Black Myth: Wukong Review</h3><p>Game Science's debut pairs deep staff-and-stance combat with 80+ bosses and some of the best art direction in years.</p></div></a>
+    <a class="rv" href="#"><div class="ph" style="--a:#1d4f7a;--b:#080e16"></div><div class="score">9.0<small>/10</small></div><div class="body"><span class="tag" style="--tc:var(--warn)">Review</span><h3>Forza Horizon 6</h3><p>The series takes to Japan and delivers its most purposeful map yet.</p></div></a>
+    <a class="rv" href="#"><div class="ph" style="--a:#6b1d1d;--b:#10080a"></div><div class="score">9.5<small>/10</small></div><div class="body"><span class="tag" style="--tc:var(--warn)">Review</span><h3>Resident Evil Requiem</h3><p>Horror's finest returns with Grace Ashcroft and action-ready Leon.</p></div></a>
+    <a class="rv" href="#"><div class="ph" style="--a:#4a4a5b;--b:#0c0c12"></div><div class="score">9.0<small>/10</small></div><div class="body"><span class="tag" style="--tc:var(--warn)">Review</span><h3>Beast of Reincarnation</h3><p>A challenging companion-system action game with sharp combat.</p></div></a>
+    <a class="rv" href="#"><div class="ph" style="--a:#5a3a2a;--b:#100a08"></div><div class="score mid">8.0<small>/10</small></div><div class="body"><span class="tag" style="--tc:var(--warn)">Review</span><h3>Crimson Desert Review</h3><p>An open-world epic that is uneven but visually unlike anything else.</p></div></a>
+  </div>
+</section>
+
+<!-- 4 · NEWS + STICKY SIDEBAR (trending, poll, newsletter now live where eyes already are) -->
+<section id="news">
+  <div class="sec-h"><h2>Latest News</h2><a class="more" href="#">All news →</a></div>
+  <div class="two">
+    <div>
+      <a class="news-lead" href="#">
+        <div class="ph" style="--a:#7a1d1d;--b:#0a0c10"></div>
+        <div><span class="tag">News</span><h3>Gears of War: E-Day's New Story Trailer Shows the Night Everything Went Wrong</h3><p>The Coalition's new story trailer for Gears of War: E-Day drops players into the chaos of Emergence Day, introducing a young Marcus Fenix and Dom Santiago as the Locust Horde first erupts from Sera.</p><div class="meta" style="margin-top:10px">TheCoreGamer · Aug 26, 2026</div></div>
+      </a>
+      <div class="list">
+        <a class="row card" href="#"><div class="ph" style="--a:#3b4a2a;--b:#0a0e08"></div><div><span class="tag">News</span><h3>Bodycam's Third Devlog Reveals Trenches — A New Map Built for All-Out Warfare</h3><p>A new battlefield with underground tunnels, dynamic weather and detailed tactical routes.</p><div class="meta" style="margin-top:6px">Aug 25</div></div></a>
+        <a class="row card" href="#"><div class="ph" style="--a:#b07a10;--b:#18120a"></div><div><span class="tag">News</span><h3>Euro Truck Simulator 2's Coaches DLC Will Let You Own and Customize Your Own Bus</h3><p>SCS Software reveals how coach ownership will work, including vehicle and job schedules.</p><div class="meta" style="margin-top:6px">Aug 21</div></div></a>
+        <a class="row card" href="#"><div class="ph" style="--a:#4a5a3a;--b:#0a0e08"></div><div><span class="tag">News</span><h3>Bodycam's Second Devlog Tackles Sound Design and It's a Complete Rebuild</h3><p>A real-time Organic Reverb system, realistic sound propagation through rooms and corridors.</p><div class="meta" style="margin-top:6px">Aug 21</div></div></a>
+        <a class="row card" href="#"><div class="ph" style="--a:#3a3a4a;--b:#0b0b12"></div><div><span class="tag">News</span><h3>Black Myth: Zhong Kui Reveals 15 Minutes of Gameplay — Here's How It Differs From Wukong</h3><p>Game Science shows its substantial look at the next chapter in the franchise.</p><div class="meta" style="margin-top:6px">Aug 20</div></div></a>
+      </div>
+      <div style="padding:20px 0 0"><a class="btn ghost" href="#">Load more news</a></div>
+    </div>
+
+    <aside>
+      <div class="box">
+        <h4>Trending Now</h4>
+        <ol class="trend" style="padding:0">
+          <li><b>1</b><span>Phantom Blade Zero Just Dropped an 11-Minute Gameplay Trailer</span></li>
+          <li><b>2</b><span>Black Myth: Zhong Kui Reveals 15 Minutes of Gameplay</span></li>
+          <li><b>3</b><span>S.T.A.L.K.E.R. 2's Biggest Update Yet Is Coming August 20</span></li>
+          <li><b>4</b><span>Crimson Desert Looks Back at 17 Updates and 120 New Mounts</span></li>
+          <li><b>5</b><span>Pearl Abyss Is Already Eyeing DLC, Switch 2 and Maybe a Sequel</span></li>
+        </ol>
+      </div>
+      <div class="box poll" id="poll">
+        <h4>Poll · Favorite gaming platform?</h4>
+        <div class="opt" data-v="63"><div class="row2"><span>PC</span><span class="pct">–</span></div><div class="bar"><i></i></div></div>
+        <div class="opt" data-v="36"><div class="row2"><span>PlayStation</span><span class="pct">–</span></div><div class="bar"><i></i></div></div>
+        <div class="opt" data-v="0"><div class="row2"><span>Xbox</span><span class="pct">–</span></div><div class="bar"><i></i></div></div>
+        <div class="opt" data-v="1"><div class="row2"><span>Nintendo Switch</span><span class="pct">–</span></div><div class="bar"><i></i></div></div>
+        <div class="meta" id="pollNote">Tap an option to vote</div>
+      </div>
+      <div class="box nl">
+        <h4>Get the weekly roundup</h4>
+        <p>The top stories, reviews and deals — one email, every Friday.</p>
+        <input type="email" placeholder="Enter your email">
+        <button class="btn">Subscribe</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 5 · GAMES: tabbed poster shelf (New / Top rated / Coming soon share one row) -->
+<section id="games">
+  <div class="sec-h" style="--bar:var(--blue)">
+    <h2>Games</h2>
+    <div class="tabs" role="tablist">
+      <button class="chip on" data-tab="new">New Releases</button>
+      <button class="chip" data-tab="top">Top Rated</button>
+      <button class="chip" data-tab="soon">Coming Soon</button>
+    </div>
+  </div>
+
+  <div class="posters" data-panel="new">
+    <a class="poster" href="#"><div class="ph" style="--a:#7a3b1a;--b:#120a06"><span class="date">DEC 4, 2026</span></div><h5>Attack on Titan 3</h5><span>Koei Tecmo</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#2a6b8a;--b:#08121a"><span class="date">DEC 4, 2026</span></div><h5>Dragon Quest Monsters: The Withered World</h5><span>Square Enix</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#3a3a3a;--b:#0a0a0a"><span class="date">DEC 4, 2026</span></div><h5>Beautiful Light</h5><span>Deep Mountain</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#a03a8a;--b:#120a12"><span class="date">DEC 4, 2026</span></div><h5>Grand Theft Auto VI</h5><span>Rockstar Games</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#c9a24a;--b:#1a1408"><span class="date">DEC 4, 2026</span></div><h5>ArcheAge Chronicles</h5><span>XLGAMES</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#1d7a5a;--b:#081410"><span class="date">DEC 2, 2026</span></div><h5>Metal Slug Tactics 2</h5><span>Dotemu</span></a>
+  </div>
+  <div class="posters hidden" data-panel="top">
+    <a class="poster" href="#"><div class="ph" style="--a:#6b4a1a;--b:#120c06"><span class="sc">9.5</span></div><h5>Black Myth: Wukong</h5><span>Game Science</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#7a1d1d;--b:#12080a"><span class="sc">9.5</span></div><h5>Resident Evil Requiem</h5><span>Capcom</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#1d4f7a;--b:#08101a"><span class="sc">9.0</span></div><h5>Forza Horizon 6</h5><span>Playground Games</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#4a4a5b;--b:#0c0c12"><span class="sc">9.0</span></div><h5>Beast of Reincarnation</h5><span>Game Freak</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#5a3a2a;--b:#100a08"><span class="sc">8.0</span></div><h5>Crimson Desert</h5><span>Pearl Abyss</span></a>
+  </div>
+  <div class="posters hidden" data-panel="soon">
+    <a class="poster" href="#"><div class="ph" style="--a:#7a1d1d;--b:#0a0c10"><span class="date">2027</span></div><h5>Gears of War: E-Day</h5><span>The Coalition</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#3a2a6b;--b:#0c0a18"><span class="date">TBA</span></div><h5>Phantom Blade Zero</h5><span>S-Game</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#3b4a2a;--b:#0a0e08"><span class="date">TBA</span></div><h5>Bodycam</h5><span>Reissad Studio</span></a>
+    <a class="poster" href="#"><div class="ph" style="--a:#40505f;--b:#0b0f14"><span class="date">TBA</span></div><h5>Tides of Annihilation</h5><span>Eclipse Glow</span></a>
+  </div>
+  <div style="margin-top:18px"><a class="more" style="color:var(--accent);font-weight:700;font-size:13px" href="#">Browse the full games library →</a></div>
+</section>
+
+<!-- 6 · DEALS: you already have the data; give it a slot above the fold-ish -->
+<section id="deals">
+  <div class="sec-h" style="--bar:var(--hot)"><h2>Hot Deals</h2><a class="more" href="#">All deals →</a></div>
+  <div class="deals">
+    <a class="deal" href="#"><div class="ph" style="--a:#7a1d1d;--b:#10080a"></div><div class="b"><span class="store">Steam</span><h5>Resident Evil Requiem</h5><div class="price"><span class="off">-35%</span><s>₹3,999</s><b>₹2,599</b></div></div></a>
+    <a class="deal" href="#"><div class="ph" style="--a:#1d4f7a;--b:#08101a"></div><div class="b"><span class="store">Steam</span><h5>Forza Horizon 6</h5><div class="price"><span class="off">-20%</span><s>₹3,499</s><b>₹2,799</b></div></div></a>
+    <a class="deal" href="#"><div class="ph" style="--a:#6b4a1a;--b:#120c06"></div><div class="b"><span class="store">Epic</span><h5>Black Myth: Wukong</h5><div class="price"><span class="off">-40%</span><s>₹3,299</s><b>₹1,979</b></div></div></a>
+    <a class="deal" href="#"><div class="ph" style="--a:#5a3a2a;--b:#100a08"></div><div class="b"><span class="store">GOG</span><h5>Crimson Desert</h5><div class="price"><span class="off">-15%</span><s>₹3,999</s><b>₹3,399</b></div></div></a>
+  </div>
+</section>
+
+<!-- 7 · GUIDES: filter chips instead of 4 repeated hero blocks -->
+<section id="guides">
+  <div class="sec-h" style="--bar:#a78bfa">
+    <h2>Guides &amp; Walkthroughs</h2>
+    <div class="tabs" id="gfilter">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="walk">Walkthroughs</button>
+      <button class="chip" data-f="mod">Mod Guides</button>
+      <button class="chip" data-f="tips">Tips</button>
+    </div>
+  </div>
+  <div class="gd">
+    <a class="card" data-cat="mod" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#d49a1a;--b:#14100a"></div></div><span class="tag" style="--tc:var(--warn);margin-top:10px;display:block">Mod Guide</span><h3>ETS2 Map Combo: The Complete Load Order Guide (v1.60)</h3><p>The exact load order for the ultimate ETS2 v1.60 map combo with step-by-step mod manager install.</p></a>
+    <a class="card" data-cat="walk" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#4a5a5a;--b:#0a0e0e"></div></div><span class="tag" style="--tc:#a78bfa;margin-top:10px;display:block">Walkthrough</span><h3>Black Myth: Wukong Three Bell Locations — How to Unlock the Secret Area</h3><p>Find all three bells in Chapter 1 and ring them to unlock the hidden area.</p></a>
+    <a class="card" data-cat="walk" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#7a3a1a;--b:#120a06"></div></div><span class="tag" style="--tc:#a78bfa;margin-top:10px;display:block">Walkthrough</span><h3>Black Myth: Wukong Chapter 1 Bosses — All Locations and Boss Strategies</h3><p>Every Chapter 1 boss, in order — with attack patterns and the best counters.</p></a>
+    <a class="card" data-cat="walk" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#3a4a3a;--b:#0a0e0a"></div></div><span class="tag" style="--tc:#a78bfa;margin-top:10px;display:block">Walkthrough</span><h3>Black Myth: Wukong Chapter 1 Walkthrough</h3><p>Every boss guide, collectible and secret area, from start to finish.</p></a>
+    <a class="card" data-cat="tips" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#1d6b6b;--b:#081212"></div></div><span class="tag" style="--tc:var(--accent);margin-top:10px;display:block">Tips</span><h3>20 Upcoming PC Games Releasing in 2026</h3><p>The back half of 2026 is stacked with PC releases — here are the ones worth watching.</p></a>
+    <a class="card" data-cat="tips" href="#"><div class="thumb-w"><div class="thumb ph" style="--a:#6b1d6b;--b:#120812"></div></div><span class="tag" style="--tc:var(--accent);margin-top:10px;display:block">Lists</span><h3>The 30 Best PC Games to Play in 2026</h3><p>Our curated list of the best games on PC right now, ranked.</p></a>
+  </div>
+</section>
+
+<!-- 8 · EDITORIAL BAND: one deliberate "pick of the week" moment instead of a repeated section -->
+<div class="band">
+  <div class="ph" style="--a:#2a1d6b;--b:#0b0818"></div>
+  <div class="txt">
+    <span class="pill g" style="align-self:flex-start">Editor's Pick</span>
+    <h2>The Complete Game of the Year Winners List (2014–2025)</h2>
+    <p>A year-by-year look at every Game of the Year winner since The Game Awards began — from Baldur's Gate 3 and Elden Ring back to Dragon Age.</p>
+    <div class="btns"><a class="btn" href="#">Read the list</a><a class="btn ghost" href="#">More Core Picks</a></div>
+  </div>
+</div>
+
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="#">THE<span>CORE</span>GAMER</a>
+  <nav><a href="#">About Us</a><a href="#">Contact</a><a href="#">Advertise</a><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Corrections</a><a href="#">Site Map</a></nav>
+  <small>© 2026 TheCoreGamer. All rights reserved.</small>
+</div></footer>
+
+<script>
+// Games tabs
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));
+}));
+// Guides filter
+document.querySelectorAll('#gfilter .chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.gd .card').forEach(c=>c.classList.toggle('hidden',b.dataset.f!=='all'&&c.dataset.cat!==b.dataset.f));
+}));
+// Poll demo
+let voted=false;
+document.querySelectorAll('#poll .opt').forEach(o=>o.addEventListener('click',()=>{
+  if(voted)return;voted=true;
+  document.querySelectorAll('#poll .opt').forEach(x=>{
+    x.querySelector('.bar i').style.width=x.dataset.v+'%';
+    x.querySelector('.pct').textContent=x.dataset.v+'%';
+  });
+  document.getElementById('pollNote').textContent="✓ You've already voted";
+}));
+// Quick-nav highlight
+const chips=[...document.querySelectorAll('.quick .chip')];
+chips.forEach(c=>c.addEventListener('click',()=>chips.forEach(x=>x.classList.toggle('on',x===c))));
+</script>
+</body>
+</html>

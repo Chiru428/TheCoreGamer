@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Rating Box — Mockup</title>
+<style>
+:root{--bar:#2453a4;--panel:#183973;--panel2:#1f4587;--line:rgba(255,255,255,.14);--text:#fff;--muted:rgba(255,255,255,.7);--accent:#00e5a0;--good:#19d68a;--mid:#ffb020;--bad:#ff5a5f;--none:#6b7f9f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0e13;color:#e8edf2;font-family:"Segoe UI",system-ui,sans-serif;padding:30px 20px 60px}
+h1{font-size:20px;margin-bottom:4px}
+.sub{color:#8a97a6;font-size:14px;margin-bottom:26px}
+.state-label{margin:34px 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a97a6;font-weight:700}
+.bar{background:var(--bar);padding:34px 20px;border-radius:12px}
+.wrap{max-width:900px;margin:0 auto}
+
+/* ---------- the rating panel ---------- */
+.rating{background:var(--panel);border-radius:6px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.25);overflow:hidden}
+.rating header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.rating h2{font-size:20px;font-weight:800}
+.counts{font-size:13px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr)}
+.tile{padding:20px 22px;display:flex;gap:16px;align-items:center;border-right:1px solid var(--line);min-height:128px}
+.tile:last-child{border-right:0}
+.ring{--v:0;--c:var(--none);width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--c) calc(var(--v)*1%),rgba(255,255,255,.12) 0)}
+.ring::before{content:"";position:absolute}
+.ring .in{width:62px;height:62px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center;line-height:1}
+.ring .num{font-size:24px;font-weight:900}
+.ring .num small{font-size:11px;font-weight:700;opacity:.7}
+.good{--c:var(--good)}.mid{--c:var(--mid)}.bad{--c:var(--bad)}
+.t-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.t-verdict{font-size:17px;font-weight:800;margin:3px 0 4px}
+.t-meta{font-size:12.5px;color:var(--muted)}
+.t-link{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--accent)}
+.t-link:hover{text-decoration:underline}
+/* empty tile */
+.tile.empty .ring{background:transparent;border:2px dashed rgba(255,255,255,.28)}
+.tile.empty .ring .in{background:transparent;color:rgba(255,255,255,.55);font-size:22px}
+.tile.empty .t-verdict{font-size:15px;color:#dfe8f7;font-weight:700}
+/* player distribution */
+.dist{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:8px}
+.dist i{flex:1;background:rgba(255,255,255,.35);border-radius:2px 2px 0 0;min-height:3px}
+.dist i.hi{background:var(--good)}
+
+/* action row */
+.actions{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 22px;border-top:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.quick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quick .q-label{font-size:13px;font-weight:700;color:var(--muted)}
+.stars{display:flex;gap:2px}
+.stars button{background:none;border:0;cursor:pointer;color:rgba(255,255,255,.28);font-size:22px;line-height:1;padding:2px;transition:.1s}
+.stars button.on{color:#ffc933}
+.stars:hover button{color:rgba(255,255,255,.28)}
+.stars button:hover,.stars button:hover ~ button{color:rgba(255,255,255,.28)}
+.q-val{font-size:14px;font-weight:800;min-width:46px;color:#ffc933}
+.btn{background:var(--accent);color:#04130c;font-weight:800;border:0;border-radius:4px;padding:10px 18px;font-size:14px;cursor:pointer}
+.btn:hover{filter:brightness(.93)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.mine{font-size:14px}
+.mine b{color:#ffc933}
+
+@media(max-width:760px){
+  .tiles{grid-template-columns:1fr}
+  .tile{border-right:0;border-bottom:1px solid var(--line);min-height:0}
+  .tile:last-child{border-bottom:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Game rating box — proposed design</h1>
+  <p class="sub">Three states: all data present, partial data, and a brand-new game. Hover and click the stars in each action row.</p>
+
+  <!-- STATE 1: everything available -->
+  <div class="state-label">1 · Full data (signed in, hasn't rated yet)</div>
+  <div class="bar"><section class="rating">
+    <header><h2>Game Rating</h2><span class="counts">128 ratings · 4 written reviews</span></header>
+    <div class="tiles">
+      <div class="tile">
+        <div class="ring good" style="--v:92"><div class="in"><div class="num">9.2<br><small>/10</small></div></div></div>
+        <div><div class="t-label">Our Review</div><div class="t-verdict">Excellent</div><div class="t-meta">TheCoreGamer editorial</div><a class="t-link" href="#">Read our review →</a></div>
+      </div>
+      <div class="tile">
+        <div class="ring good" style="--v:87"><div class="in"><div class="num">87<br><small>/100</small></div></div></div>
+        <div><div class="t-label">Critics</div><div class="t-verdict">Generally favorable</div><div class="t-meta">Based on 52 critic reviews · IGDB</div></div>
+      </div>
+      <div class="tile">
+        <div class="ring mid" style="--v:74"><div class="in"><div class="num">7.4<br><small>/10</small></div></div></div>
+        <div><div class="t-label">Players</div><div class="t-verdict">Mixed or average</div><div class="t-meta">128 ratings</div>
+          <div class="dist" title="Rating spread 1–10"><i style="height:10%"></i><i style="height:8%"></i><i style="height:12%"></i><i style="height:18%"></i><i style="height:30%"></i><i style="height:45%"></i><i class="hi" style="height:80%"></i><i class="hi" style="height:100%"></i><i class="hi" style="height:70%"></i><i class="hi" style="height:40%"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="quick" data-quick>
+        <span class="q-label">Rate this game</span>
+        <div class="stars" role="radiogroup" aria-label="Rate from 1 to 10"></div>
+        <span class="q-val">–</span>
+      </div>
+      <button class="btn">Write a Review</button>
+    </div>
+  </section></div>
+
+  <!-- STATE 2: partial data, user already rated -->
+  <div class="state-label">2 · Partial data (no editorial review yet, signed in and already rated)</div>
+  <div class="bar"><section class="rating">
+    <header><h2>Game Rating</h2><span class="counts">12 ratings</span></header>
+    <div class="tiles">
+      <div class="tile empty">
+        <div class="ring"><div class="in">?</div></div>
+        <div><div class="t-label">Our Review</div><div class="t-verdict">Not reviewed yet</div><div class="t-meta">Our team is still playing</div></div>
+      </div>
+      <div class="tile">
+        <div class="ring mid" style="--v:68"><div class="in"><div class="num">68<br><small>/100</small></div></div></div>
+        <div><div class="t-label">Critics</div><div class="t-verdict">Mixed or average</div><div class="t-meta">Based on 9 critic reviews · IGDB</div></div>
+      </div>
+      <div class="tile">
+        <div class="ring good" style="--v:81"><div class="in"><div class="num">8.1<br><small>/10</small></div></div></div>
+        <div><div class="t-label">Players</div><div class="t-verdict">Generally favorable</div><div class="t-meta">12 ratings</div></div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="mine">You rated this <b>★ 8/10</b></div>
+      <div style="display:flex;gap:10px"><button class="btn ghost">Change rating</button><button class="btn">Edit Your Review</button></div>
+    </div>
+  </section></div>
+
+  <!-- STATE 3: brand-new game -->
+  <div class="state-label">3 · Brand-new game (nothing yet, signed out)</div>
+  <div class="bar"><section class="rating">
+    <header><h2>Game Rating</h2><span class="counts">No ratings yet</span></header>
+    <div class="tiles">
+      <div class="tile empty"><div class="ring"><div class="in">?</div></div><div><div class="t-label">Our Review</div><div class="t-verdict">Not reviewed yet</div></div></div>
+      <div class="tile empty"><div class="ring"><div class="in">?</div></div><div><div class="t-label">Critics</div><div class="t-verdict">Awaiting reviews</div></div></div>
+      <div class="tile empty"><div class="ring"><div class="in">?</div></div><div><div class="t-label">Players</div><div class="t-verdict">Be the first to rate</div></div></div>
+    </div>
+    <div class="actions">
+      <div class="mine" style="color:var(--muted)">Sign in to rate this game and write a review.</div>
+      <button class="btn">Sign in to rate</button>
+    </div>
+  </section></div>
+</div>
+
+<script>
+// Quick-rate stars: 10 stars, hover preview, click to set
+document.querySelectorAll('[data-quick]').forEach(box=>{
+  const wrap=box.querySelector('.stars'), val=box.querySelector('.q-val');
+  let current=0;
+  for(let i=1;i<=10;i++){
+    const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' out of 10');b.dataset.v=i;wrap.appendChild(b);
+  }
+  const paint=n=>{[...wrap.children].forEach((b,i)=>b.classList.toggle('on',i<n));val.textContent=n?n+'/10':'–';};
+  wrap.addEventListener('mouseover',e=>{if(e.target.dataset.v)paint(+e.target.dataset.v)});
+  wrap.addEventListener('mouseleave',()=>paint(current));
+  wrap.addEventListener('click',e=>{if(e.target.dataset.v){current=+e.target.dataset.v;paint(current)}});
+});
+</script>
+</body>
+</html>
