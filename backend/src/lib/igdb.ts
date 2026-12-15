@@ -11,12 +11,12 @@ const TOKEN_CACHE_KEY = "igdb:token";
 // Types
 // ============================================================================
 
-export interface IGDBImage {
+interface IGDBImage {
   id: number;
   image_id: string;
 }
 
-export interface IGDBCompany {
+interface IGDBCompany {
   id: number;
   company: {
     id: number;
@@ -29,7 +29,7 @@ export interface IGDBCompany {
   supporting?: boolean;
 }
 
-export interface IGDBPlatform {
+interface IGDBPlatform {
   id: number;
   name: string;
   abbreviation?: string;
@@ -46,7 +46,7 @@ interface IGDBFranchise {
   slug: string;
 }
 
-export interface IGDBVideo {
+interface IGDBVideo {
   id: number;
   video_id: string;
   name?: string;
@@ -58,7 +58,7 @@ interface IGDBAgeRating {
   rating_category: number;
 }
 
-export interface IGDBDlc {
+interface IGDBDlc {
   id: number;
   name: string;
   cover?: IGDBImage;
@@ -67,7 +67,7 @@ export interface IGDBDlc {
   category?: string;
 }
 
-export interface IGDBSimilarGame {
+interface IGDBSimilarGame {
   id: number;
   name: string;
   slug: string;
@@ -76,14 +76,14 @@ export interface IGDBSimilarGame {
   platforms?: IGDBPlatform[];
 }
 
-export interface IGDBReleaseDate {
+interface IGDBReleaseDate {
   id: number;
   date?: number;
   platform?: { name: string };
   region?: number;
 }
 
-export interface IGDBWebsite {
+interface IGDBWebsite {
   id: number;
   // IGDB API v4 calls this field "type" (the old "category" field is no
   // longer returned by the API, though the enum values are unchanged).
@@ -93,13 +93,13 @@ export interface IGDBWebsite {
   url: string;
 }
 
-export interface IGDBLanguageSupport {
+interface IGDBLanguageSupport {
   id: number;
   language?: { name: string };
   language_support_type?: { name: string };
 }
 
-export interface IGDBMultiplayerMode {
+interface IGDBMultiplayerMode {
   id: number;
   onlinecoop?: boolean;
   lancoop?: boolean;
@@ -109,7 +109,7 @@ export interface IGDBMultiplayerMode {
   offlinecoopmax?: number;
 }
 
-export interface IGDBGame {
+interface IGDBGame {
   id: number;
   name: string;
   slug?: string;
@@ -330,25 +330,69 @@ export async function searchIGDB(query: string): Promise<IGDBGame[]> {
   return igdbFetch<IGDBGame[]>("games", body);
 }
 
+export interface IGDBRatingsRow {
+  id: number;
+  /** Critic-only score (0–100) from external reviews */
+  aggregated_rating?: number;
+  aggregated_rating_count?: number;
+  /** Blended critic + user score (0–100) */
+  total_rating?: number;
+  total_rating_count?: number;
+}
+
 /**
- * Lightweight batch fetch — retrieves ONLY aggregated_rating and
- * aggregated_rating_count for up to 500 IGDB game IDs in a single API call.
+ * Lightweight batch fetch — retrieves ONLY the four rating fields
+ * (aggregated_* and total_*) for up to 500 IGDB game IDs in a single API call.
  *
  * Use this in the nightly sync instead of getIGDBGame() to avoid fetching
  * 50+ fields (DLCs, screenshots, similar games, etc.) per game, which was
  * the primary cause of excessive Render outbound bandwidth (~3–4 GB per run).
  */
-export async function getIGDBRatingsBatch(
-  igdbIds: number[]
-): Promise<Array<{ id: number; aggregated_rating?: number; aggregated_rating_count?: number }>> {
+export async function getIGDBRatingsBatch(igdbIds: number[]): Promise<IGDBRatingsRow[]> {
   if (igdbIds.length === 0) return [];
   // IGDB Apicalypse limit is 500 per request
   const ids = igdbIds.slice(0, 500).join(",");
-  const body = `fields id,aggregated_rating,aggregated_rating_count; where id = (${ids}); limit 500;`;
-  return igdbFetch<Array<{ id: number; aggregated_rating?: number; aggregated_rating_count?: number }>>(
-    "games",
-    body
-  );
+  const body = `fields id,aggregated_rating,aggregated_rating_count,total_rating,total_rating_count; where id = (${ids}); limit 500;`;
+  return igdbFetch<IGDBRatingsRow[]>("games", body);
+}
+
+/**
+ * Maps one IGDB ratings row onto the Game columns, matching what the full
+ * import (mapIGDBToDb) stores: total_rating → totalRating*, aggregated_rating →
+ * aggregatedRating*. Fields IGDB did not return are omitted rather than set to
+ * null, so a temporarily missing score never wipes a value we already have.
+ */
+export type RatingUpdate = {
+  totalRating?: number;
+  totalRatingCount?: number;
+  aggregatedRating?: number;
+  aggregatedRatingCount?: number;
+};
+
+export function buildRatingUpdate(r: IGDBRatingsRow): RatingUpdate {
+  const out: RatingUpdate = {};
+  if (r.total_rating != null) out.totalRating = r.total_rating;
+  if (r.total_rating_count != null) out.totalRatingCount = r.total_rating_count;
+  if (r.aggregated_rating != null) out.aggregatedRating = r.aggregated_rating;
+  if (r.aggregated_rating_count != null) out.aggregatedRatingCount = r.aggregated_rating_count;
+  return out;
+}
+
+/**
+ * True when applying the update would change at least one stored rating column.
+ * The sync uses this to skip untouched games, and — more importantly — to clear the
+ * cached game page only for games whose ratings actually changed.
+ */
+export function hasRatingChanged(
+  existing: {
+    totalRating: number | null;
+    totalRatingCount: number | null;
+    aggregatedRating: number | null;
+    aggregatedRatingCount: number | null;
+  },
+  update: RatingUpdate
+): boolean {
+  return (Object.keys(update) as (keyof RatingUpdate)[]).some((key) => existing[key] !== update[key]);
 }
 
 export async function getIGDBGame(igdbId: number): Promise<IGDBGame> {
@@ -433,7 +477,7 @@ export async function getIGDBGame(igdbId: number): Promise<IGDBGame> {
   return game;
 }
 
-export type IGDBImageSize =
+type IGDBImageSize =
   | "cover_big"
   | "cover_small"
   | "screenshot_big"
@@ -442,13 +486,13 @@ export type IGDBImageSize =
   | "720p"
   | "1080p";
 
-export function buildIGDBImageUrl(imageId: string, size: IGDBImageSize = "cover_big"): string {
+function buildIGDBImageUrl(imageId: string, size: IGDBImageSize = "cover_big"): string {
   return `https://images.igdb.com/igdb/image/upload/t_${size}/${imageId}.jpg`;
 }
 
 // Steam's library capsule art (2:3 aspect ratio) — preferred cover source when
 // a Steam app ID is available, since it's higher quality than IGDB's cover art.
-export function buildSteamCoverUrl(steamAppId: string): string {
+function buildSteamCoverUrl(steamAppId: string): string {
   return `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${steamAppId}/library_600x900_2x.jpg`;
 }
 
@@ -466,7 +510,7 @@ export function resolveCoverUrl(game: Pick<IGDBGame, "cover" | "websites">): str
 
 // Resolves a game's background image: Steam's library hero art if a Steam
 // store link is present, otherwise falls back to IGDB's artwork or screenshot.
-export function resolveBackgroundUrl(game: Pick<IGDBGame, "artworks" | "screenshots" | "websites">): string | null {
+function resolveBackgroundUrl(game: Pick<IGDBGame, "artworks" | "screenshots" | "websites">): string | null {
   const steamAppId = game.websites
     ?.filter((w) => w.type === 13)
     ?.map((w) => w.url.match(/app\/(\d+)/)?.[1])
@@ -532,7 +576,7 @@ const PEGI_RATINGS: Record<number, string> = {
   12: "18",
 };
 
-export function mapIGDBEsrb(
+function mapIGDBEsrb(
   ageRatings: { organization: number; rating_category: number }[] | undefined,
   organization: 1
 ): string | undefined {
@@ -540,7 +584,7 @@ export function mapIGDBEsrb(
   return esrb ? ESRB_RATINGS[esrb.rating_category] : undefined;
 }
 
-export function mapIGDBPegi(
+function mapIGDBPegi(
   ageRatings: { organization: number; rating_category: number }[] | undefined,
   organization: 2
 ): string | undefined {
@@ -562,7 +606,7 @@ const REGION_LABELS: Record<number, string> = {
   10: "Brazil",
 };
 
-export function mapIGDBRegion(region?: number): string {
+function mapIGDBRegion(region?: number): string {
   if (region == null) return "Worldwide";
   return REGION_LABELS[region] ?? "Worldwide";
 }
@@ -571,26 +615,26 @@ export function mapIGDBRegion(region?: number): string {
 // Full IGDB → game-detail-page mapping
 // ============================================================================
 
-export interface IGDBCompanyEntry {
+interface IGDBCompanyEntry {
   name: string;
   logoUrl: string | null;
   role: "Developer" | "Publisher" | "Porting" | "Supporting";
 }
 
-export interface IGDBReleaseDateEntry {
+interface IGDBReleaseDateEntry {
   platform: string | undefined;
   date: string | null;
   region: string;
 }
 
-export interface IGDBMediaEntry {
+interface IGDBMediaEntry {
   name: string | undefined;
   coverUrl: string | null;
   releaseDate: string | null;
   category?: string;
 }
 
-export interface IGDBSimilarGameEntry {
+interface IGDBSimilarGameEntry {
   name: string;
   slug: string;
   coverUrl: string | null;
@@ -598,13 +642,13 @@ export interface IGDBSimilarGameEntry {
   platforms: string[];
 }
 
-export interface IGDBVideoEntry {
+interface IGDBVideoEntry {
   videoId: string;
   name: string | undefined;
   youtubeEmbedUrl: string;
 }
 
-export interface IGDBWebsiteLinks {
+interface IGDBWebsiteLinks {
   official?: string;
   wikia?: string;
   wikipedia?: string;
@@ -624,7 +668,7 @@ export interface IGDBWebsiteLinks {
   bluesky?: string;
 }
 
-export interface IGDBMultiplayerModeEntry {
+interface IGDBMultiplayerModeEntry {
   onlineCoop?: boolean;
   lanCoop?: boolean;
   offlineCoop?: boolean;
@@ -633,7 +677,7 @@ export interface IGDBMultiplayerModeEntry {
   offlineCoopMax?: number;
 }
 
-export interface IGDBLanguageSupportEntry {
+interface IGDBLanguageSupportEntry {
   language: string | undefined;
   type: string | undefined;
 }
@@ -642,7 +686,7 @@ export interface IGDBLanguageSupportEntry {
  * Full mapping of an IGDB game payload into the shape consumed by the
  * game detail page (and persisted into Game's IGDB columns).
  */
-export interface IGDBFullGame {
+interface IGDBFullGame {
   igdbId: number;
   igdbSlug: string | undefined;
   description: string | undefined;
@@ -849,7 +893,7 @@ export function mapIGDBToDb(igdb: IGDBGame): IGDBFullGame {
 // Only the fields the mapper actually sets — keeps the result assignable to
 // Prisma update `data` (full Partial<Game> trips the checked/unchecked
 // update-input union via the Json columns).
-export type IGDBMappedGame = Pick<
+type IGDBMappedGame = Pick<
   Partial<Game>,
   | "igdbId"
   | "igdbSlug"

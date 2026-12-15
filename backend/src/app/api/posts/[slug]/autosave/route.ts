@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { rateLimit } from "@/middleware/rateLimit";
 import { withRetry } from "@/lib/withRetry";

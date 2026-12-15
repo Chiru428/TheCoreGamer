@@ -4,7 +4,6 @@ import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
 import { recordLoginDevice, parseUserAgent } from "@/lib/devices";
 import { sendNewDeviceAlertEmail } from "@/lib/resend";
-import { csrfProtection } from "@/middleware/csrfProtection";
 
 export async function POST(request: Request) {
   try {

@@ -50,11 +50,6 @@ export function captureError(error: unknown, context?: Record<string, unknown>) 
   }
 }
 
-export function captureMessage(message: string, level: Sentry.SeverityLevel = "info") {
-  if (SENTRY_DSN) {
-    Sentry.captureMessage(message, level);
-  }
-}
 
 export { Sentry };
 export default Sentry;

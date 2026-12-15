@@ -7,7 +7,7 @@ import { rateLimit, getClientIp } from "@/middleware/rateLimit";
 import { createCommentSchema, COMMENT_REACTION_TYPES } from "@/validators";
 import { captureError } from "@/lib/sentry";
 import { redis } from "@/lib/redis";
-import { TOXICITY_THRESHOLD, COMMENTS_PER_HOUR_LIMIT } from "@/lib/constants";
+import { COMMENTS_PER_HOUR_LIMIT } from "@/lib/constants";
 import { parsePagination, buildPaginationMeta, successResponse, errorResponse } from "@/types";
 import { csrfProtection } from "@/middleware/csrfProtection";
 import { createNotification } from "@/lib/notifications";

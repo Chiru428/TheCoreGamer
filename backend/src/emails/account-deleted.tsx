@@ -1,8 +1,7 @@
-import * as React from "react";
 import { renderAsync } from "@react-email/components";
 import { EmailLayout, heading1, bodyText, mutedText } from "./layout";
 
-export interface AccountDeletedEmailProps {
+interface AccountDeletedEmailProps {
   displayName: string;
 }
 

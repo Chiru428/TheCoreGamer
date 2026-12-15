@@ -4,7 +4,7 @@ import { withRetry } from "@/lib/withRetry";
 import { auth } from "@/lib/auth";
 import { validateBody } from "@/middleware/validateBody";
 import { rateLimit } from "@/middleware/rateLimit";
-import { requireRole, requireAuth } from "@/middleware/requireRole";
+import { requireAuth } from "@/middleware/requireRole";
 import { createArticleSchema } from "@/validators";
 import { generateUniqueSlug } from "@/lib/slug";
 import { captureError } from "@/lib/sentry";

@@ -17,10 +17,10 @@ jest.mock("@/lib/prisma", () => ({
   },
 }));
 
-// ── BullMQ mock ───────────────────────────────────────────────────────────────
-const mockAddEmailJob = jest.fn().mockResolvedValue(undefined);
-jest.mock("@/lib/bullmq", () => ({
-  addEmailJob: (...args: unknown[]) => mockAddEmailJob(...args),
+// ── Resend mock (route sends the confirmation email directly) ────────────────
+const mockSendConfirmation = jest.fn().mockResolvedValue(undefined);
+jest.mock("@/lib/resend", () => ({
+  sendNewsletterConfirmationEmail: (...args: unknown[]) => mockSendConfirmation(...args),
 }));
 
 // ── validateBody mock ─────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ describe("POST /api/newsletter/subscribe", () => {
     (rateLimit as jest.Mock).mockResolvedValue(null);
   });
 
-  it("returns 201 and queues confirmation email for new subscriber", async () => {
+  it("returns 201 and sends confirmation email for new subscriber", async () => {
     mockValidateBody.mockResolvedValue(validBodyResult("new@example.com"));
     mockFindUnique.mockResolvedValue(null); // no existing subscriber
     mockCreate.mockResolvedValue({ id: "sub-1", email: "new@example.com", confirmed: false });
@@ -79,10 +79,8 @@ describe("POST /api/newsletter/subscribe", () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(mockCreate).toHaveBeenCalledTimes(1);
-    expect(mockAddEmailJob).toHaveBeenCalledTimes(1);
-    expect(mockAddEmailJob).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "newsletter-confirm", to: "new@example.com" })
-    );
+    expect(mockSendConfirmation).toHaveBeenCalledTimes(1);
+    expect(mockSendConfirmation).toHaveBeenCalledWith("new@example.com", expect.any(String));
   });
 
   it("returns 200 'Already subscribed' for confirmed existing email", async () => {
@@ -101,7 +99,7 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(body.message).toBe("Already subscribed");
     expect(mockCreate).not.toHaveBeenCalled();
     expect(mockUpdate).not.toHaveBeenCalled();
-    expect(mockAddEmailJob).not.toHaveBeenCalled();
+    expect(mockSendConfirmation).not.toHaveBeenCalled();
   });
 
   it("re-sends confirmation for unconfirmed existing subscriber", async () => {
@@ -118,10 +116,8 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(res.status).toBe(201);
     expect(mockUpdate).toHaveBeenCalledTimes(1);
     expect(mockCreate).not.toHaveBeenCalled();
-    expect(mockAddEmailJob).toHaveBeenCalledTimes(1);
-    expect(mockAddEmailJob).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "newsletter-confirm", to: "pending@example.com" })
-    );
+    expect(mockSendConfirmation).toHaveBeenCalledTimes(1);
+    expect(mockSendConfirmation).toHaveBeenCalledWith("pending@example.com", expect.any(String));
   });
 
   it("returns 400 for invalid email format", async () => {
@@ -133,7 +129,7 @@ describe("POST /api/newsletter/subscribe", () => {
     const body = await res.json();
     expect(body.success).toBe(false);
     expect(mockFindUnique).not.toHaveBeenCalled();
-    expect(mockAddEmailJob).not.toHaveBeenCalled();
+    expect(mockSendConfirmation).not.toHaveBeenCalled();
   });
 
   it("returns 429 when rate limit is exceeded", async () => {

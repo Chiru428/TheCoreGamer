@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { rateLimit } from "@/middleware/rateLimit";

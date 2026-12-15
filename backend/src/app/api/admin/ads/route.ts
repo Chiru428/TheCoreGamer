@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/middleware/requireRole";
-import { validateBody } from "@/middleware/validateBody";
-import { updateAdPlacementSchema } from "@/validators";
 import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
 import { rateLimit } from "@/middleware/rateLimit";

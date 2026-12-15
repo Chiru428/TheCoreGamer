@@ -319,12 +319,7 @@ export const updateGameSchema = createGameSchema.partial();
 // CATEGORIES
 // ============================================================================
 
-export const createCategorySchema = z.object({
-  name: z.string().min(1).max(100),
-  description: z.string().max(500).optional(),
-});
 
-export const updateCategorySchema = createCategorySchema.partial();
 
 // ============================================================================
 // TAGS
@@ -339,7 +334,6 @@ export const createTagSchema = z.object({
     .optional(),
 });
 
-export const updateTagSchema = createTagSchema.partial();
 
 // ============================================================================
 // COMMENTS
@@ -386,7 +380,7 @@ export const newsletterSubscribeSchema = z.object({
   preferences: z.record(z.string(), z.boolean()).optional(),
 });
 
-export const sponsoredContentSchema = z.object({
+const sponsoredContentSchema = z.object({
   sponsor: z.string().min(1).max(100),
   headline: z.string().min(1).max(200),
   body: z.string().min(1).max(2000),
@@ -457,17 +451,6 @@ export const updateScreenshotStatusSchema = z.object({
 // SEARCH
 // ============================================================================
 
-export const searchSchema = z.object({
-  q: z.string().min(1),
-  page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
-  category: z.string().optional(),
-  contentType: z
-    .enum(["NEWS", "REVIEW", "GUIDE", "OPINION", "DEAL", "LISTICLE"])
-    .optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
-});
 
 // ============================================================================
 // USER RATINGS

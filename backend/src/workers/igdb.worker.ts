@@ -2,12 +2,14 @@ import { Worker, type Job, connection, isConnectionError, igdbSyncQueue } from "
 import type { IGDBImportJobData } from "@/lib/bullmq";
 import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
-import { getIGDBGame, mapIGDBGameToDb, getIGDBRatingsBatch } from "@/lib/igdb";
-import { cacheSet, cacheDeletePattern } from "@/lib/redis";
+import { getIGDBGame, mapIGDBGameToDb, getIGDBRatingsBatch, buildRatingUpdate, hasRatingChanged } from "@/lib/igdb";
+import type { IGDBRatingsRow } from "@/lib/igdb";
+import { cacheSet, cacheDelete, cacheDeletePattern } from "@/lib/redis";
+import { triggerFrontendRevalidationBatch } from "@/lib/revalidate";
 import { CACHE_TTL } from "@/lib/constants";
 import { captureError } from "@/lib/sentry";
 import { logger } from "@/lib/logger";
-import { syncGameToAlgolia, buildGameRecordById, bulkSyncGamesToAlgolia } from "./algolia.worker";
+import { syncGameToAlgolia, bulkSyncGamesToAlgolia } from "./algolia.worker";
 
 
 // Register the refresh for IGDB rating/popularity fields.
@@ -90,7 +92,7 @@ async function handleNightlySync() {
         releaseStatus: "Coming Soon",
         releaseDate: { lte: new Date() },
       },
-      select: { id: true },
+      select: { id: true, slug: true },
     });
     
     if (staleGames.length > 0) {
@@ -105,6 +107,9 @@ async function handleNightlySync() {
           logger.warn({ err }, `[IGDBWorker] Failed to sync updated status for game ${id}`)
         );
       }
+      // The status is embedded in the cached game page, so drop it and rebuild the page
+      await Promise.allSettled(staleGames.map((g) => cacheDelete(`game:hub:${g.slug}`)));
+      await triggerFrontendRevalidationBatch(staleGames.map((g) => `/games/${g.slug}`));
       logger.info(`[IGDBWorker] Updated ${staleIds.length} stale "Coming Soon" statuses to "Released"`);
     }
   } catch (err) {
@@ -114,18 +119,30 @@ async function handleNightlySync() {
 
   // ── Bandwidth-efficient batch rating sync ─────────────────────────────────
   // Previously called getIGDBGame() (2 HTTP requests, 50+ fields) per game,
-  // consuming 3–4 GB per run. Now we fetch ONLY the 3 rating fields for 500
+  // consuming 3–4 GB per run. Now we fetch ONLY the 4 rating fields for 500
   // games per API call — reducing outbound traffic by ~99%.
 
   // 1. Load all games with an igdbId from the DB in one query
+  //    (current rating values included, so unchanged games can be skipped)
   const allGames = await prisma.game.findMany({
     where: { igdbId: { not: null } },
-    select: { id: true, igdbId: true, title: true },
+    select: {
+      id: true,
+      igdbId: true,
+      slug: true,
+      title: true,
+      totalRating: true,
+      totalRatingCount: true,
+      aggregatedRating: true,
+      aggregatedRatingCount: true,
+    },
     orderBy: { id: "asc" },
   });
 
   let refreshed = 0;
   let failed = 0;
+  // Frontend paths of games whose ratings actually changed (revalidated in ONE batch call at the end)
+  const changedPaths: string[] = [];
 
   // 2. Process in chunks of 500 (IGDB Apicalypse hard limit per request)
   const IGDB_BATCH = 500;
@@ -133,7 +150,7 @@ async function handleNightlySync() {
     const chunk = allGames.slice(i, i + IGDB_BATCH);
     const igdbIds = chunk.map((g) => g.igdbId!).filter((id): id is number => id != null);
 
-    let ratingsMap: Map<number, { aggregated_rating?: number; aggregated_rating_count?: number }>;
+    let ratingsMap: Map<number, IGDBRatingsRow>;
     try {
       // Single API call returns ratings for up to 500 games
       const ratings = await getIGDBRatingsBatch(igdbIds);
@@ -146,24 +163,23 @@ async function handleNightlySync() {
       continue;
     }
 
-    // 3. Bulk-update DB rows for this chunk
-    const updatedGameIds: string[] = [];
+    // 3. Update only the games whose ratings actually changed
+    const updatedGames: { id: string; slug: string }[] = [];
     for (const game of chunk) {
       if (!game.igdbId) continue;
       const rating = ratingsMap.get(game.igdbId);
       // Skip if IGDB returned no entry for this ID (unlisted/removed game)
       if (!rating) continue;
+      const update = buildRatingUpdate(rating);
+      if (!hasRatingChanged(game, update)) continue;
       try {
         await withRetry(() =>
           prisma.game.update({
             where: { id: game.id },
-            data: {
-              totalRating: rating.aggregated_rating ?? null,
-              totalRatingCount: rating.aggregated_rating_count ?? null,
-            },
+            data: update,
           })
         );
-        updatedGameIds.push(game.id);
+        updatedGames.push({ id: game.id, slug: game.slug });
         refreshed++;
       } catch (err) {
         failed++;
@@ -171,9 +187,15 @@ async function handleNightlySync() {
       }
     }
 
-    // 4. Flush this chunk to Algolia in one batched call
-    if (updatedGameIds.length > 0) {
-      bulkSyncGamesToAlgolia(updatedGameIds).catch((err) =>
+    // 4. Drop the cached game pages of the changed games. The hub payload
+    //    (game:hub:<slug>) is cached for 5 minutes and embeds the ratings; without this a
+    //    game page keeps serving the old data (e.g. a missing Critics score) after a sync.
+    if (updatedGames.length > 0) {
+      await Promise.allSettled(updatedGames.map((g) => cacheDelete(`game:hub:${g.slug}`)));
+      changedPaths.push(...updatedGames.map((g) => `/games/${g.slug}`));
+
+      // 5. Flush this chunk to Algolia in one batched call
+      bulkSyncGamesToAlgolia(updatedGames.map((g) => g.id)).catch((err) =>
         logger.warn({ err }, "[IGDBWorker] Batched Algolia sync failed")
       );
     }
@@ -185,7 +207,11 @@ async function handleNightlySync() {
   }
 
   await cacheDeletePattern("games:list:*");
-  logger.info(`[IGDBWorker] Nightly sync complete. Refreshed ${refreshed}, failed ${failed}.`);
+  // One batched call tells the frontend to rebuild the pages of the changed games
+  await triggerFrontendRevalidationBatch(changedPaths);
+  logger.info(
+    `[IGDBWorker] Nightly sync complete. Updated ${refreshed} game(s) with changed ratings, failed ${failed}.`
+  );
 }
 
 export const igdbWorker = new Worker(

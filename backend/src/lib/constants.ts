@@ -17,9 +17,6 @@ export const USER_RATE_LIMITS = {
 } as const;
 
 // Pagination
-export const DEFAULT_PAGE = 1;
-export const DEFAULT_LIMIT = 20;
-export const MAX_LIMIT = 100;
 
 // File uploads
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -31,13 +28,12 @@ export const ALLOWED_IMAGE_MIMES = [
   "image/webp",
   "image/avif",
 ];
-export const BLOCKED_EXTENSIONS = [".exe", ".bat", ".cmd", ".sh", ".ps1", ".msi", ".dll"];
 
 // Srcset widths
 export const SRCSET_WIDTHS = [320, 640, 960, 1280, 1920] as const;
 
 // Review score badge colors
-export const SCORE_BADGE_COLORS: Record<string, string> = {
+const SCORE_BADGE_COLORS: Record<string, string> = {
   masterpiece: "#22c55e", // 9.0-10.0
   great: "#84cc16", // 8.0-8.9
   good: "#eab308", // 7.0-7.9
@@ -101,13 +97,3 @@ export const CACHE_TTL = {
 } as const;
 
 // Ad placement zones
-export const AD_ZONES = [
-  "ADS-01",
-  "ADS-02",
-  "ADS-03",
-  "ADS-04",
-  "ADS-05",
-  "ADS-06",
-  "ADS-07",
-  "ADS-08",
-] as const;

@@ -1,8 +1,7 @@
-import * as React from "react";
 import { renderAsync } from "@react-email/components";
 import { EmailLayout, ACCENT, heading1, bodyText, mutedText, baseButton } from "./layout";
 
-export interface EditorNotificationEmailProps {
+interface EditorNotificationEmailProps {
   articleTitle: string;
   authorName: string;
   reviewUrl: string;

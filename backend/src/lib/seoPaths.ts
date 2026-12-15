@@ -5,7 +5,7 @@
  *   frontend/lib/seo.ts → contentTypePath()
  *   frontend/app/(public)/articles/[slug]/page.tsx → redirect guard
  *
- * Only REVIEW and MOD_GUIDE have dedicated detail routes.
+ * Only REVIEW and GUIDE have dedicated detail routes.
  * Everything else renders at /articles/[slug].
  */
 export function contentTypePath(contentType: string): string {

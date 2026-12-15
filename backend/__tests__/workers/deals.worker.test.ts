@@ -6,6 +6,7 @@
 
 // ── Prisma mock ──────────────────────────────────────────────────────────────
 const mockGameFindMany = jest.fn();
+const mockSnapshotFindMany = jest.fn().mockResolvedValue([]);
 const mockSnapshotCreateMany = jest.fn();
 const mockSnapshotDeleteMany = jest.fn();
 
@@ -15,6 +16,7 @@ jest.mock("@/lib/prisma", () => ({
       findMany: (...args: unknown[]) => mockGameFindMany(...args),
     },
     priceSnapshot: {
+      findMany: (...args: unknown[]) => mockSnapshotFindMany(...args),
       createMany: (...args: unknown[]) => mockSnapshotCreateMany(...args),
       deleteMany: (...args: unknown[]) => mockSnapshotDeleteMany(...args),
     },
@@ -139,12 +141,29 @@ describe("Deals worker processor", () => {
     );
   });
 
-  it("cleans up price snapshots older than the retention window", async () => {
-    mockGameFindMany.mockResolvedValueOnce([]);
-    mockSnapshotDeleteMany.mockResolvedValue({ count: 5 });
+  it("skips writing a snapshot when the price is unchanged since the last poll", async () => {
+    mockGameFindMany.mockResolvedValueOnce([
+      { id: "game-1", steamAppId: "12345", title: "Game 1" },
+    ]);
+    mockResolveItadId.mockResolvedValue("itad-1");
+    mockGetPrices.mockResolvedValue([
+      { gameId: "itad-1", shop: "Steam", price: 9.99, cut: 50, url: "https://store.steampowered.com/app/12345" },
+    ]);
+    // A recent snapshot already holds the same price for this game/shop
+    mockSnapshotFindMany.mockResolvedValueOnce([
+      { gameId: "game-1", shop: "Steam", priceINR: 9.99 },
+    ]);
 
     await capturedProcessor!(makeJob());
 
-    expect(mockSnapshotDeleteMany).toHaveBeenCalledTimes(1);
+    expect(mockSnapshotCreateMany).not.toHaveBeenCalled();
+  });
+
+  it("does not delete old snapshots itself (retention is owned by the cleanup worker)", async () => {
+    mockGameFindMany.mockResolvedValueOnce([]);
+
+    await capturedProcessor!(makeJob());
+
+    expect(mockSnapshotDeleteMany).not.toHaveBeenCalled();
   });
 });

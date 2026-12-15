@@ -35,7 +35,7 @@ declare module "@auth/core/jwt" {
 }
 
 // Standard API Response
-export interface ApiResponse<T = unknown> {
+interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
@@ -51,7 +51,7 @@ export interface PaginationMeta {
 }
 
 // Pagination params
-export interface PaginationParams {
+interface PaginationParams {
   page: number;
   limit: number;
   skip: number;

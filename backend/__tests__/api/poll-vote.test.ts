@@ -8,6 +8,7 @@
 const mockPollFindUnique = jest.fn();
 const mockVoteFindFirst = jest.fn();
 const mockVoteCreateMany = jest.fn();
+const mockVoteFindMany = jest.fn().mockResolvedValue([]);
 const mockOptionUpdateMany = jest.fn();
 const mockPollUpdate = jest.fn();
 const mockTransaction = jest.fn();
@@ -21,6 +22,7 @@ jest.mock("@/lib/prisma", () => ({
     pollVote: {
       findFirst: (...args: unknown[]) => mockVoteFindFirst(...args),
       createMany: (...args: unknown[]) => mockVoteCreateMany(...args),
+      findMany: (...args: unknown[]) => mockVoteFindMany(...args),
     },
     pollOption: {
       updateMany: (...args: unknown[]) => mockOptionUpdateMany(...args),
@@ -78,6 +80,7 @@ const multiSelectPoll = { ...singleSelectPoll, allowMultiple: true };
 describe("POST /api/polls/[id]/vote", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockVoteFindMany.mockResolvedValue([]);
     mockAuth.mockResolvedValue({ user: { id: "user-1" } });
     mockTransaction.mockImplementation((ops: unknown[]) => Promise.all(ops));
   });

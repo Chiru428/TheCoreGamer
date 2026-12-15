@@ -65,9 +65,9 @@ describe("GET /api/homepage", () => {
     }
   });
 
-  it("calls prisma 11 times for the 11 content sections", async () => {
+  it("calls prisma 10 times for the 10 content sections", async () => {
     await GET(makeGet());
-    expect(mockFindMany).toHaveBeenCalledTimes(11);
+    expect(mockFindMany).toHaveBeenCalledTimes(10);
   });
 
   it("queries each content type with correct filters", async () => {

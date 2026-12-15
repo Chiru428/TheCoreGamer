@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/middleware/requireRole";
 import { auth } from "@/lib/auth";

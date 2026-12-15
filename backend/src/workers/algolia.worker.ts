@@ -109,26 +109,8 @@ export async function deleteGameFromAlgolia(gameId: string) {
   return enqueueWithRetry("delete-game", { gameId });
 }
 
-export async function syncTagToAlgolia(tagId: string) {
-  if (process.env.NODE_ENV !== "production") {
-    try { await syncTag(tagId); } catch (e) {}
-  }
-  return enqueueWithRetry("sync-tag", { tagId });
-}
 
-export async function syncUserToAlgolia(userId: string) {
-  if (process.env.NODE_ENV !== "production") {
-    try { await syncUser(userId); } catch (e) {}
-  }
-  return enqueueWithRetry("sync-user", { userId });
-}
 
-export async function syncVideoToAlgolia(videoId: string) {
-  if (process.env.NODE_ENV !== "production") {
-    try { await syncVideo(videoId); } catch (e) {}
-  }
-  return enqueueWithRetry("sync-video", { videoId });
-}
 
 // ── Record builders ──────────────────────────────────────────────────────
 
@@ -253,15 +235,6 @@ export async function syncGame(gameId: string) {
   logger.info(`[AlgoliaWorker] Synced game ${game.slug}`);
 }
 
-/**
- * Builds an AlgoliaGameRecord for a single game ID by fetching from the DB.
- * Exported so the IGDB worker can call it without importing Prisma directly.
- */
-export async function buildGameRecordById(gameId: string): Promise<AlgoliaGameRecord | null> {
-  const game = await prisma.game.findUnique({ where: { id: gameId }, include: gameInclude });
-  if (!game) return null;
-  return buildGameRecord(game);
-}
 
 /**
  * Syncs multiple games to Algolia in a single batched saveObjects call.

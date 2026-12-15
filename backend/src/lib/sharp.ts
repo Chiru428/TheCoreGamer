@@ -3,7 +3,7 @@ import sharpModule from "sharp";
 // Standard widths for srcset generation
 const SRCSET_WIDTHS = [320, 640, 960, 1280, 1920];
 
-export interface ProcessedImage {
+interface ProcessedImage {
   buffer: Buffer;
   width: number;
   height: number;
@@ -11,7 +11,7 @@ export interface ProcessedImage {
   size: number;
 }
 
-export interface SrcSetImage {
+interface SrcSetImage {
   buffer: Buffer;
   width: number;
   filename: string;
@@ -66,30 +66,7 @@ export async function generateSrcSet(
   return results;
 }
 
-/**
- * Get image metadata
- */
-export async function getImageMetadata(input: Buffer) {
-  return sharpModule(input).metadata();
-}
 
-/**
- * Resize image to max dimensions
- */
-export async function resizeImage(
-  input: Buffer,
-  maxWidth: number,
-  maxHeight?: number,
-  quality: number = 85
-): Promise<Buffer> {
-  return sharpModule(input)
-    .resize(maxWidth, maxHeight, {
-      withoutEnlargement: true,
-      fit: "inside",
-    })
-    .webp({ quality })
-    .toBuffer();
-}
 
 export { sharpModule as sharp };
 export default sharpModule;

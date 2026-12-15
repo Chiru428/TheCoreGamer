@@ -11,27 +11,29 @@ import crypto from "crypto";
 const mockFindUnique = jest.fn();
 const mockUpsert = jest.fn();
 const mockFindFirst = jest.fn();
+const mockDeleteMany = jest.fn().mockResolvedValue({ count: 0 });
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     userDevice: {
       findUnique: (...args: unknown[]) => mockFindUnique(...args),
       upsert: (...args: unknown[]) => mockUpsert(...args),
       findFirst: (...args: unknown[]) => mockFindFirst(...args),
+      deleteMany: (...args: unknown[]) => mockDeleteMany(...args),
     },
   },
-}));
-
-// ── getClientIp mock ─────────────────────────────────────────────────────────
-const mockGetClientIp = jest.fn();
-jest.mock("@/middleware/rateLimit", () => ({
-  getClientIp: (...args: unknown[]) => mockGetClientIp(...args),
 }));
 
 import { anonymizeIp, hashDevice, parseUserAgent, recordLoginDevice } from "@/lib/devices";
 
 function makeRequest(userAgent: string): Request {
   return new Request("http://localhost/api/auth/login", {
-    headers: { "user-agent": userAgent },
+    headers: {
+      "user-agent": userAgent,
+      // recordLoginDevice reads the real client IP from x-forwarded-for and uses
+      // the Vercel country header for location, so no GeoIP network call is made.
+      "x-forwarded-for": "203.0.113.55",
+      "x-vercel-ip-country": "US",
+    },
   });
 }
 
@@ -70,7 +72,7 @@ describe("hashDevice", () => {
 describe("parseUserAgent", () => {
   it("identifies Chrome on Windows", () => {
     expect(parseUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36"))
-      .toEqual({ browser: "Chrome", os: "Windows", deviceType: "desktop" });
+      .toEqual({ browser: "Chrome", browserVersion: "120.0", os: "Windows", deviceType: "desktop" });
   });
 
   it("falls back to Unknown for unrecognized user agents", () => {
@@ -83,7 +85,6 @@ describe("recordLoginDevice", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetClientIp.mockReturnValue("203.0.113.10");
   });
 
   it("first-ever login: creates a device and does not flag isNewDevice (no alert)", async () => {

@@ -1,8 +1,7 @@
-import * as React from "react";
 import { renderAsync } from "@react-email/components";
 import { EmailLayout, ACCENT, heading1, bodyText, mutedText, baseButton } from "./layout";
 
-export interface VerificationEmailProps {
+interface VerificationEmailProps {
   displayName: string;
   verificationUrl: string;
 }

@@ -17,6 +17,19 @@ export async function GET(request: Request) {
     const { session, error } = await requireAuth(request);
     if (error) return error;
 
+    // ?ids=1 — lightweight mode for the bookmark buttons on article pages, which only need to
+    // know WHICH articles are bookmarked. Skips loading every bookmarked article with its
+    // author, tags and counts (the full list is still used by the Bookmarks settings page).
+    if (new URL(request.url).searchParams.get("ids") === "1") {
+      const rows = await withRetry(() =>
+        prisma.bookmark.findMany({
+          where: { userId: session!.user.id },
+          select: { articleId: true },
+        })
+      );
+      return NextResponse.json(successResponse(rows));
+    }
+
     const bookmarks = await withRetry(() =>
       prisma.bookmark.findMany({
         where: { userId: session!.user.id },

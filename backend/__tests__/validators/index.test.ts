@@ -1,8 +1,8 @@
 import {
-  registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema,
-  totpVerifySchema, createArticleSchema, createReviewSchema,
+  registerSchema, loginSchema, 
+  createArticleSchema, 
   createCommentSchema, commentVoteSchema, createReactionSchema,
-  newsletterSubscribeSchema, pushSubscribeSchema, updateUserRoleSchema,
+  updateUserRoleSchema,
 } from "@/validators";
 
 describe("Zod Validators", () => {

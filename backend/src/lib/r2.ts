@@ -1,8 +1,6 @@
 import {
   S3Client,
   PutObjectCommand,
-  DeleteObjectCommand,
-  GetObjectCommand,
 } from "@aws-sdk/client-s3";
 
 const r2Client = new S3Client({
@@ -34,24 +32,7 @@ export async function uploadToR2(
   return `${PUBLIC_URL}/${key}`;
 }
 
-export async function deleteFromR2(key: string): Promise<void> {
-  await r2Client.send(
-    new DeleteObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-    })
-  );
-}
 
-export async function getFromR2(key: string) {
-  const response = await r2Client.send(
-    new GetObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-    })
-  );
-  return response;
-}
 
 export { r2Client };
 export default r2Client;

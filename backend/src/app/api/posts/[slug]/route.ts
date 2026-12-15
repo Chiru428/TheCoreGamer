@@ -1,7 +1,6 @@
 import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { auth } from "@/lib/auth";
 import { validateBody } from "@/middleware/validateBody";

@@ -9,7 +9,7 @@ const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
  * Never throws — failures are logged and reported to Sentry so a Cloudflare
  * outage can't take down article publishing or revalidation.
  */
-export async function purgeCloudflareCache(urls: string[]): Promise<void> {
+async function purgeCloudflareCache(urls: string[]): Promise<void> {
   const zoneId = process.env.CLOUDFLARE_ZONE_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
@@ -68,7 +68,3 @@ export async function purgeArticle(slug: string, contentType?: string): Promise<
   ]);
 }
 
-/** Purge the cached hub page for a game. */
-export async function purgeGame(slug: string): Promise<void> {
-  await purgeCloudflareCache([`${SITE_URL}/games/${slug}`]);
-}

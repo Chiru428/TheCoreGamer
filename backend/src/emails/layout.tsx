@@ -8,11 +8,6 @@ import {
   Html,
   Head,
   Body,
-  Container,
-  Section,
-  Text,
-  Link,
-  Hr,
   Preview,
   Img,
 } from "@react-email/components";

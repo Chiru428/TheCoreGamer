@@ -68,6 +68,12 @@ jest.mock("@/lib/bullmq", () => ({
 }));
 jest.mock("@/lib/sentry", () => ({ captureError: jest.fn() }));
 
+// ── Resend mock (routes send email directly) ─────────────────────────────────
+jest.mock("@/lib/resend", () => ({
+  sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
+  sendWelcomeEmail: jest.fn().mockResolvedValue(undefined),
+}));
+
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as verifyEmail } from "@/app/api/auth/verify-email/route";
 import { POST as setup2FA } from "@/app/api/auth/2fa/setup/route";
@@ -85,8 +91,10 @@ function makePost(url: string, body: Record<string, unknown> = {}): NextRequest 
 }
 
 function makeVerifyEmailPost(token: string): NextRequest {
-  return new NextRequest(`http://localhost/api/auth/verify-email?token=${token}`, {
+  return new NextRequest("http://localhost/api/auth/verify-email", {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
   });
 }
 

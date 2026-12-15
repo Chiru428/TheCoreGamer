@@ -6,7 +6,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export interface UploadResult {
+interface UploadResult {
   publicId: string;
   url: string;
   secureUrl: string;

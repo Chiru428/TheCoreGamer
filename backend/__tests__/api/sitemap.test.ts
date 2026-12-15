@@ -42,7 +42,7 @@ describe("Sitemaps", () => {
       // Path mapping checks
       expect(xml).toContain("<loc>http://localhost:3000/reviews/review-1</loc>");
       expect(xml).toContain("<loc>http://localhost:3000/articles/news-1</loc>");
-      expect(xml).toContain("<loc>http://localhost:3000/mod-guides/guide-1</loc>");
+      expect(xml).toContain("<loc>http://localhost:3000/guides/guide-1</loc>");
     });
   });
 
@@ -74,7 +74,7 @@ describe("Sitemaps", () => {
       const gte = findArgs.where.publishedAt.gte as Date;
       
       expect(gte.getTime()).toBeGreaterThanOrEqual(before.getTime() - 1000); // 1s tolerance
-      expect(findArgs.where.contentType).toEqual({ in: ["NEWS", "FEATURE"] });
+      expect(findArgs.where.contentType).toBe("NEWS");
     });
   });
 });

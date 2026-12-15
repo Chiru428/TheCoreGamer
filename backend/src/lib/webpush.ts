@@ -9,7 +9,7 @@ if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   );
 }
 
-export interface PushPayload {
+interface PushPayload {
   title: string;
   body: string;
   icon?: string;

@@ -26,7 +26,7 @@ function getApiKey(): string | null {
   return key;
 }
 
-export async function findGameByTitle(title: string): Promise<{ id: string; slug: string } | null> {
+async function findGameByTitle(title: string): Promise<{ id: string; slug: string } | null> {
   const key = getApiKey();
   if (!key) return null;
   const res = await fetch(
@@ -41,7 +41,7 @@ export async function findGameByTitle(title: string): Promise<{ id: string; slug
   return { id: first.id, slug: first.slug };
 }
 
-export async function findGameBySteamId(
+async function findGameBySteamId(
   steamAppId: string
 ): Promise<{ id: string; slug: string } | null> {
   const key = getApiKey();

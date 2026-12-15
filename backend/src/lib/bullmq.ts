@@ -216,17 +216,6 @@ export async function addPushJob(data: PushJobData) {
   }
 }
 
-export async function addDealsJob(data: DealsJobData) {
-  try {
-    return await dealsQueue.add("poll-prices", data, {
-      attempts: 3,
-      backoff: { type: "exponential", delay: 5000 },
-    });
-  } catch (err) {
-    console.error("[BullMQ] Failed to enqueue deals job", err);
-    return null;
-  }
-}
 
 export async function addIGDBImportJob(data: IGDBImportJobData) {
   try {

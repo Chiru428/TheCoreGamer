@@ -21,10 +21,10 @@ export const ARTICLES_NEWEST = "articles_publishedAt_desc";
 export const ARTICLES_POPULAR = "articles_viewCount_desc";
 export const ARTICLES_TOP_RATED = "articles_reviewScore_desc";
 
-export const GAMES_NEWEST = "games_releaseDate_desc";
-export const GAMES_POPULAR = "games_totalRatingCount_desc";
-export const GAMES_TOP_RATED = "games_totalRating_desc";
-export const GAMES_ALPHABETICAL = "games_title_asc";
+const GAMES_NEWEST = "games_releaseDate_desc";
+const GAMES_POPULAR = "games_totalRatingCount_desc";
+const GAMES_TOP_RATED = "games_totalRating_desc";
+const GAMES_ALPHABETICAL = "games_title_asc";
 
 // ── Record shapes ─────────────────────────────────────────────────────────
 

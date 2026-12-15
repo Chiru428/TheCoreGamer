@@ -19,7 +19,7 @@ import { RETENTION_MS } from "./deals.worker";
 // the table for too long and affects live price reads.
 const DELETE_CHUNK_SIZE = 5_000;
 
-export interface CleanupJobData {
+interface CleanupJobData {
   trigger: "scheduled" | "manual";
 }
 

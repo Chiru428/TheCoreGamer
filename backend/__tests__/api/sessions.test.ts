@@ -99,6 +99,7 @@ describe("GET /api/user/sessions", () => {
       {
         id: "device-2",
         browser: "Chrome",
+        browserVersion: "120.0",
         os: "Windows",
         deviceType: "desktop",
         ipAddress: "198.51.100.0/24",

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { requireRole } from "@/middleware/requireRole";
 import { captureError } from "@/lib/sentry";
-import { parsePagination, buildPaginationMeta, successResponse, errorResponse } from "@/types";
+import { parsePagination, buildPaginationMeta, successResponse } from "@/types";
 import type { Prisma, Role } from "@/generated/prisma";
 import { rateLimit } from "@/middleware/rateLimit";
 
