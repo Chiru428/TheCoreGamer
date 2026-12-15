@@ -2,7 +2,7 @@ import { Gamepad2 } from 'lucide-react';
 import { FaWindows, FaPlaystation, FaXbox, FaApple, FaLinux, FaAndroid } from 'react-icons/fa';
 import { BsNintendoSwitch } from 'react-icons/bs';
 
-export const PLATFORM_BRAND_COLORS: Record<string, string> = {
+const PLATFORM_BRAND_COLORS: Record<string, string> = {
   windows: '#00ADEF',
   playstation: '#0070D1',
   xbox: '#107C10',

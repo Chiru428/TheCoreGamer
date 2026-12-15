@@ -1,6 +1,6 @@
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
-export type SchemaType =
+type SchemaType =
   | 'Article'
   | 'Review'
   | 'BreadcrumbList'
@@ -136,10 +136,12 @@ function buildSchema(type: SchemaType, data: Record<string, unknown>) {
       author: data.developer ? [{ '@type': 'Organization', name: data.developer }] : undefined,
       publisher: data.publisher ? [{ '@type': 'Organization', name: data.publisher }] : undefined,
       datePublished: data.releaseDate ?? undefined,
-      aggregateRating: data.metacritic && data.ratingsCount && (data.ratingsCount as number) > 0 ? {
+      // Site user ratings only (average and count come from the same source, scale 0–10).
+      // Critic scores (IGDB/Metacritic) are not user ratings and must not be mixed in here.
+      aggregateRating: data.userRatingAverage && data.ratingsCount && (data.ratingsCount as number) > 0 ? {
         '@type': 'AggregateRating',
-        ratingValue: data.metacritic,
-        bestRating: 100,
+        ratingValue: data.userRatingAverage,
+        bestRating: 10,
         worstRating: 0,
         ratingCount: data.ratingsCount,
         reviewCount: data.ratingsCount,

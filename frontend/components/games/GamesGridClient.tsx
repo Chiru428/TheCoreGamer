@@ -2,8 +2,8 @@
 
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, X, Filter } from 'lucide-react';
-import { useMemo, useState, Fragment } from 'react';
+import { Loader2, X } from 'lucide-react';
+import { useMemo, Fragment } from 'react';
 import type { Game } from '@/types';
 import { useAlgoliaGames } from '@/hooks/useAlgoliaGames';
 import GamesFilterSidebar from './GamesFilterSidebar';

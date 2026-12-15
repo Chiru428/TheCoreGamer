@@ -65,7 +65,7 @@ export default function ReadingProgress({ slug }: ReadingProgressProps) {
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [savedProgress]);
+  }, [savedProgress, slug]);
 
   return (
     <div className="fixed top-0 left-0 right-0 z-[49] h-0.5 bg-white/5 pointer-events-none">

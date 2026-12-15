@@ -83,7 +83,7 @@ export default function GamesFilterSidebar({ facets }: Props) {
         
         // Always show selected items even if facet count drops to 0 (unless we strictly want to hide)
         // Combine facet returned items + selected items to prevent UI jumping
-        let displayItems = [...facetValues];
+        const displayItems = [...facetValues];
         
         selectedValues.forEach(val => {
           if (!displayItems.find(f => f.value === val)) {

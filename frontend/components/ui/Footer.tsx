@@ -4,17 +4,16 @@ import { useState, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mail as MailIcon, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 
-import { FOOTER_LINKS, SITE_NAME } from '@/lib/constants';
+import { FOOTER_LINKS } from '@/lib/constants';
 import { useUIStore } from '@/store/uiStore';
-import NewsletterSignup from '@/components/newsletter/NewsletterSignup';
 import { subscribeNewsletter } from '@/lib/api';
 
 export default function Footer() {
-  const { toggleCookieBanner, addToast } = useUIStore();
+  const { addToast } = useUIStore();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const footerRef = useRef<HTMLDivElement>(null);

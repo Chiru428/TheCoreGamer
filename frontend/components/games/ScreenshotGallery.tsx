@@ -1,17 +1,17 @@
 'use client';
 
 import useSWR from 'swr';
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { fetchGameScreenshots, submitGameScreenshot } from '@/lib/api';
 import type { UserScreenshot } from '@/types';
 import {
   Camera, Loader2, Upload, X, ZoomIn, Plus,
-  ChevronLeft, ChevronRight, CheckCircle2, AlertCircle,
+  CheckCircle2, AlertCircle,
 } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
+import ImageLightbox from '@/components/ui/ImageLightbox';
 
 const VISIBLE_SLOTS = 6;
 
@@ -292,14 +292,14 @@ function MosaicCell({
 
       {/* Hover zoom icon */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-9 h-9 rounded-full flex items-center justify-center bg-black/[0.52] border border-white/[0.22] opacity-0 scale-[0.88] transition-all duration-300 group-hover:opacity-100 group-hover:scale-100">
+        <div className="w-9 h-9 rounded-full flex items-center justify-center bg-black/52 border border-white/22 opacity-0 scale-[0.88] transition-all duration-300 group-hover:opacity-100 group-hover:scale-100">
           <ZoomIn className="w-4 h-4 text-white" />
         </div>
       </div>
 
       {/* Sliding caption bar */}
       {(screenshot.caption || screenshot.User) && (
-        <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 px-2.5 py-2 bg-gradient-to-t from-black/85 to-transparent">
+        <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 px-2.5 py-2 bg-linear-to-t from-black/85 to-transparent">
           {screenshot.caption && <p className="text-xs text-white line-clamp-1">{screenshot.caption}</p>}
           {screenshot.User && <p className="text-[10px] text-white/70 mt-0.5">by {screenshot.User.displayName}</p>}
         </div>
@@ -369,193 +369,8 @@ function MosaicGrid({ screenshots, onOpen }: { screenshots: UserScreenshot[]; on
   );
 }
 
-/* -- Lightbox: full-viewport overlay rendered via portal into document.body --- */
-export function Lightbox({
-  screenshots,
-  index,
-  onClose,
-  onNavigate,
-}: {
-  screenshots: UserScreenshot[];
-  index: number;
-  onClose: () => void;
-  onNavigate: (index: number) => void;
-}) {
-  const activeThumbRef = useRef<HTMLButtonElement>(null);
-  const current = screenshots[index];
-
-  useEffect(() => {
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft') onNavigate(Math.max(0, index - 1));
-      else if (e.key === 'ArrowRight') onNavigate(Math.min(screenshots.length - 1, index + 1));
-    };
-    window.addEventListener('keydown', handleKey);
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [index, screenshots.length, onClose, onNavigate]);
-
-  useEffect(() => {
-    activeThumbRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  }, [index]);
-
-  if (!current) return null;
-
-  return createPortal(
-    <>
-      <style>{`
-        @keyframes lb-scale-in {
-          from { opacity: 0; transform: scale(0.96) translateY(6px); }
-          to   { opacity: 1; transform: scale(1) translateY(0); }
-        }
-      `}</style>
-      <div
-        className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black py-4 md:p-8"
-        onClick={onClose}
-      >
-        <button
-          className="absolute top-6 right-6 z-[110] p-3 bg-white/10 hover:bg-red-600 text-white rounded-full transition-all duration-300 hover:scale-110 active:scale-95 backdrop-blur-md border border-white/10 shadow-2xl"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          aria-label="Close lightbox"
-        >
-          <X size={28} />
-        </button>
-
-        {/* Mobile Nav */}
-        <div className="flex md:hidden w-full max-w-5xl justify-between items-center mb-4 px-4 z-[110]">
-          {screenshots.length > 1 ? (
-            <button
-              className="p-2 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all border border-white/20 shadow-lg disabled:opacity-30"
-              onClick={(e) => { e.stopPropagation(); onNavigate(Math.max(0, index - 1)); }}
-              disabled={index === 0}
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-          ) : ( <div className="w-10" /> )}
-          
-          {screenshots.length > 1 && (
-            <span className="text-white/80 text-sm font-medium tracking-wide">
-              {index + 1} of {screenshots.length}
-            </span>
-          )}
-
-          {screenshots.length > 1 ? (
-            <button
-              className="p-2 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all border border-white/20 shadow-lg disabled:opacity-30"
-              onClick={(e) => { e.stopPropagation(); onNavigate(Math.min(screenshots.length - 1, index + 1)); }}
-              disabled={index === screenshots.length - 1}
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          ) : ( <div className="w-10" /> )}
-        </div>
-
-        {/* Desktop Title & Index */}
-        <div className="hidden md:block w-full max-w-5xl mb-4 text-center z-[110] pointer-events-none">
-          {screenshots.length > 1 && (
-            <p className="text-white/70 text-sm mt-1 font-medium tracking-wide">
-              {index + 1} of {screenshots.length}
-            </p>
-          )}
-        </div>
-
-        <div className="relative w-full max-w-5xl mb-6 flex items-center justify-center">
-          {screenshots.length > 1 && (
-            <button
-              className="hidden md:block absolute -left-24 top-1/2 -translate-y-1/2 z-[110] p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg disabled:opacity-30 disabled:hover:scale-100"
-              onClick={(e) => { e.stopPropagation(); onNavigate(Math.max(0, index - 1)); }}
-              disabled={index === 0}
-            >
-              <ChevronLeft className="w-8 h-8" />
-            </button>
-          )}
-
-          <div
-            className="w-full flex flex-col bg-[#0e121a] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-            style={{ animation: 'lb-scale-in 0.18s ease both' }}
-          >
-            <div className="relative w-full" style={{ aspectRatio: '16 / 9', background: '#04060a' }}>
-              <Image
-                src={current.imageUrl}
-                alt={current.caption || 'Screenshot'}
-                fill
-                unoptimized
-                priority
-                className="object-contain"
-                sizes="100vw"
-              />
-            </div>
-            
-            {/* Footer */}
-            <div className="flex items-center justify-between gap-4 flex-wrap p-3 md:p-4 border-t border-white/10 bg-black/40">
-               <div className="min-w-0">
-                {current.caption && (
-                  <p className="truncate text-white text-sm font-medium">
-                    {current.caption.includes(' | Credit: ') ? (
-                      <>
-                        {current.caption.split(' | Credit: ')[0]}
-                        <span className="text-white/50">
-                          {' | Credit: '}{current.caption.split(' | Credit: ')[1]}
-                        </span>
-                      </>
-                    ) : (
-                      current.caption
-                    )}
-                  </p>
-                )}
-                {current.User && <p className="text-white/50 text-xs mt-0.5">by {current.User.displayName}</p>}
-              </div>
-            </div>
-          </div>
-
-          {screenshots.length > 1 && (
-            <button
-              className="hidden md:block absolute -right-24 top-1/2 -translate-y-1/2 z-[110] p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg disabled:opacity-30 disabled:hover:scale-100"
-              onClick={(e) => { e.stopPropagation(); onNavigate(Math.min(screenshots.length - 1, index + 1)); }}
-              disabled={index === screenshots.length - 1}
-            >
-              <ChevronRight className="w-8 h-8" />
-            </button>
-          )}
-        </div>
-
-        {screenshots.length > 1 && (
-          <div 
-            className="flex gap-3 overflow-x-auto max-w-5xl w-full pb-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent px-4 md:px-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {screenshots.map((s, i) => (
-              <button
-                key={s.id}
-                ref={i === index ? activeThumbRef : undefined}
-                onClick={() => onNavigate(i)}
-                className={`relative shrink-0 w-32 md:w-40 aspect-video rounded-lg overflow-hidden border-2 transition-all ${
-                  i === index ? 'border-accent scale-105 opacity-100 z-10' : 'border-transparent opacity-40 hover:opacity-100'
-                }`}
-              >
-                <Image src={s.imageUrl} alt={s.caption || 'Thumbnail'} fill unoptimized className="object-cover" sizes="160px" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </>,
-    document.body
-  );
-}
+/* The full-screen viewer now lives in components/ui/ImageLightbox so article galleries can share it. */
+export const Lightbox = ImageLightbox;
 
 export default function ScreenshotGallery({ slug }: { slug: string }) {
   const { data: session } = useSession();

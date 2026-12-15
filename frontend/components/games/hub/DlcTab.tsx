@@ -3,7 +3,7 @@
 import GameTabEmptyState from './GameTabEmptyState';
 
 import Image from 'next/image';
-import { ExternalLink, ShoppingCart, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
 import type { GameHubData, GameMediaEntry } from '@/types';
 import styles from './gamehub.module.css';
 

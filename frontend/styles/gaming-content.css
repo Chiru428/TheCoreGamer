@@ -445,7 +445,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 12px;
   background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(4px);
   animation: gcImgLbFade 0.18s ease;
@@ -457,10 +457,10 @@
 }
 
 .gc-img-lightbox-img {
-  width: 75vw;
-  height: 72vh;
-  max-width: 75vw;
-  max-height: 72vh;
+  width: 92vw;
+  height: 90vh;
+  max-width: 92vw;
+  max-height: 90vh;
   /* Reset the in-flow crop rules — the preview shows the full, uncropped image. */
   aspect-ratio: auto;
   object-fit: contain;
@@ -479,10 +479,10 @@
   aspect-ratio: var(--lb-ratio);
   object-fit: cover;
   object-position: center;
-  width: min(75vw, calc(72vh * var(--lb-ratio)));
+  width: min(92vw, calc(90vh * var(--lb-ratio)));
   height: auto;
-  max-width: 75vw;
-  max-height: 72vh;
+  max-width: 92vw;
+  max-height: 90vh;
 }
 
 /* Mobile: let the preview use the full viewport width. */
@@ -511,6 +511,7 @@
 
 .gc-img-lightbox-close {
   position: fixed;
+  z-index: 10; /* stay above the (now larger) image */
   top: 18px;
   right: 22px;
   width: 42px;
@@ -7053,4 +7054,76 @@ tr:last-child .gc-loot-td {
   .gc-mapgenie-frame-wrap {
     aspect-ratio: 4 / 3;
   }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Review pages — 910px reading column, 1100px in-article images
+   ══════════════════════════════════════════════════════════════
+   Scoped by the `.review-article` wrapper added in
+   app/(public)/reviews/[slug]/page.tsx, so other article types are unaffected.
+   The wrapper content box is 1100px wide: text blocks are capped at 910px and centred,
+   while standalone images and captioned figures use the full 1100px.
+   Images with an explicit editor-set size keep it (inline styles win). */
+.review-article .gaming-content > * {
+  max-width: 910px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Standalone images, captioned figures and the multi-image sections (carousel and 2–4 image
+   grids) all share the same 1100px width. */
+.review-article .gaming-content > img.gc-zoomable,
+.review-article .gaming-content > .gc-figure,
+.review-article .gaming-content > .gc-inline-carousel,
+.review-article .gaming-content > .gc-gallery-grid {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.review-article .gaming-content > .gc-figure {
+  display: flex;
+}
+
+.review-article .gaming-content > .gc-gallery-grid {
+  display: grid;
+}
+
+/* Review pages — breathing room around in-article images so the text before and after
+   an image has clear space. The generic figure rules force the next block to sit only
+   0.5rem below a figure (with !important), so that is reset here. */
+.review-article .gaming-content > img.gc-zoomable,
+.review-article .gaming-content > .gc-figure,
+.review-article .gaming-content > .gc-inline-carousel,
+.review-article .gaming-content > .gc-gallery-grid {
+  margin-top: 2.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.review-article .gaming-content .gc-figure + * {
+  margin-top: 0 !important;
+}
+
+/* Review hero — link hover colour that does not change with the theme.
+   (The light theme force-overrides any element using the class text-[#00e5a0].) */
+.review-hero-link:hover {
+  color: #00e5a0;
+}
+
+/* Review pages — more space between paragraphs (the generic rule is 0.75rem).
+   Direct children only, so paragraphs inside cards, lists, tables and callouts keep their spacing. */
+.review-article .gaming-content > p {
+  margin-bottom: 1.5rem;
+}
+
+/* Review pages — no dead space before the game card at the end of the article.
+   The editor often leaves empty trailing paragraphs; they, and the last paragraph's bottom
+   margin, would stack on top of the card's own top margin. */
+.review-article .gaming-content > p:empty,
+.review-article .gaming-content > p:has(> br:only-child):nth-last-child(-n + 3) {
+  display: none;
+}
+
+.review-article .gaming-content > :last-child {
+  margin-bottom: 0;
 }

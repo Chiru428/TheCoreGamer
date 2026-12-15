@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { HiHome } from 'react-icons/hi';
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 
 interface Crumb {
   label: string;

@@ -22,6 +22,8 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
   const [communityIndex, setCommunityIndex] = useState<number | null>(null);
   const [activeVideo, setActiveVideo] = useState<number | null>(null);
   const activeVideoThumbRef = useRef<HTMLButtonElement>(null);
+  const videoStripRef = useRef<HTMLDivElement>(null);
+  const videoDrag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
 
   useEffect(() => {
     if (activeVideo !== null) {
@@ -54,6 +56,52 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
   );
 
   const videos = game.videosJson ?? [];
+  const hasVideoStrip = activeVideo !== null && videos.length > 1;
+  // Largest 16:9 player that fits the viewport (leaves room for title, counter and thumbnails)
+  const videoBoxMaxWidth = 'min(94vw, calc((100vh - 270px) * 16 / 9))';
+
+  // Arrow keys / Escape in the video modal (wraps around at both ends)
+  useEffect(() => {
+    if (activeVideo === null) return;
+    const count = videos.length;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveVideo(null);
+      else if (e.key === 'ArrowLeft' && count > 1) setActiveVideo((activeVideo - 1 + count) % count);
+      else if (e.key === 'ArrowRight' && count > 1) setActiveVideo((activeVideo + 1) % count);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [activeVideo, videos.length]);
+
+  // Mouse wheel scrolls the video thumbnail strip sideways (native, non-passive listener so
+  // the page behind the modal does not scroll)
+  useEffect(() => {
+    const el = videoStripRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      e.preventDefault();
+      el.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [hasVideoStrip]);
+
+  // Click-and-drag scrolling for the video thumbnail strip
+  const onVideoStripMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = videoStripRef.current;
+    if (!el || e.button !== 0) return;
+    videoDrag.current = { active: true, moved: false, startX: e.clientX, startScroll: el.scrollLeft };
+  };
+  const onVideoStripMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const d = videoDrag.current;
+    const el = videoStripRef.current;
+    if (!d.active || !el) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 5) d.moved = true;
+    if (d.moved) el.scrollLeft = d.startScroll - dx;
+  };
+  const endVideoStripDrag = () => { videoDrag.current.active = false; };
 
   const officialItems: UserScreenshot[] = useMemo(
     () =>
@@ -99,7 +147,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
                   <Play size={36} className="text-white fill-current" />
                 </div>
                 {v.name && (
-                  <span className="absolute bottom-0 left-0 right-0 px-2 py-1 text-xs text-white bg-gradient-to-t from-black/80 to-transparent truncate text-left">
+                  <span className="absolute bottom-0 left-0 right-0 px-2 py-1 text-xs text-white bg-linear-to-t from-black/80 to-transparent truncate text-left">
                     {v.name}
                   </span>
                 )}
@@ -170,7 +218,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
             Community Screenshots{communityItems.length > 0 ? ` (${communityItems.length})` : ''}
           </div>
           {!mounted ? (
-            <div className="h-[34px] w-32" />
+            <div className="h-8.5 w-32" />
           ) : viewerId ? (
             <button type="button" className="btn-primary" onClick={() => setShowUpload(true)}>
               <span className="inline-flex items-center gap-2">
@@ -262,11 +310,11 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
       {/* Video player modal */}
       {activeVideo !== null && (
         <div
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black py-4 md:p-8"
+          className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-black py-4 md:p-8"
           onClick={() => setActiveVideo(null)}
         >
           <button
-            className="absolute top-6 right-6 z-[110] p-3 bg-white/10 hover:bg-red-600 text-white rounded-full transition-all duration-300 hover:scale-110 active:scale-95 backdrop-blur-md border border-white/10 shadow-2xl"
+            className="absolute top-6 right-6 z-110 p-3 bg-white/10 hover:bg-red-600 text-white rounded-full transition-all duration-300 hover:scale-110 active:scale-95 backdrop-blur-md border border-white/10 shadow-2xl"
             onClick={(e) => { e.stopPropagation(); setActiveVideo(null); }}
             aria-label="Close video"
           >
@@ -274,7 +322,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
           </button>
           
           {/* Mobile Title & Arrows */}
-          <div className="flex md:hidden w-full max-w-5xl justify-between items-center mb-4 px-4 z-[110]">
+          <div className="flex md:hidden w-full justify-between items-center mb-4 px-4 z-110">
             {videos.length > 1 ? (
               <button
                 className="p-2 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all border border-white/20 shadow-lg"
@@ -318,7 +366,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
           </div>
 
           {/* Desktop Title */}
-          <div className="hidden md:block w-full max-w-5xl mb-4 text-center z-[110] pointer-events-none">
+          <div className="hidden md:block w-full mb-3 text-center z-110 pointer-events-none" style={{ maxWidth: videoBoxMaxWidth }}>
             <h3 className="text-white text-2xl font-bold drop-shadow-md">
               {videos[activeVideo].name || 'Video'}
             </h3>
@@ -329,10 +377,10 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
             )}
           </div>
 
-          <div className="relative w-full max-w-5xl mb-6 flex items-center justify-center">
+          <div className="relative w-full mb-4 flex items-center justify-center" style={{ maxWidth: videoBoxMaxWidth }}>
             {videos.length > 1 && (
               <button
-                className="hidden md:block absolute -left-24 top-1/2 -translate-y-1/2 z-[110] p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg"
+                className="hidden md:block absolute left-3 top-1/2 -translate-y-1/2 z-110 p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg"
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveVideo(activeVideo === 0 ? videos.length - 1 : activeVideo - 1);
@@ -358,7 +406,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
 
             {videos.length > 1 && (
               <button
-                className="hidden md:block absolute -right-24 top-1/2 -translate-y-1/2 z-[110] p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg"
+                className="hidden md:block absolute right-3 top-1/2 -translate-y-1/2 z-110 p-3 bg-white/10 hover:bg-[#00A5E0] text-white rounded-full transition-all backdrop-blur-md opacity-70 hover:opacity-100 hover:scale-110 border border-white/20 shadow-lg"
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveVideo(activeVideo === videos.length - 1 ? 0 : activeVideo + 1);
@@ -371,15 +419,25 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
           </div>
 
           {videos.length > 1 && (
-            <div 
-              className="flex gap-3 overflow-x-auto max-w-5xl w-full pb-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent px-4 md:px-0"
+            <div
+              ref={videoStripRef}
+              className="flex gap-3 overflow-x-auto w-full py-2 select-none cursor-grab active:cursor-grabbing scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent px-4 md:px-0"
+              style={{ maxWidth: videoBoxMaxWidth }}
               onClick={(e) => e.stopPropagation()}
+              onMouseDown={onVideoStripMouseDown}
+              onMouseMove={onVideoStripMouseMove}
+              onMouseUp={endVideoStripDrag}
+              onMouseLeave={endVideoStripDrag}
             >
               {videos.map((v, i) => (
                 <button
                   key={v.videoId || i}
                   ref={i === activeVideo ? activeVideoThumbRef : undefined}
-                  onClick={() => setActiveVideo(i)}
+                  onClick={() => {
+                    // A drag that ended on a thumbnail shouldn't also select it
+                    if (videoDrag.current.moved) { videoDrag.current.moved = false; return; }
+                    setActiveVideo(i);
+                  }}
                   className={`relative shrink-0 w-32 md:w-40 aspect-video rounded-none overflow-hidden border-2 transition-all ${
                     i === activeVideo ? 'border-accent scale-105 opacity-100 z-10' : 'border-transparent opacity-40 hover:opacity-100'
                   }`}
@@ -390,6 +448,7 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
                     alt={v.name || 'Video thumbnail'}
                     fill
                     unoptimized
+                    draggable={false}
                     className="object-cover"
                   />
                   {i === activeVideo && (

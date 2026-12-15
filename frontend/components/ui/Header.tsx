@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Menu, X, User, LogOut, Bookmark, Shield, ChevronDown, Gamepad2, Star, Newspaper, BookOpen, Trophy, Tag, Play, Settings, Bell, Map, Sun, Moon, Home, UserCircle, ArrowLeft, Mouse, Smartphone, CheckSquare, ShoppingBag, MessageSquare, FileText, Mic, Lightbulb, List, Puzzle, Cpu, Zap, Award, Compass, Heart, Hash } from 'lucide-react';
+import { Search, Menu, X, LogOut, Shield, ChevronDown, Gamepad2, Star, Newspaper, Tag, Play, Bell, Map, Sun, Moon, Home, UserCircle, Mouse, Smartphone, CheckSquare, MessageSquare, FileText, Mic, Lightbulb, List, Puzzle, Cpu, Zap, Award, Compass, Hash } from 'lucide-react';
 import { STAFF_ROLES, type NavLink } from '@/lib/constants';
 import { contentTypePath } from '@/lib/seo';
 import { useAuthStore } from '@/store/authStore';
@@ -113,7 +113,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
   const { mobileMenuOpen, setMobileMenuOpen, setSearchOverlayOpen, theme, setTheme } = useUIStore();
   const [themeMounted, setThemeMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isScrollingUp, setIsScrollingUp] = useState(true);
+  const [, setIsScrollingUp] = useState(true);
   const lastScrollY = useRef(0);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);

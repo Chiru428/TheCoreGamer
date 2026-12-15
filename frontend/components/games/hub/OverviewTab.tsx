@@ -2,8 +2,7 @@
 
 import { useState, useRef, useLayoutEffect } from 'react';
 import Link from 'next/link';
-import { Cpu, Users, Layers, Languages } from 'lucide-react';
-import { slugify } from '@/lib/utils';
+import { Cpu, Layers, Languages } from 'lucide-react';
 import type { GameHubData, GameReleaseDateEntry } from '@/types';
 import PlatformIcon from './PlatformIcon';
 import PublisherGames from './PublisherGames';
@@ -93,8 +92,8 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
     websites.youtube && { label: 'YouTube', href: websites.youtube, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/youtube.svg' } },
     redditLink && { label: 'Reddit', href: redditLink, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/reddit.svg' } },
     websites.discord && { label: 'Discord', href: websites.discord, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/discord.svg' } },
-    game.metacritic && { label: `Metacritic (${game.metacritic})`, href: `https://www.metacritic.com/search/${game.title}`, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/metacritic.svg' } },
-    game.igdbUrl && { label: 'IGDB Entry', href: game.igdbUrl, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/igdb.svg' } },
+    game.metacritic && { label: 'Metacritic', href: `https://www.metacritic.com/search/${game.title}`, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/metacritic.svg' } },
+    game.igdbUrl && { label: game.aggregatedRating != null ? `IGDB Entry · Critics ${Math.round(game.aggregatedRating)}` : 'IGDB Entry', href: game.igdbUrl, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/igdb.svg' } },
   ].filter(Boolean) as Array<{
     label: string;
     href: string;
@@ -106,25 +105,6 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
   const otherLinks = sidebarLinks.filter((l) => l.group === 'other');
 
   // -- Ratings (IGDB critic + TheCoreGamer editorial + site user ratings) --
-  const review = game.GameReview?.[0] ?? null;
-  const editorialScore = review ? Number(review.reviewScore) : null;
-  const ratingBadges = [
-    {
-      label: 'Critic Rating',
-      sub: game.aggregatedRating != null ? `${game.aggregatedRatingCount ?? 0} critics` : 'No critic score yet',
-      value: game.aggregatedRating != null ? Math.round(game.aggregatedRating) : 'N/A',
-    },
-    {
-      label: 'Editorial Score',
-      sub: editorialScore != null ? 'TheCoreGamer' : 'No review yet',
-      value: editorialScore != null ? Math.round(editorialScore * 10) : 'N/A',
-    },
-    {
-      label: 'User Rating',
-      sub: game.userRatings.count > 0 ? `${game.userRatings.count} ratings` : 'No ratings yet',
-      value: game.userRatings.count > 0 ? Math.round(game.userRatings.average * 10) : 'N/A',
-    },
-  ] as Array<{ label: string; sub: string; value: number | string }>;
 
   // -- Multiplayer support grid --------------------------------------------
   const mp = game.multiplayerModesJson;

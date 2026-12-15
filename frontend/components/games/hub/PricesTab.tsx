@@ -4,11 +4,10 @@ import GameTabEmptyState from './GameTabEmptyState';
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { ExternalLink, CalendarDays, ShieldCheck } from 'lucide-react';
+import { CalendarDays, ShieldCheck } from 'lucide-react';
 import { FaWindows } from 'react-icons/fa';
 import { getAlgoliaUserToken, sendAlgoliaEvent } from '@/lib/algolia';
 import { trackClarityEvent } from '@/lib/clarity';
-import { formatRelativeDate } from '@/lib/utils';
 import type { GameHubData, GamePriceEntry } from '@/types';
 import PriceHistoryChart from '@/components/deals/PriceHistoryChart';
 import styles from './gamehub.module.css';

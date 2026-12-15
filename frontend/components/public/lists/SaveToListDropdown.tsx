@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ListPlus, ListChecks, Plus, Check, Loader2, X } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
-import { fetchUserLists, fetchUserList, createReadingList, addItemToList, removeItemFromList } from '@/lib/api';
+import { fetchListMembership, createReadingList, addItemToList, removeItemFromList } from '@/lib/api';
 
 interface SaveToListDropdownProps {
   articleId?: string;
@@ -31,19 +31,11 @@ export default function SaveToListDropdown({ articleId, gameId }: SaveToListDrop
 
   const { data, mutate, isLoading } = useSWR(
     isAuthenticated ? ['user-lists-with-items', articleId, gameId] : null,
-    async () => {
-      const listsRes = await fetchUserLists();
-      const lists = listsRes.data ?? [];
-      const detailed: ListWithMembership[] = await Promise.all(
-        lists.map(async (list) => {
-          const detail = await fetchUserList(list.id);
-          const item = detail.data?.items?.find(
-            (it) => (articleId && it.articleId === articleId) || (gameId && it.gameId === gameId)
-          );
-          return { id: list.id, name: list.name, itemId: item?.id ?? null };
-        })
-      );
-      return detailed;
+    // One request: every list + whether it holds this article/game. (This used to fetch all
+    // lists and then the FULL detail of each one, just to test membership.)
+    async (): Promise<ListWithMembership[]> => {
+      const res = await fetchListMembership({ articleId, gameId });
+      return res.data ?? [];
     }
   );
 

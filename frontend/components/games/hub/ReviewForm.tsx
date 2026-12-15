@@ -45,11 +45,14 @@ export default function ReviewForm({
   existing,
   onSaved,
   onCancel,
+  autoFocus,
 }: {
   slug: string;
   existing: UserRating | null;
   onSaved: (saved: UserRating) => void;
   onCancel?: () => void;
+  /** Focus the text box on mount (used when opened from the "Write a review" button) */
+  autoFocus?: boolean;
 }) {
   const { addToast } = useUIStore();
   const { data: session } = useSession();
@@ -112,6 +115,7 @@ export default function ReviewForm({
         onChange={(e) => setBody(e.target.value)}
         maxLength={1000}
         rows={4}
+        autoFocus={autoFocus}
         placeholder="Share your thoughts... (optional)"
         className="w-full px-3 py-2 bg-bg-primary border border-border rounded-lg text-sm text-text-primary outline-none focus:border-accent resize-none placeholder:text-text-muted"
       />

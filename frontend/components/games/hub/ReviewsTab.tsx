@@ -2,13 +2,15 @@
 
 import GameTabEmptyState from './GameTabEmptyState';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { ThumbsUp, ChevronDown } from 'lucide-react';
 import ReviewForm from './ReviewForm';
+import { isGameReleased } from '@/lib/gameRelease';
 import PlatformIcon from './PlatformIcon';
 import { fetchGameRatings, voteGameRating, deleteGameRating } from '@/lib/api';
 import { formatDate, getScoreColor, getScoreLabel } from '@/lib/utils';
@@ -180,11 +182,38 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
   const [page, setPage] = useState(1);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [focusEditor, setFocusEditor] = useState(false);
+  const editorAnchorRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const wantsEditor = searchParams.get('write') === '1';
+  // Ratings and reviews only open once the game is released (the API enforces this too)
+  const released = isGameReleased(game);
 
   const { data: ratingsRes, isLoading, mutate } = useSWR(
     `game-ratings-${slug}-${sort}-${page}`,
     () => fetchGameRatings(slug, page, sort)
   );
+
+  // "Write a review" / "Edit your review" buttons link here with ?write=1: open the editor,
+  // scroll to it and focus the text box, then drop the flag so the same button works again.
+  useEffect(() => {
+    // Wait for the session too, otherwise a signed-in user would be treated as signed out
+    if (!wantsEditor || isLoading || sessionStatus === 'loading') return;
+    if (released && viewerId) {
+      setIsEditing(true);
+      setFocusEditor(true);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          editorAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        )
+      );
+    }
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.delete('write');
+    router.replace(sp.toString() ? `${pathname}?${sp.toString()}` : pathname, { scroll: false });
+  }, [wantsEditor, isLoading, sessionStatus, released, viewerId, searchParams, pathname, router]);
 
   const ratings = ratingsRes?.data?.ratings ?? [];
   const pagination = ratingsRes?.pagination;
@@ -311,8 +340,22 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
       {/* -- Community ratings ------------------------------------------ */}
       <div className="section-title-bar">Community Ratings</div>
 
-      {viewerId && !isLoading && (!ratingsRes?.data?.aggregate?.userRating || isEditing) && (
+      {!released && (
+        <p
+          className="text-sm mb-6 p-4 rounded-none border border-border"
+          style={{ color: 'var(--muted)', background: 'var(--bg3)' }}
+        >
+          <strong style={{ color: 'var(--text)' }}>Not released yet.</strong>{' '}
+          {game.releaseDate
+            ? `Ratings and reviews open when the game releases on ${formatDate(game.releaseDate)}.`
+            : 'Ratings and reviews open once the game has a release date and is out.'}
+        </p>
+      )}
+
+      <div ref={editorAnchorRef} className="scroll-mt-28" />
+      {released && viewerId && !isLoading && (!ratingsRes?.data?.aggregate?.userRating || isEditing) && (
         <ReviewForm 
+          autoFocus={focusEditor}
           slug={slug} 
           existing={ratingsRes?.data?.aggregate?.userRating ?? null} 
           onSaved={(saved) => {
@@ -342,7 +385,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
           onCancel={ratingsRes?.data?.aggregate?.userRating ? () => setIsEditing(false) : undefined}
         />
       )}
-      {sessionStatus === 'unauthenticated' && (
+      {released && sessionStatus === 'unauthenticated' && (
         <p className="text-sm mb-6 p-4 rounded-none border border-border" style={{ color: 'var(--muted)', background: 'var(--bg3)' }}>
           <a href="/auth/login" style={{ color: 'var(--accent)' }} className="underline hover:no-underline font-bold">Sign in</a> to leave a community review.
         </p>
@@ -382,7 +425,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
                   slug={slug} 
                   canVote={!!viewerId && viewerId !== r.userId}
                   isOwn={viewerId === r.userId}
-                  onEdit={() => setIsEditing(true)}
+                  onEdit={released ? () => setIsEditing(true) : undefined}
                   onDelete={(deletedId) => {
                     mutate(
                       (current) => {
