@@ -66,7 +66,7 @@ async function apiFetch<T>(url: string, options?: RequestInit & { revalidate?: n
       const text = await res.text();
 
       if (!text) {
-        lastResult = { success: res.ok, data: undefined as unknown as T, error: res.ok ? undefined : `HTTP ${res.status}` } as ApiResponse<T>;
+        lastResult = { success: res.ok, data: undefined as unknown as T, error: res.ok ? undefined : `HTTP ${res.status}`, ...(res.ok ? {} : { status: res.status }) } as ApiResponse<T>;
         if (res.ok) return lastResult;
         // 5xx on server — retry
         if (isServer && res.status >= 500 && attempt < maxAttempts - 1) {
@@ -81,7 +81,7 @@ async function apiFetch<T>(url: string, options?: RequestInit & { revalidate?: n
         parsed = JSON.parse(text);
       } catch {
         console.error(`[apiFetch] Non-JSON response from ${API_BASE}${url} (HTTP ${res.status}):`, text.slice(0, 200));
-        lastResult = { success: false, data: undefined as unknown as T, error: `HTTP ${res.status}` } as ApiResponse<T>;
+        lastResult = { success: false, data: undefined as unknown as T, error: `HTTP ${res.status}`, status: res.status } as ApiResponse<T>;
         if (isServer && res.status >= 500 && attempt < maxAttempts - 1) {
           await new Promise(r => setTimeout(r, 300 * Math.pow(3, attempt)));
           continue;
@@ -93,15 +93,15 @@ async function apiFetch<T>(url: string, options?: RequestInit & { revalidate?: n
       if (parsed.success) return parsed;
 
       // Server returned an error response — retry on 5xx
-      lastResult = parsed;
+      lastResult = { ...parsed, status: res.status };
       if (isServer && attempt < maxAttempts - 1) {
         await new Promise(r => setTimeout(r, 300 * Math.pow(3, attempt)));
         continue;
       }
-      return parsed;
+      return lastResult;
     } catch (err) {
       console.error(`[apiFetch ERROR] URL: ${API_BASE}${url}`, err);
-      lastResult = { success: false, data: undefined as unknown as T, error: 'Fetch failed' } as ApiResponse<T>;
+      lastResult = { success: false, data: undefined as unknown as T, error: 'Fetch failed', status: 0 } as ApiResponse<T>;
       if (isServer && attempt < maxAttempts - 1) {
         await new Promise(r => setTimeout(r, 300 * Math.pow(3, attempt)));
         continue;
@@ -109,6 +109,22 @@ async function apiFetch<T>(url: string, options?: RequestInit & { revalidate?: n
     }
   }
   return lastResult;
+}
+
+/**
+ * ISR guard: call right after fetching the data a cached page depends on.
+ * If the backend is DOWN or erroring (network error/timeout, 5xx, 429) this throws, so Next.js keeps serving the
+ * last good cached page and retries on the next request, instead of caching an empty list or a bogus 404 for the
+ * whole revalidate window. A genuine 4xx (e.g. 404 "article not found") does not throw.
+ * No-op in dev and during `next build`, so a slow/offline backend never breaks those.
+ */
+export function throwIfBackendFailing(res: ApiResponse<any>, what: string): void {
+  if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PHASE === 'phase-production-build') return;
+  if (res.success) return;
+  const s = res.status;
+  if (s === undefined || s === 0 || s >= 500 || s === 429) {
+    throw new Error(`[ISR] Backend unavailable while rendering ${what} (${res.error ?? `HTTP ${s}`}) - keeping last cached page`);
+  }
 }
 
 async function apiMutate<T>(url: string, method: string, body?: unknown): Promise<ApiResponse<T>> {

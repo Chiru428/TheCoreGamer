@@ -67,6 +67,8 @@ export interface ApiResponse<T = unknown> {
   message?: string;
   fieldErrors?: Record<string, string[]>;
   pagination?: PaginationMeta;
+  /** HTTP status of a failed response (0 = network error/timeout). Set by apiFetch on failures only. */
+  status?: number;
 }
 
 // =============================================================================
