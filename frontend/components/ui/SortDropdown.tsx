@@ -23,9 +23,11 @@ export const referenceSortOptions = [
 interface SortDropdownProps {
   options?: { value: string; label: string }[];
   defaultValue?: string;
+  /** Navigate to this path when sorting (instead of the current pathname). Needed on /lists/page/N, where sorting must go back to /lists?sort=... */
+  basePath?: string;
 }
 
-export default function SortDropdown({ options = defaultSortOptions, defaultValue = 'newest' }: SortDropdownProps) {
+export default function SortDropdown({ options = defaultSortOptions, defaultValue = 'newest', basePath }: SortDropdownProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -56,7 +58,7 @@ export default function SortDropdown({ options = defaultSortOptions, defaultValu
     }
     
     params.delete('page'); // reset to first page without polluting the URL
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(`${basePath ?? pathname}?${params.toString()}`);
     setIsOpen(false);
   };
 
