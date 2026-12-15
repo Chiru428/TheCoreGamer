@@ -178,6 +178,7 @@ export async function configureIndexes() {
       searchableAttributes: ["title", "developer", "publisher", "collectionName", "genres", "platforms"],
       attributesForFaceting: ["releaseStatus", "platforms", "genres", "esrbRating", "gameModes", "playerPerspectives", "themes", "releaseYear", "tags", "developer", "collectionName"],
       customRanking: ["desc(editorialScore)", "desc(metacriticScore)"],
+      maxValuesPerFacet: 1000,
       replicas: [GAMES_NEWEST, GAMES_TOP_RATED, GAMES_POPULAR, GAMES_ALPHABETICAL],
     },
     forwardToReplicas: true,
