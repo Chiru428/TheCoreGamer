@@ -395,11 +395,11 @@ export const resetPassword = (token: string, password: string) => apiMutate<null
 export const verifyEmail = (token: string) => apiMutate<null>('/api/auth/verify-email', 'POST', { token });
 
 // VIDEOS
-export async function fetchVideos(params?: { page?: number; gameId?: string }) {
+export async function fetchVideos(params?: { page?: number; gameId?: string; revalidate?: number }) {
   const sp = new URLSearchParams();
   if (params?.page && params.page > 1) sp.set('page', String(params.page));
   if (params?.gameId) sp.set('gameId', params.gameId);
-  return apiFetch<VideoAsset[]>(`/api/videos${sp.toString() ? `?${sp}` : ''}`, { revalidate: 120 });
+  return apiFetch<VideoAsset[]>(`/api/videos${sp.toString() ? `?${sp}` : ''}`, { revalidate: params?.revalidate ?? 120 });
 }
 
 export const fetchVideoTranscript = (id: string) =>
