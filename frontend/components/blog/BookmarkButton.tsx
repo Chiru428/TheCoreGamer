@@ -89,9 +89,9 @@ export default function BookmarkButton({ articleId, variant = 'default', classNa
       onClick={handleToggle}
       className={
         variant === 'sidebar'
-          ? `flex items-center justify-center w-[44px] h-[44px] transition-colors ${
+          ? `flex items-center justify-center w-10 h-10 rounded-full transition-all duration-150 hover:scale-110 active:scale-95 ${
               bookmarked
-                ? 'text-[var(--brand-green)] bg-transparent hover:bg-black/10 dark:hover:bg-white/10'
+                ? 'text-[var(--brand-green)] bg-[var(--brand-green)]/15 hover:bg-[var(--brand-green)]/25'
                 : 'text-text-muted bg-transparent hover:bg-black/10 dark:hover:bg-white/10 hover:text-text-primary'
             }`
           : `flex items-center justify-center w-8 h-8 rounded-full text-white transition-transform hover:scale-105 ${className || ''}`

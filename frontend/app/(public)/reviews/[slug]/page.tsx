@@ -21,6 +21,7 @@ import MuxPlayerEmbed from '@/components/ui/MuxPlayerEmbed';
 import JsonLd from '@/components/seo/JsonLd';
 import SaveToListDropdown from '@/components/public/lists/SaveToListDropdown';
 import BookmarkButton from '@/components/blog/BookmarkButton';
+import ArticleActionRail from '@/components/blog/ArticleActionRail';
 import { AlertTriangle } from 'lucide-react';
 import { SITE_URL } from '@/lib/constants';
 
@@ -104,22 +105,14 @@ export default async function ReviewDetailPage({ params }: Props) {
 
             {/* Sticky action bar, placed outside the 1100px image frame (left: -60px of the column) — xl+ only, it needs the side room */}
             <div
-              className="hidden xl:block absolute top-8 bottom-0 w-[44px]"
-              style={{ left: -60 }}
+              className="hidden xl:block absolute top-8 bottom-0 w-[52px]"
+              style={{ left: -68 }}
             >
               <div
-                className="sticky flex flex-col bg-[var(--bg2)]"
+                className="sticky"
                 style={{ top: 'calc(var(--sticky-offset, 90px) + 16px)' }}
               >
-                <ArticleLikeButton articleId={article.id} initialCount={article._count?.reactions ?? 0} hideCount={true} variant="sidebar" />
-                <a
-                  href="#comments"
-                  className="flex items-center justify-center w-[44px] h-[44px] transition-colors text-text-muted bg-transparent hover:bg-black/10 dark:hover:bg-white/10 hover:text-text-primary"
-                  aria-label="Jump to comments"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                </a>
-                <BookmarkButton articleId={article.id} variant="sidebar" />
+                <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} />
               </div>
             </div>
 

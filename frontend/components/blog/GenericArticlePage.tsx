@@ -27,6 +27,7 @@ import { SITE_URL } from '@/lib/constants';
 
 import SaveToListDropdown from '@/components/public/lists/SaveToListDropdown';
 import BookmarkButton from '@/components/blog/BookmarkButton';
+import ArticleActionRail from '@/components/blog/ArticleActionRail';
 import SeriesNav from '@/components/public/articles/SeriesNav';
 import LiveBlogFeed from '@/components/public/articles/LiveBlogFeed';
 import { fetchLiveUpdates } from '@/lib/api';
@@ -119,17 +120,9 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
         <div className="max-w-[945.6px] lg:pl-[68px] relative">
 
           {/* Sticky left-gap action bar — hidden on mobile, only renders at lg+ */}
-          <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-[1000px] w-[44px] pt-4">
-            <div className="sticky top-24 flex flex-col bg-[var(--bg2)]">
-              <ArticleLikeButton articleId={article.id} initialCount={article._count?.reactions ?? 0} hideCount={true} variant="sidebar" />
-              <a
-                href="#comments"
-                className="flex items-center justify-center w-[44px] h-[44px] transition-colors text-text-muted bg-transparent hover:bg-black/10 dark:hover:bg-white/10 hover:text-text-primary"
-                aria-label="Jump to comments"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </a>
-              <BookmarkButton articleId={article.id} variant="sidebar" />
+          <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-[1000px] w-[52px] pt-4">
+            <div className="sticky top-24">
+              <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} />
             </div>
           </div>
 
