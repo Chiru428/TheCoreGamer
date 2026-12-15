@@ -10,17 +10,29 @@ interface PaginationProps {
   totalPages: number;
   basePath: string;
   className?: string;
+  /** Use /basePath/page/N URLs instead of ?page=N. Required for ISR pages: they must not read the query string. */
+  pathStyle?: boolean;
 }
 
-export default function Pagination({ currentPage, totalPages, basePath, className }: PaginationProps) {
-  const searchParams = useSearchParams();
-  if (totalPages <= 1) return null;
-
-  function buildUrl(page: number) {
-    const params = new URLSearchParams(searchParams.toString());
+/** Query-string pagination (?page=N) — preserves other params. Reads the URL, so only for dynamic pages. */
+function QueryPagination(props: PaginationProps) {
+  const qs = useSearchParams().toString();
+  return <PaginationView {...props} buildUrl={(page) => {
+    const params = new URLSearchParams(qs);
     params.set('page', String(page));
-    return `${basePath}?${params.toString()}`;
+    return `${props.basePath}?${params.toString()}`;
+  }} />;
+}
+
+export default function Pagination(props: PaginationProps) {
+  if (props.pathStyle) {
+    return <PaginationView {...props} buildUrl={(page) => page <= 1 ? props.basePath : `${props.basePath}/page/${page}`} />;
   }
+  return <QueryPagination {...props} />;
+}
+
+function PaginationView({ currentPage, totalPages, className, buildUrl }: PaginationProps & { buildUrl: (page: number) => string }) {
+  if (totalPages <= 1) return null;
 
   const pages: (number | '...')[] = [];
   if (totalPages <= 11) {

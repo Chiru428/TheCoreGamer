@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Legacy /news?page=N -> /news/page/N (handled at the edge, no function invocation)
+      { source: '/news', has: [{ type: 'query', key: 'page', value: '(?<page>[2-9]|[1-9]\\d{1,3})' }], destination: '/news/page/:page', permanent: true },
       { source: '/walkthroughs', destination: '/guides?type=Walkthrough', permanent: true },
       { source: '/walkthroughs/:slug', destination: '/guides/:slug', permanent: true },
       { source: '/mod-guides', destination: '/guides?type=Mod Guide', permanent: true },
