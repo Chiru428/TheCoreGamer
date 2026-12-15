@@ -1,14 +1,18 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { fetchGameHub } from '@/lib/api';
+import { fetchGameHub, throwIfBackendFailing } from '@/lib/api';
 import { buildMeta, buildOgImageUrl } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import GameHero from '@/components/games/hub/GameHero';
-import GameHubTabs from '@/components/games/hub/GameHubTabs';
+import GameHubTabs, { GameHubTabsFallback } from '@/components/games/hub/GameHubTabs';
 import RecentlyViewedGames from '@/components/games/hub/RecentlyViewedGames';
 import AlgoliaEventTracker from '@/components/blog/AlgoliaEventTracker';
 
 export const revalidate = 600;
+// Game pages are generated on first request, then cached (ISR).
+export async function generateStaticParams() {
+  return [];
+}
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -53,7 +57,7 @@ export default async function GameHubPage({ params }: Props) {
   const { slug } = await params;
 
   const gameRes = await fetchGameHub(slug, 600);
-  if (!gameRes.data) notFound();
+  if (!gameRes.data) { throwIfBackendFailing(gameRes, 'game page'); notFound(); }
   const game = gameRes.data;
 
   // Trailer modal now falls back to a YouTube search link.
@@ -106,7 +110,7 @@ export default async function GameHubPage({ params }: Props) {
       />
 
       {/* -- Sticky tab bar + tab content --------------------------------- */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<GameHubTabsFallback game={game} slug={slug} />}>
         <GameHubTabs game={game} slug={slug} />
       </Suspense>
 

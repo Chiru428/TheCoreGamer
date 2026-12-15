@@ -33,6 +33,8 @@ export default function GamesGridClient({ initialGames, totalPages: initialTotal
   const hasFilters = Array.from(searchParams.keys()).some(k => 
     [...filterKeys, 'search'].includes(k)
   );
+  // The cached server list is the default order (newest); any other sort comes from Algolia.
+  const customSort = (searchParams.get('sort') || 'newest') !== 'newest';
 
   const activeFilters = useMemo(() => {
     const filters: { key: string, value: string }[] = [];
@@ -69,7 +71,7 @@ export default function GamesGridClient({ initialGames, totalPages: initialTotal
   // Otherwise, use the server-rendered initialGames directly from the PostgreSQL database.
   // This prevents UI flicker and ensures newly created/deleted games reflect immediately
   // even before the Algolia sync worker has processed them.
-  const displayGames = (hasFilters || page > 0) ? hits : initialGames;
+  const displayGames = (hasFilters || customSort || page > 0) ? hits : initialGames;
 
   // Show Load More when Algolia has more pages to fetch.
   const showLoadMore = hasMore;

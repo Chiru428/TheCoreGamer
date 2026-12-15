@@ -58,6 +58,9 @@ const nextConfig: NextConfig = {
       // /lists has a sort dropdown: only unsorted ?page=N links move to /lists/page/N (sorted views keep ?sort=&page=)
       { source: '/lists', has: [{ type: 'query', key: 'page', value: '(?<page>[2-9]|[1-9]\\d{1,3})' }], missing: [{ type: 'query', key: 'sort' }], destination: '/lists/page/:page', permanent: true },
       // Page 1 lives at the base URL
+      // Legacy /tags/:slug?page=N -> /tags/:slug/page/N
+      { source: '/tags/:slug', has: [{ type: 'query', key: 'page', value: '(?<page>[2-9]|[1-9]\\d{1,3})' }], destination: '/tags/:slug/page/:page', permanent: true },
+      { source: '/tags/:slug/page/1', destination: '/tags/:slug', permanent: true },
       ...['news', 'opinions', 'lists', 'deals'].map((s) => ({ source: `/${s}/page/1`, destination: `/${s}`, permanent: true })),
       { source: '/walkthroughs', destination: '/guides?type=Walkthrough', permanent: true },
       { source: '/walkthroughs/:slug', destination: '/guides/:slug', permanent: true },

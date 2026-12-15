@@ -30,32 +30,9 @@ function isTabId(value: string | null): value is TabId {
   return !!value && (TAB_IDS as string[]).includes(value);
 }
 
-export default function GameHubTabs({ game, slug }: { game: GameHubData; slug: string }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const tabParam = searchParams.get('tab');
-  const [active, setActive] = useState<TabId>(isTabId(tabParam) ? tabParam : 'overview');
-
-  // Sync state if URL changes (e.g., from clicking 'Write a Review' Link in GameHero)
-  useEffect(() => {
-    const currentTab = searchParams.get('tab');
-    if (isTabId(currentTab)) {
-      setActive(currentTab);
-    } else {
-      setActive('overview');
-    }
-  }, [searchParams]);
-
-  const selectTab = (tab: TabId) => {
-    setActive(tab);
-    const sp = new URLSearchParams(searchParams.toString());
-    if (tab === 'overview') sp.delete('tab');
-    else sp.set('tab', tab);
-    router.replace(sp.toString() ? `${pathname}?${sp.toString()}` : pathname, { scroll: false });
-  };
-
+function GameHubTabsView({
+  game, slug, active, selectTab,
+}: { game: GameHubData; slug: string; active: TabId; selectTab: (tab: TabId) => void }) {
   return (
     <>
       <nav 
@@ -98,4 +75,42 @@ export default function GameHubTabs({ game, slug }: { game: GameHubData; slug: s
       </div>
     </>
   );
+}
+
+export default function GameHubTabs({ game, slug }: { game: GameHubData; slug: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const tabParam = searchParams.get('tab');
+  const [active, setActive] = useState<TabId>(isTabId(tabParam) ? tabParam : 'overview');
+
+  // Sync state if URL changes (e.g., from clicking 'Write a Review' Link in GameHero)
+  useEffect(() => {
+    const currentTab = searchParams.get('tab');
+    if (isTabId(currentTab)) {
+      setActive(currentTab);
+    } else {
+      setActive('overview');
+    }
+  }, [searchParams]);
+
+  const selectTab = (tab: TabId) => {
+    setActive(tab);
+    const sp = new URLSearchParams(searchParams.toString());
+    if (tab === 'overview') sp.delete('tab');
+    else sp.set('tab', tab);
+    router.replace(sp.toString() ? `${pathname}?${sp.toString()}` : pathname, { scroll: false });
+  };
+
+  return <GameHubTabsView game={game} slug={slug} active={active} selectTab={selectTab} />;
+}
+
+/**
+ * Server-rendered stand-in used as the <Suspense> fallback. The real tabs read the query string
+ * (useSearchParams), so on a cached page they only render in the browser. This puts the default
+ * (Overview) tab into the cached HTML for search engines and first paint.
+ */
+export function GameHubTabsFallback({ game, slug }: { game: GameHubData; slug: string }) {
+  return <GameHubTabsView game={game} slug={slug} active="overview" selectTab={() => {}} />;
 }
