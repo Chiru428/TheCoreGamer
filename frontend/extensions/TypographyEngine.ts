@@ -8,7 +8,7 @@ import { Extension } from '@tiptap/react';
 
 // --- Typography Presets ------------------------------------------------------
 
-export const TYPOGRAPHY_PRESETS: Record<string, Record<string, string>> = {
+const TYPOGRAPHY_PRESETS: Record<string, Record<string, string>> = {
   'Editorial Lead':   { fontSize: '1.25rem', lineHeight: '1.9', fontWeight: '400', letterSpacing: '0.01em' },
   'Pull Quote':       { fontSize: '1.5rem', lineHeight: '1.6', fontWeight: '600', fontStyle: 'italic', color: '#00E5FF' },
   'Esports Headline': { fontSize: '3rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', textShadow: '0 0 30px #00E5FF60' },

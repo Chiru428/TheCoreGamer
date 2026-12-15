@@ -17,25 +17,25 @@ interface IgdbSearchResult {
   releaseStatus: string;
 }
 
-export interface IgdbCompanyEntry {
+interface IgdbCompanyEntry {
   name: string;
   logoUrl: string | null;
   role: 'Developer' | 'Publisher' | 'Porting' | 'Supporting';
 }
 
-export interface IgdbReleaseDateEntry {
+interface IgdbReleaseDateEntry {
   platform?: string;
   date: string | null;
   region: string;
 }
 
-export interface IgdbMediaEntry {
+interface IgdbMediaEntry {
   name?: string;
   coverUrl: string | null;
   releaseDate: string | null;
 }
 
-export interface IgdbSimilarGameEntry {
+interface IgdbSimilarGameEntry {
   name: string;
   slug: string;
   coverUrl: string | null;
@@ -43,7 +43,7 @@ export interface IgdbSimilarGameEntry {
   platforms: string[];
 }
 
-export interface IgdbVideoEntry {
+interface IgdbVideoEntry {
   videoId: string;
   name?: string;
   youtubeEmbedUrl: string;
@@ -66,7 +66,7 @@ export interface IgdbWebsiteLinks {
   itch?: string;
 }
 
-export interface IgdbMultiplayerModeEntry {
+interface IgdbMultiplayerModeEntry {
   onlineCoop?: boolean;
   lanCoop?: boolean;
   offlineCoop?: boolean;
@@ -75,7 +75,7 @@ export interface IgdbMultiplayerModeEntry {
   offlineCoopMax?: number;
 }
 
-export interface IgdbLanguageSupportEntry {
+interface IgdbLanguageSupportEntry {
   language?: string;
   type?: string;
 }

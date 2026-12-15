@@ -12,7 +12,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import CommentItem from './CommentItem';
 import Button from '@/components/ui/Button';
-import { MessageSquare, LogIn, Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon, EyeOff, Quote, AtSign, X, Film, Smile } from 'lucide-react';
+import { MessageSquare, LogIn, Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon, EyeOff, Quote, AtSign, X, Smile } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Theme as EmojiPickerTheme, EmojiStyle } from 'emoji-picker-react';
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });

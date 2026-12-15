@@ -21,7 +21,6 @@ const NAV = [
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const hasRole = useAuthStore((s) => s.hasRole);
-  const user = useAuthStore((s) => s.user);
 
   const nav = hasRole([Role.AUTHOR, Role.EDITOR, Role.ADMIN])
     ? [...NAV, { href: '/settings/stats', label: 'My Performance', icon: BarChart3 }]

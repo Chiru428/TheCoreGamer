@@ -1,12 +1,11 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BookOpen, CheckCircle, Clock, ArrowRight } from 'lucide-react';
+import { BookOpen, CheckCircle, ArrowRight } from 'lucide-react';
 import { fetchPublicSeries, throwIfBackendFailing } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
 import BreadcrumbNav from '@/components/ui/BreadcrumbNav';
-import { formatDate, readingTime } from '@/lib/utils';
-import { SITE_URL } from '@/lib/constants';
+import { formatDate } from '@/lib/utils';
 
 export const revalidate = 600;
 

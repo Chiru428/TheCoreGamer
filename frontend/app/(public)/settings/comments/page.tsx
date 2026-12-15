@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { fetchUserComments } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
-import { MessageSquare, Loader2 } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { renderCommentBody } from '@/components/blog/renderCommentBody';
 

@@ -2,7 +2,7 @@
 
 import useSWR from 'swr';
 import Link from 'next/link';
-import { RefreshCw, Clock, ExternalLink, Calendar, Plus } from 'lucide-react';
+import { RefreshCw, Clock, ExternalLink, Plus } from 'lucide-react';
 
 import Badge from '@/components/ui/Badge';
 import { formatDate } from '@/lib/utils';

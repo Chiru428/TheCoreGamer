@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { fetchAdminStats, fetchAnalytics, fetchWorkerHealth } from '@/lib/api';
 import { 
-  FileText, Eye, Users, Megaphone, TrendingUp, Clock, Star, 
-  Wrench, BookOpen, AlertTriangle, MessageSquare, Plus, CheckCircle2,
+  FileText, Users, Megaphone, Clock, 
+  Wrench, AlertTriangle, MessageSquare, Plus, CheckCircle2,
   Activity, ShoppingCart, Award, PieChart
 } from 'lucide-react';
 import { formatNumber } from '@/lib/utils';
@@ -83,7 +83,6 @@ const AreaChart = ({ data }: { data: any[] }) => {
       {/* Tooltip Overlay (simplified dots) */}
       <div className="absolute inset-0 flex justify-between items-end opacity-0 hover:opacity-100 transition-opacity">
         {data.map((pv, i) => {
-          const heightPct = (pv.views / maxViews) * 100;
           return (
             <div key={i} className="flex-1 flex flex-col justify-end items-center h-full group relative cursor-pointer">
               <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-bg-elevated/90 backdrop-blur border border-white/10 px-3 py-1.5 rounded-lg shadow-xl text-xs text-text-primary opacity-0 group-hover:opacity-100 transition-all scale-95 group-hover:scale-100 whitespace-nowrap z-10 pointer-events-none">

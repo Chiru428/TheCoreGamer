@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { uploadImage } from '@/lib/api' // using the existing api upload
 
 const ImageGridComponent = (props: any) => {

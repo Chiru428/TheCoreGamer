@@ -5,9 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUIStore } from '@/store/uiStore';
 import { Mail, MessageSquare, Loader2, Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
-import Link from 'next/link';
 import { submitContactForm } from '@/lib/api';
 
 const schema = z.object({ 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';import { Spinner } from '@/components/ui/Spinner';
+import { useState, useEffect, useRef } from 'react';import { Spinner } from '@/components/ui/Spinner';
 
 import { X, Check } from 'lucide-react';
 import type { FieldConfig, BlockInsertModalConfig } from '@/types/block-insert';

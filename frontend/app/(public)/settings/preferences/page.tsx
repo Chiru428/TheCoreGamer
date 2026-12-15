@@ -8,7 +8,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
-import { Settings2, Check } from 'lucide-react';
 
 export default function PreferencesPage() {
   const { isAuthenticated, isLoading } = useAuthStore();

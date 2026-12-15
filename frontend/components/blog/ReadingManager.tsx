@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import ResumeReadingBanner from './ResumeReadingBanner';
 
 interface ReadingManagerProps {
   slug: string;
   wordCount?: number;
+  /** Show the "Welcome back!" resume banner. Reading progress is still tracked when false. */
+  showBanner?: boolean;
 }
 
-export default function ReadingManager({ slug, wordCount = 0 }: ReadingManagerProps) {
+export default function ReadingManager({ slug, wordCount = 0, showBanner: bannerEnabled = true }: ReadingManagerProps) {
   const { savedState, clearSaved } = useReadingProgress(slug, '#article-content', wordCount);
   const [showBanner, setShowBanner] = useState(false);
 
@@ -42,7 +44,7 @@ export default function ReadingManager({ slug, wordCount = 0 }: ReadingManagerPr
     setShowBanner(false);
   };
 
-  if (!showBanner) return null;
+  if (!bannerEnabled || !showBanner) return null;
 
   return (
     <ResumeReadingBanner

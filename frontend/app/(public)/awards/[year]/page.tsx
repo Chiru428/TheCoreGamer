@@ -1,4 +1,3 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
 import { fetchAwards } from '@/lib/api';
 import { buildOgImageUrl } from '@/lib/seo';

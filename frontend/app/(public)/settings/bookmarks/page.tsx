@@ -6,7 +6,7 @@ import useSWR from 'swr';
 import { fetchBookmarks } from '@/lib/api';
 import ArticleRow from '@/components/blog/ArticleRow';
 import { useAuthStore } from '@/store/authStore';
-import { Bookmark as BookmarkIcon, Loader2 } from 'lucide-react';
+import { Bookmark as BookmarkIcon } from 'lucide-react';
 import Skeleton from '@/components/ui/Skeleton';
 import Pagination from '@/components/ui/Pagination';
 

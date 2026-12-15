@@ -22,7 +22,6 @@ import {
   fetchGames,
   fetchGame,
   createTag,
-  apiMutate,
 } from "@/lib/api";
 import { useUIStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
@@ -49,7 +48,6 @@ import OgImagePreview from "./OgImagePreview";
 import EditorNotesSidebar from "./EditorNotesSidebar";
 import BylineManager from "./BylineManager";
 import VersionHistory from "./VersionHistory";
-import EmbargoCountdown from "./EmbargoCountdown";
 import AiAssistantSidebar from "./editor/AiAssistantSidebar";
 import GuideTypeCombobox from "./GuideTypeCombobox";
 

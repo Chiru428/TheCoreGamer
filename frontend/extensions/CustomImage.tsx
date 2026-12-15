@@ -1,4 +1,3 @@
-import { Node, mergeAttributes } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
 import React, { useState, useEffect, useRef } from 'react';

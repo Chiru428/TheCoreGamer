@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { Bookmark } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
-import { toggleBookmark, fetchBookmarks } from '@/lib/api';
+import { toggleBookmark, fetchBookmarkIds } from '@/lib/api';
 
 interface BookmarkButtonProps {
   articleId: string;
@@ -20,7 +20,7 @@ interface BookmarkButtonProps {
 export default function BookmarkButton({ articleId, variant = 'default', className }: BookmarkButtonProps) {
   const { isAuthenticated } = useAuthStore();
   const { addToast } = useUIStore();
-  const { data, mutate } = useSWR(isAuthenticated ? 'bookmarks' : null, fetchBookmarks);
+  const { data, mutate } = useSWR(isAuthenticated ? 'bookmark-ids' : null, fetchBookmarkIds);
   const [localBookmarked, setLocalBookmarked] = useState<boolean>(false);
 
   useEffect(() => {

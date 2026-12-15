@@ -1,6 +1,5 @@
-import { Node, mergeAttributes } from '@tiptap/core';
+import { Node } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
-import React from 'react';
 import { Loader2, FileImage } from 'lucide-react';
 
 const ImagePlaceholderView = (props: NodeViewProps) => {

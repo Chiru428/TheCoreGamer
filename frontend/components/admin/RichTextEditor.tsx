@@ -47,13 +47,11 @@ import {
   useMemo, useState, useRef, useEffect, useCallback, memo,
 } from 'react';
 import {
-  useEditor, EditorContent, Extension, Node as TiptapNode, Mark as TiptapMark,
+  useEditor, EditorContent, Extension, Node as TiptapNode, 
   JSONContent, type Editor,
 } from '@tiptap/react';
-import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
 import { BulletList } from '@tiptap/extension-list/bullet-list';
-import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
@@ -88,7 +86,7 @@ import { Markdown } from 'tiptap-markdown';
 import { common, createLowlight } from 'lowlight';
 import { sanitizeHTML, flattenRedundantSpans, convertMarkdownTaskLists, sanitizeUrl } from '@/lib/sanitize';
 import { marked } from 'marked';
-import { generateHeadingId, markedHeadingIdExtension } from '../../lib/heading-id';
+import { markedHeadingIdExtension } from '../../lib/heading-id';
 import customHeadingId from 'marked-custom-heading-id';
 import Heading from '@tiptap/extension-heading';
 import AdSlotNode from '@/extensions/monetization/AdSlotNode';
@@ -158,22 +156,22 @@ const CustomTable = Table.extend({
 
 import '@/extensions/coreSlashCommands';
 import '@/extensions/mediaSlashCommands';
-import { TypographyEngine, TYPOGRAPHY_PRESETS, applyTypographyPreset } from '@/extensions/TypographyEngine';
+import { TypographyEngine } from '@/extensions/TypographyEngine';
 import { ColumnLayout, ColumnItem, ComparisonLayout, FeatureGrid, FeatureCard, TabsBlock, AccordionBlock, HeroSection } from '@/extensions/LayoutNodes';
 import { 
-  ReviewCardNode, ReviewCardSlashCommand,
+  ReviewCardNode, 
   MentionedGameNode,
-  BenchmarkCardNode, BenchmarkCardSlashCommand,
-  PatchNotesNode, PatchNotesSlashCommand,
-  SystemRequirementsNode, SystemRequirementsSlashCommand,
-  ProsConsNode, ProsConsSlashCommand,
-  DealCardNode, DealCardSlashCommand,
-  TimelineNode, TimelineSlashCommand,
-  FAQNode, FAQSlashCommand,
-  ChangelogNode, ChangelogSlashCommand,
-  VersionCompareNode, VersionCompareSlashCommand,
-  BossCardNode, BossCardSlashCommand,
-  BuildCardNode, BuildCardSlashCommand,
+  BenchmarkCardNode, 
+  PatchNotesNode, 
+  SystemRequirementsNode, 
+  ProsConsNode, 
+  DealCardNode, 
+  TimelineNode, 
+  FAQNode, 
+  ChangelogNode, 
+  VersionCompareNode, 
+  BossCardNode, 
+  BuildCardNode, 
   // Fix #1: These three nodes were exported but never added to extensions[]
   SpoilerBlockNode,
   CorrectionNoticeNode,
@@ -203,31 +201,29 @@ import {
 import { KeyboardShortcutsExtension } from '@/extensions/KeyboardShortcuts';
 import { MarkdownPaste } from '@/extensions/MarkdownPaste';
 
-import { WalkthroughContainerNode, WalkthroughStepNode, WalkthroughSlashCommand } from '@/extensions/WalkthroughNodes';
+import { WalkthroughContainerNode, WalkthroughStepNode } from '@/extensions/WalkthroughNodes';
 import { CustomImage } from '@/extensions/CustomImage';
 import { ImagePlaceholderNode } from '@/extensions/ImagePlaceholder';
 import BlockInsertModal, { BlockInsertModalConfig } from './BlockInsertModal';
 import DragHandleOverlay from './DragHandleOverlay';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import VideoUploader from './VideoUploader';
 import '@/styles/gaming-content.css';
 import { fetchAutosave, updateAutosave, deleteAutosave } from '@/lib/api';
 import { buildImageInsertConfig } from '@/lib/image-insert-config';
 import { slashRegistry, SlashItem } from '@/lib/slash-registry';
-import { AD_ZONES } from '@/lib/constants';
 import { useUIStore } from '@/store/uiStore';
 import { cn } from '@/lib/utils';
 import useSWR from 'swr';
 import {
-  Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, Heading1, Heading2, Heading3,
-  List, ListOrdered, Quote, Minus, Image as ImageIcon, Link as LinkIcon, Table as TableIcon,
+  Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, 
+  List, ListOrdered, Quote, Image as ImageIcon, Link as LinkIcon, Table as TableIcon,
   AlignLeft, AlignCenter, AlignRight, Undo, Redo, Highlighter, Palette,
   CheckSquare, Video as VideoIcon, Search, Maximize2, Minimize2, Terminal,
-  ListTree, Subscript as SubscriptIcon, Superscript as SuperscriptIcon,
+  Subscript as SubscriptIcon, Superscript as SuperscriptIcon,
   BarChart2, Plus, X, AlertTriangle, Info, Code2,
-  Eye, Monitor, Tablet, Smartphone, Download, FileText, Copy, Sparkles,
-  Star, FileCode, Zap, Globe, EyeOff, History, Type, RotateCcw,
-  Target, Columns, ShieldAlert, ChevronDown, Tag, BookOpen, Gamepad2,
+  Eye, Monitor, Tablet, Smartphone, Download, FileText, Copy, 
+  FileCode, Globe, EyeOff, History, RotateCcw,
+  Target, Columns, ChevronDown, Tag, BookOpen, Gamepad2,
 } from 'lucide-react';
 import { ArticlePicker, PickedArticle } from '../../extensions/gaming/shared/ArticlePicker';
 import { GamePicker, PickedGame } from '../../extensions/gaming/shared/GamePicker';
@@ -314,65 +310,6 @@ const COLOR_PALETTE = [
 
 // --- Font groups --------------------------------------------------------------
 
-const FONT_GROUPS = [
-  {
-    label: 'Gaming & Display Stacks',
-    fonts: [
-      { label: 'Barlow Condensed (Oswald)', value: '"Barlow Condensed", "Oswald", sans-serif' },
-      { label: 'Oswald (Barlow Condensed)', value: '"Oswald", "Barlow Condensed", sans-serif' },
-      { label: 'Rajdhani (Teko)', value: '"Rajdhani", "Teko", sans-serif' },
-      { label: 'Orbitron (Audiowide)', value: '"Orbitron", "Audiowide", sans-serif' },
-      { label: 'Big Shoulders Display', value: '"Big Shoulders Display", "Barlow Condensed", sans-serif' },
-      { label: 'Bebas Neue (Anton)', value: '"Bebas Neue", "Anton", sans-serif' },
-      { label: 'Black Ops One', value: '"Black Ops One", sans-serif' },
-      { label: 'Chakra Petch (Quantico)', value: '"Chakra Petch", "Quantico", sans-serif' },
-      { label: 'Titillium Web (Exo 2)', value: '"Titillium Web", "Exo 2", sans-serif' },
-    ],
-  },
-  {
-    label: 'Modern Clean Body & UI Stacks',
-    fonts: [
-      { label: 'Acumin Pro', value: '"acumin-pro", system-ui, sans-serif' },
-      { label: 'Acumin Pro Condensed', value: '"acumin-pro-condensed", sans-serif' },
-      { label: 'Gibson', value: '"Gibson", sans-serif' },
-      { label: 'Inter (DM Sans)', value: '"Inter", "DM Sans", sans-serif' },
-      { label: 'Manrope (Outfit)', value: '"Manrope", "Outfit", sans-serif' },
-      { label: 'IBM Plex Sans (Source Sans 3)', value: '"IBM Plex Sans", "Source Sans 3", sans-serif' },
-      { label: 'Barlow (Hind)', value: '"Barlow", "Hind", sans-serif' },
-      { label: 'Plus Jakarta Sans (Nunito)', value: '"Plus Jakarta Sans", "Nunito Sans", sans-serif' },
-      { label: 'Source Sans 3 (System UI)', value: '"Source Sans 3", system-ui, sans-serif' },
-      { label: 'Figtree (Mulish)', value: '"Figtree", "Mulish", sans-serif' },
-      { label: 'Atkinson Hyperlegible', value: '"Atkinson Hyperlegible", sans-serif' },
-      { label: 'Space Grotesk (Sora)', value: '"Space Grotesk", "Sora", sans-serif' },
-    ],
-  },
-  {
-    label: 'Classic Editorial Serif Stacks',
-    fonts: [
-      { label: 'Merriweather (Georgia)', value: '"Merriweather", Georgia, serif' },
-      { label: 'Lora (Playfair Display)', value: '"Lora", "Playfair Display", serif' },
-      { label: 'IBM Plex Serif', value: '"IBM Plex Serif", serif' },
-      { label: 'Newsreader (Spectral)', value: '"Newsreader", "Spectral", serif' },
-    ],
-  },
-  {
-    label: 'Monospace, Terminal & Code Stacks',
-    fonts: [
-      { label: 'JetBrains Mono', value: '"JetBrains Mono", monospace' },
-      { label: 'Fira Code', value: '"Fira Code", monospace' },
-      { label: 'IBM Plex Mono', value: '"IBM Plex Mono", monospace' },
-    ],
-  },
-  {
-    label: 'System / Web Safe',
-    fonts: [
-      { label: 'Lucida Grande', value: '"Lucida Grande", "Trebuchet MS", Verdana, Arial, sans-serif' },
-      { label: 'Trebuchet MS', value: '"Trebuchet MS", "Lucida Grande", Verdana, Arial, sans-serif' },
-      { label: 'Verdana', value: 'Verdana, "Lucida Grande", "Trebuchet MS", Arial, sans-serif' },
-      { label: 'Arial', value: 'Arial, "Lucida Grande", "Trebuchet MS", Verdana, sans-serif' },
-    ],
-  },
-];
 
 // --- Accent colour — CSS var() refs so both dark and light theme work ---------
 // These map to --ed-* custom properties defined in globals.css.
@@ -698,14 +635,6 @@ const ToolRow = memo(({ icon: Icon, label, onClick, active }: ToolRowProps) => (
 ));
 ToolRow.displayName = 'ToolRow';
 
-const ToolSectionLabel = ({ children, first }: { children: React.ReactNode; first?: boolean }) => (
-  <div
-    className={cn('px-1 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em]', !first && 'pt-3 mt-1 border-t')}
-    style={{ color: 'var(--ed-text-muted)', borderColor: !first ? 'var(--ed-border)' : undefined }}
-  >
-    {children}
-  </div>
-);
 
 const JustifyIcon = ({ className }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 16 16"><path d="M1 2h14v1.5H1zm0 4h14v1.5H1zm0 4h14v1.5H1zm0 4h9v1.5H1z" /></svg>
@@ -2413,7 +2342,7 @@ export default function RichTextEditor({
   const [htmlSourceValue, setHtmlSourceValue] = useState('');
   const [markdownSourceValue, setMarkdownSourceValue] = useState('');
   const [blockModalConfig, setBlockModalConfig] = useState<BlockInsertModalConfig | null>(null);
-  const [isMuxModalOpen, setIsMuxModalOpen] = useState(false);
+  const [, setIsMuxModalOpen] = useState(false);
 
 
   // v2.3: recovery banner, word target, section template picker
@@ -2913,7 +2842,6 @@ export default function RichTextEditor({
     setBlockModalConfig(buildImageInsertConfig(editor));
   };
 
-  const handleOpenLinkPanel = () => setShowLinkPanel(true);
 
   const handleApplyLink = (href: string, newTab: boolean) => {
     // Validate the URL through the shared allowlist before it reaches TipTap's

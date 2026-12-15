@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewContent, NodeViewProps } from '@tiptap/react';
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Plus, Trash2, GripVertical } from 'lucide-react';
 
 export const WalkthroughContainerNode = Node.create({
@@ -141,7 +141,7 @@ WalkthroughStepNodeView.displayName = 'WalkthroughStepNodeView';
 
 import { slashRegistry, SlashItem } from '@/lib/slash-registry';
 
-export const WalkthroughSlashCommand: SlashItem = {
+const WalkthroughSlashCommand: SlashItem = {
   id: 'walkthrough',
   label: 'Walkthrough Guide',
   icon: '📚',

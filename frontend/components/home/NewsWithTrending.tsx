@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import HomePostCard from '@/components/blog/HomePostCard';
 import { formatDate, getGuideTypeColor } from '@/lib/utils';
 import { contentTypePath } from '@/lib/seo';
 import { CONTENT_TYPE_LABELS, CONTENT_TYPE_COLORS } from '@/lib/constants';
-import AdSlot from '@/components/monetization/AdSlot';
 import type { Article } from '@/types';
 
 interface NewsWithTrendingProps {

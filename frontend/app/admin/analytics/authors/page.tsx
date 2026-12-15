@@ -7,7 +7,7 @@ import { formatNumber } from '@/lib/utils';
 import { AnalyticsTabs } from '@/components/admin/AnalyticsTabs';
 
 export default function AuthorAnalyticsPage() {
-  const { data, isLoading } = useSWR('analytics-authors', () =>
+  const { data } = useSWR('analytics-authors', () =>
     fetchAuthorAnalytics().then(r => r.data ?? [])
   );
   return (

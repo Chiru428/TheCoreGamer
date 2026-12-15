@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Gamepad2 } from 'lucide-react';
-import Button from '@/components/ui/Button';
 
 export default function NotFound() {
   return (

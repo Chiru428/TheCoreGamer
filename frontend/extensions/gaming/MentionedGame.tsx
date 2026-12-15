@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
-import React, { useState, useEffect, useCallback, memo } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { renderMentionedGame, MentionedGameAttrs } from '../../lib/gaming-block-renderers';
 import { Gamepad2, X, Settings2, Save, Trash2, Search, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';

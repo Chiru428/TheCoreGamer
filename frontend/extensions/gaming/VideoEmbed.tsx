@@ -1,6 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
-import React from 'react';
 
 const VideoEmbedComponent = ({ node, updateAttributes, selected }: any) => {
   const { uploadId, playbackId, status } = node.attrs;

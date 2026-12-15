@@ -1,18 +1,15 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { use, useState } from 'react';
-import { ThumbsUp, Gamepad2 } from 'lucide-react';
+import { ThumbsUp } from 'lucide-react';
 import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
 import Badge from '@/components/ui/Badge';
 import Skeleton from '@/components/ui/Skeleton';
 import { fetchUserSummary, fetchAuthorArticles } from '@/lib/api';
 import { CONTENT_TYPE_LABELS, CONTENT_TYPE_COLORS } from '@/lib/constants';
-import { contentTypePath } from '@/lib/seo';
-import { formatRelativeDate, getInitials, formatNumber, getGuideTypeColor } from '@/lib/utils';
+import { getInitials, formatNumber } from '@/lib/utils';
 import type { ApiResponse, AuthorArticleItem } from '@/types';
 import { notFound } from 'next/navigation';
 

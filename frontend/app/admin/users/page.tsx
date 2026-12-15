@@ -15,7 +15,6 @@ import { Role, type User } from '@/types';
 
 const roleBadge: Record<string, string> = { ADMIN: 'danger', EDITOR: 'purple', AUTHOR: 'info', USER: 'default', VISITOR: 'default' };
 
-const ROLE_ORDER: Role[] = [Role.ADMIN, Role.EDITOR, Role.AUTHOR, Role.USER, Role.VISITOR];
 
 export default function AdminUsersPage() {
   const { addToast } = useUIStore();

@@ -1,5 +1,4 @@
 import { notFound, redirect } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { fetchPost, throwIfBackendFailing } from '@/lib/api';
@@ -23,7 +22,7 @@ import PollWidget from '@/components/blog/PollWidget';
 import MuxPlayerEmbed from '@/components/ui/MuxPlayerEmbed';
 import JsonLd from '@/components/seo/JsonLd';
 import Badge from '@/components/ui/Badge';
-import { Clock, Zap, Newspaper, Tag, Lightbulb, List, LayoutGrid, Gamepad2, BookOpen } from 'lucide-react';
+import { Clock, Zap, Newspaper, Tag, Lightbulb, List, LayoutGrid, BookOpen } from 'lucide-react';
 import { SITE_URL } from '@/lib/constants';
 
 import SaveToListDropdown from '@/components/public/lists/SaveToListDropdown';

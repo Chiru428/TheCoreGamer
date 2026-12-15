@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import useSWR from 'swr';
 import {
-  Save, ArrowLeft, AlertCircle, RefreshCw, ExternalLink,
+  Save, ArrowLeft, RefreshCw, ExternalLink,
   ChevronDown, ChevronUp, Gamepad2, Star, BarChart2, Image as ImageIcon, Copy, Check
 } from 'lucide-react';
 import Button from '@/components/ui/Button';

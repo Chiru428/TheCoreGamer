@@ -8,9 +8,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { fetchAuthorPerformance } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { formatNumber, formatDate } from '@/lib/utils';
-import { Eye, FileText, MessageSquare, Star, TrendingUp, ExternalLink } from 'lucide-react';
+import { Eye, FileText, MessageSquare, Star, TrendingUp } from 'lucide-react';
 import { Role } from '@/types';
-import Skeleton from '@/components/ui/Skeleton';
 import { contentTypePath } from '@/lib/seo';
 
 export default function MyPerformancePage() {

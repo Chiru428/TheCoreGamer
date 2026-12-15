@@ -14,18 +14,6 @@ export default function ModerationLogPage() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { addToast } = useUIStore();
 
-  useEffect(() => {
-    fetchLogs();
-    
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setShowClearDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const fetchLogs = () => {
     setLoading(true);
     fetch('/api/admin/moderation-log')
@@ -38,6 +26,18 @@ export default function ModerationLogPage() {
       })
       .catch(() => setLoading(false));
   };
+
+  useEffect(() => {
+    fetchLogs();
+    
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowClearDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleClearLogs = async () => {
     setIsClearing(true);

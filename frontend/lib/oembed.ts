@@ -1,6 +1,6 @@
 import { SocialEmbedAttrs, SocialPlatform } from './gaming-block-renderers';
 
-export interface TwitterOEmbed {
+interface TwitterOEmbed {
   platform: 'twitter';
   html: string;
   authorName?: string;
@@ -8,13 +8,13 @@ export interface TwitterOEmbed {
   thumbnailUrl?: string;
 }
 
-export interface RedditOEmbed {
+interface RedditOEmbed {
   platform: 'reddit';
   title?: string;
   html: string;
 }
 
-export interface BlueskyOEmbed {
+interface BlueskyOEmbed {
   platform: 'bluesky';
   title?: string;
   description?: string;

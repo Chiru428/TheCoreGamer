@@ -523,7 +523,6 @@ export function renderBossCard(attrs: BossCardAttrs): string {
       }).join('')
     : '<span class="boss-threat-unknown">—</span>';
 
-  const difficultyLabel = ['', 'Easy', 'Normal', 'Hard', 'Very Hard', 'Legendary'][difficulty] ?? 'Unknown';
 
   const renderTags = (list?: string, cssClass?: string) => {
     if (!list) return '';
@@ -707,42 +706,7 @@ export function renderBuildCard(attrs: BuildCardAttrs): string {
 
 // -- New block renderers ------------------------------------------------------
 
-export function renderSpoilerBlock(attrs: SpoilerBlockAttrs): string {
-  const { label = '⚠ Spoiler — tap to reveal', content = '' } = attrs;
-  return `<div class="spoiler-block" data-type="spoiler-block">
-    <details>
-      <summary class="spoiler-summary">
-        <span class="spoiler-icon">⚠</span>
-        <span class="spoiler-label">${label}</span>
-        <span class="spoiler-arrow">▼</span>
-      </summary>
-      <div class="spoiler-content">${content}</div>
-    </details>
-  </div>`;
-}
 
-export function renderCorrectionNotice(attrs: CorrectionNoticeAttrs): string {
-  const { originalText, correctionText, correctedAt, disclosureLabel } = attrs;
-  const displayDate = correctedAt
-    ? new Date(correctedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '';
-  return `<div class="correction-notice" data-type="correction-notice" data-corrected-at="${correctedAt}">
-    <div class="correction-header">
-      <span class="correction-icon">⚠</span>
-      <span class="correction-label">Correction</span>
-      <span class="correction-timestamp">${displayDate}</span>
-    </div>
-    ${originalText ? `<div class="correction-row">
-      <span class="correction-row-label">Previously stated:</span>
-      <p class="correction-original">${originalText}</p>
-    </div>` : ''}
-    ${correctionText ? `<div class="correction-row">
-      <span class="correction-row-label">Corrected to:</span>
-      <p class="correction-text">${correctionText}</p>
-    </div>` : ''}
-    ${disclosureLabel ? `<p class="correction-disclosure">${disclosureLabel}</p>` : ''}
-  </div>`;
-}
 
 export function renderPullQuote(attrs: PullQuoteAttrs): string {
   const { quote = '', attribution = '', role = '' } = attrs;
@@ -854,7 +818,7 @@ export function renderStatCompare(attrs: StatCompareAttrs): string {
   const headers = safeParseArray<string>(attrs.headers);
   const rows = safeParseArray<{ label: string; values: string[]; winnerIndex?: number }>(attrs.rows);
 
-  const colCount = headers.length + 1; // +1 for row label column
+ // +1 for row label column
   const gridCols = `1fr ${headers.map(() => '1fr').join(' ')}`;
 
   const titleHtml = title
@@ -1648,7 +1612,7 @@ function escHtml(str: string): string {
 
 // --- BLOCK 18 — Comparison Table (N-column) ----------------------------------
 
-export interface ComparisonCell {
+interface ComparisonCell {
   columnId: string;
   value: string;
   isWinner?: boolean;
@@ -1747,14 +1711,14 @@ export interface AchievementBlockAttrs {
   hasSpoiler: boolean;
 }
 
-export const TROPHY_ICONS: Record<TrophyType, string> = {
+const TROPHY_ICONS: Record<TrophyType, string> = {
   bronze: '🥉',
   silver: '🥈',
   gold: '🥇',
   platinum: '💎',
 };
 
-export const TROPHY_COLORS: Record<TrophyType, string> = {
+const TROPHY_COLORS: Record<TrophyType, string> = {
   bronze: '#cd7f32',
   silver: '#C0C0C0',
   gold: '#FFD700',
@@ -1886,29 +1850,4 @@ export function toEmbedUrl(url: string): string {
   }
 }
 
-export function renderMapGenieEmbed(attrs: MapGenieEmbedAttrs): string {
-  const { url, title = '' } = attrs;
-
-  if (!url || !isValidMapGenieUrl(url)) {
-    return `<div class="gc-mapgenie-embed gc-mapgenie-embed--empty" data-type="mapgenie-embed">
-      <p class="gc-mapgenie-empty">No MapGenie map configured yet.</p>
-    </div>`;
-  }
-
-  const safeUrl = escHtml(toEmbedUrl(url));
-  const safeTitle = escHtml(title || 'Interactive Map');
-
-  return `<div class="gc-mapgenie-embed" data-type="mapgenie-embed">
-    ${title ? `<div class="gc-mapgenie-header"><span class="gc-mapgenie-icon">🗺️</span><span class="gc-mapgenie-title">${safeTitle}</span></div>` : ''}
-    <div class="gc-mapgenie-frame-wrap">
-      <iframe
-        src="${safeUrl}"
-        title="${safeTitle}"
-        loading="lazy"
-        sandbox="allow-scripts allow-same-origin allow-popups"
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    </div>
-    <div class="gc-mapgenie-attribution">Map data via <a href="https://mapgenie.io" target="_blank" rel="noopener noreferrer nofollow">MapGenie</a></div>
-  </div>`;
-}
+

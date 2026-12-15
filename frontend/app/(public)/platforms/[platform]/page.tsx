@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import BreadcrumbNav from '@/components/ui/BreadcrumbNav';
-import { CONTENT_TYPE_COLORS, getScoreBadge } from '@/lib/constants';
+import { CONTENT_TYPE_COLORS } from '@/lib/constants';
 
 export const revalidate = 1800;
 

@@ -10,7 +10,7 @@ export enum Role {
   ADMIN = 'ADMIN',
 }
 
-export enum ArticleStatus {
+enum ArticleStatus {
   DRAFT = 'DRAFT',
   IN_PROGRESS = 'IN_PROGRESS',
   IN_REVIEW = 'IN_REVIEW',
@@ -34,26 +34,19 @@ export enum Difficulty {
   ADVANCED = 'ADVANCED',
 }
 
-export enum CommentStatus {
+enum CommentStatus {
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
   SPAM = 'SPAM',
   HIDDEN = 'HIDDEN',
 }
 
-export enum ReactionType {
-  LIKE = 'LIKE',
-  FIRE = 'FIRE',
-  AGREE = 'AGREE',
-  FUNNY = 'FUNNY',
-  SURPRISED = 'SURPRISED',
-}
 
 // =============================================================================
 // API RESPONSE
 // =============================================================================
 
-export interface PaginationMeta {
+interface PaginationMeta {
   page: number;
   limit: number;
   total: number;
@@ -174,7 +167,7 @@ export interface AdminUserDetail {
   _count: { articles: number; comments: number };
 }
 
-export interface UserSummary {
+interface UserSummary {
   id: string;
   username: string;
   displayName: string;
@@ -299,7 +292,7 @@ export interface Article {
   games?: { id: string; title: string; slug?: string }[];
 }
 
-export interface ArticleTagRelation {
+interface ArticleTagRelation {
   articleId: string;
   tagId: string;
   tag: Tag;
@@ -375,7 +368,7 @@ export interface GameReview {
   ScoreHistory?: ReviewScoreHistory[];
 }
 
-export interface ReviewScorePlatform {
+interface ReviewScorePlatform {
   id: string;
   reviewId: string;
   platform: string;
@@ -398,7 +391,7 @@ export interface ReviewScoreHistory {
   changedById: string | null;
 }
 
-export interface ModGuideData {
+interface ModGuideData {
   id: string;
   articleId: string;
   gameName: string;
@@ -423,7 +416,7 @@ export interface ModGuideData {
   notHelpfulCount: number;
 }
 
-export interface ModPrerequisite {
+interface ModPrerequisite {
   name: string;
   url?: string;
   required: boolean;
@@ -431,7 +424,7 @@ export interface ModPrerequisite {
 
 
 
-export interface MediaAttachment {
+interface MediaAttachment {
   id: string;
   modGuideId: string;
   filename: string;
@@ -442,7 +435,7 @@ export interface MediaAttachment {
 }
 
 /** Company entry from IGDB allCompaniesJson */
-export interface GameCompanyEntry {
+interface GameCompanyEntry {
   name: string;
   logoUrl: string | null;
   role: 'Developer' | 'Publisher' | 'Porting' | 'Supporting';
@@ -464,7 +457,7 @@ export interface GameMediaEntry {
 }
 
 /** Similar-game entry from IGDB similarGamesJson */
-export interface GameSimilarGameEntry {
+interface GameSimilarGameEntry {
   name: string;
   slug: string;
   coverUrl: string | null;
@@ -480,7 +473,7 @@ export interface GameVideoEntry {
 }
 
 /** Official link map from IGDB websitesJson */
-export interface GameWebsiteLinks {
+interface GameWebsiteLinks {
   official?: string;
   wikia?: string;
   wikipedia?: string;
@@ -500,7 +493,7 @@ export interface GameWebsiteLinks {
 }
 
 /** Co-op/multiplayer support flags from IGDB multiplayerModesJson */
-export interface GameMultiplayerModeEntry {
+interface GameMultiplayerModeEntry {
   onlineCoop?: boolean;
   lanCoop?: boolean;
   offlineCoop?: boolean;
@@ -510,7 +503,7 @@ export interface GameMultiplayerModeEntry {
 }
 
 /** Localization entry from IGDB languageSupportsJson */
-export interface GameLanguageSupportEntry {
+interface GameLanguageSupportEntry {
   language?: string;
   type?: string;
 }
@@ -617,7 +610,7 @@ export interface TenorGif {
   title: string;
 }
 
-export type UserScreenshotStatus = 'PENDING' | 'APPROVED';
+type UserScreenshotStatus = 'PENDING' | 'APPROVED';
 
 export interface UserScreenshot {
   id: string;
@@ -644,12 +637,6 @@ export interface Bookmark {
   article?: Article;
 }
 
-export interface CommentVote {
-  id: string;
-  commentId: string;
-  userId: string;
-  value: number;
-}
 
 export interface NewsletterSubscriber {
   id: string;
@@ -660,16 +647,8 @@ export interface NewsletterSubscriber {
   unsubscribedAt: string | null;
 }
 
-export interface NewsletterSponsoredContent {
-  sponsor: string;
-  headline: string;
-  body: string;
-  ctaText: string;
-  ctaUrl: string;
-  imageUrl?: string;
-}
 
-export interface NewsletterSendStats {
+interface NewsletterSendStats {
   id: string;
   subject: string;
   sentAt: string;
@@ -682,7 +661,7 @@ export interface NewsletterSendStats {
   clickRate: number;
 }
 
-export interface NewsletterSubscriberGrowthPoint {
+interface NewsletterSubscriberGrowthPoint {
   date: string;
   newSubscribers: number;
   total: number;
@@ -712,13 +691,6 @@ export interface NotificationPreference {
   pushEnabled: boolean;
 }
 
-export interface PushSubscriptionData {
-  endpoint: string;
-  keys: {
-    auth: string;
-    p256dh: string;
-  };
-}
 
 // =============================================================================
 // ADMIN
@@ -771,7 +743,7 @@ export interface AdminStats {
   };
 }
 
-export interface QueueJobCounts {
+interface QueueJobCounts {
   waiting: number;
   active: number;
   completed: number;
@@ -830,7 +802,7 @@ export interface AutocompleteResult {
 // ALGOLIA SEARCH
 // =============================================================================
 
-export interface AlgoliaHighlightResult {
+interface AlgoliaHighlightResult {
   value: string;
   matchLevel: 'none' | 'partial' | 'full';
   matchedWords: string[];
@@ -1010,7 +982,7 @@ export interface GamePriceEntry {
   recordedAt: string;
 }
 
-export interface GameHubReview extends GameReview {
+interface GameHubReview extends GameReview {
   Article?: {
     id: string;
     title: string;
@@ -1041,7 +1013,7 @@ export interface OfficialScreenshot {
 }
 
 /** Lightweight game payload for similar-games cards on the game hub page */
-export interface GameCardItem {
+interface GameCardItem {
   id: string;
   title: string;
   slug: string;
@@ -1447,14 +1419,6 @@ export interface Award {
   editorPick?: UserSummary | null;
 }
 
-export interface AwardVote {
-  id: string;
-  awardId: string;
-  userId: string | null;
-  sessionId: string | null;
-  gameId: string;
-  createdAt: string;
-}
 
 export interface AwardCategoryPayload {
   award: Award;

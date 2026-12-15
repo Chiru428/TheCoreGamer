@@ -290,7 +290,7 @@ export default function WorkflowActions({ articleSlug, contentType, currentStatu
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
       });
-      const result = await res.json();
+      await res.json();
       if (!res.ok) {
         // Fallback to POST with null if DELETE doesn't exist
         const res2 = await fetch(`/api/posts/${articleSlug}/schedule`, {

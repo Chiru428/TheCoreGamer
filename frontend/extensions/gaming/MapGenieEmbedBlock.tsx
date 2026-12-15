@@ -1,7 +1,7 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
 import React, { useState, memo } from 'react';
-import { renderMapGenieEmbed, MapGenieEmbedAttrs, isValidMapGenieUrl, toEmbedUrl } from '../../lib/gaming-block-renderers';
+import { MapGenieEmbedAttrs, isValidMapGenieUrl, toEmbedUrl } from '../../lib/gaming-block-renderers';
 import { Map, Settings2, Trash2, Save, X, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

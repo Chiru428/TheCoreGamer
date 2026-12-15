@@ -2,7 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { fetchVideos } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
-import AdSlot from '@/components/monetization/AdSlot';
 import Pagination from '@/components/ui/Pagination';
 import Badge from '@/components/ui/Badge';
 import type { VideoAsset } from '@/types';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import { Loader2, X, Filter } from 'lucide-react';
-import { useMemo, useState, Fragment } from 'react';
+import { X } from 'lucide-react';
+import { useMemo, Fragment } from 'react';
 import type { Article } from '@/types';
 import { useAlgoliaArticles } from '@/hooks/useAlgoliaArticles';
 import SharedListCard from '@/components/blog/SharedListCard';

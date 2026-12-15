@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { formatDate, readingTime, getGuideTypeColor, cn } from '@/lib/utils';
-import type { Article } from '@/types';
+import { formatDate, getGuideTypeColor, cn } from '@/lib/utils';
 import { CONTENT_TYPE_LABELS, CONTENT_TYPE_COLORS } from '@/lib/constants';
 import ScoreBadge from '@/components/review/ScoreBadge';
 import { Gamepad2} from 'lucide-react';
@@ -17,7 +16,6 @@ interface SharedListCardProps {
 
 export default function SharedListCard({ article, priority = false, isLast = false }: SharedListCardProps) {
   const tc = CONTENT_TYPE_COLORS[article.contentType] || { bg: 'var(--accent)', color: '#fff' };
-  const rt = readingTime(article.modGuide?.sections || article.walkthrough?.sections || article.content);
   
   const linkBase = `/${contentTypePath(article.contentType)}`;
   const href = `${linkBase}/${article.slug}`;

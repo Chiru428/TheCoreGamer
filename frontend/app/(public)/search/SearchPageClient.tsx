@@ -26,7 +26,6 @@ import { contentTypePath } from '@/lib/seo';
 import { cn, formatDate, getInitials, getGuideTypeColor } from '@/lib/utils';
 import ScoreBadge from '@/components/review/ScoreBadge';
 import Pagination from '@/components/ui/Pagination';
-import AdSlot from '@/components/monetization/AdSlot';
 import type {
  AlgoliaArticleHit,
  AlgoliaGameHit,

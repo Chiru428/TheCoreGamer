@@ -24,27 +24,6 @@ export function generateHeadingId(text: string): string {
   return `h-${slug || 'section'}`;
 }
 
-/**
- * Given a list of heading texts in document order, produce 
- * deduplicated IDs (appends -2, -3 for duplicates).
- */
-export function generateHeadingIds(texts: string[]): string[] {
-  const counts = new Map<string, number>();
-  
-  return texts.map(text => {
-    const baseId = generateHeadingId(text);
-    const count = counts.get(baseId) || 0;
-    
-    if (count === 0) {
-      counts.set(baseId, 1);
-      return baseId;
-    } else {
-      const newCount = count + 1;
-      counts.set(baseId, newCount);
-      return `${baseId}-${newCount}`;
-    }
-  });
-}
 
 /**
  * Legacy slugify function for backward compatibility.

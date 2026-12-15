@@ -8,10 +8,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import {
-  LayoutDashboard, FileText, Star, Wrench, Gamepad,
-  FolderOpen, Tags, MessageSquare, Mail, Megaphone, BarChart3,
+  LayoutDashboard, Star, Gamepad,
+  Tags, MessageSquare, Mail, Megaphone, BarChart3,
   Users, ChevronLeft, Menu, X, Sun, Moon, BookOpen, PieChart, Shield, Bell, Calendar, BookMarked,
-  Newspaper, Sparkles, Tag, MessageCircle, List
+  Newspaper, Tag, MessageCircle, List
 } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { STAFF_ROLES } from '@/lib/constants';

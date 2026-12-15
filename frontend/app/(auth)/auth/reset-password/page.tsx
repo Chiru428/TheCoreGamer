@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { resetPassword } from '@/lib/api';
 import { useUIStore } from '@/store/uiStore';
-import Button from '@/components/ui/Button';
 import Link from 'next/link';
 import { CheckCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 

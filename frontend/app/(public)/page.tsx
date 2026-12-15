@@ -1,21 +1,15 @@
 import { ADS_LIVE } from '@/lib/ads';
 import Link from 'next/link';
-import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { fetchHomepage, fetchGames, throwIfBackendFailing } from '@/lib/api';
-import { formatDate } from '@/lib/utils';
-import HomePostCard from '@/components/blog/HomePostCard';
-import { Gamepad2 } from 'lucide-react';
-import { CONTENT_TYPE_LABELS, CONTENT_TYPE_COLORS, SITE_NAME, SITE_DESCRIPTION } from '@/lib/constants';
+import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/constants';
 import type { Article } from '@/types';
 import type { Metadata } from 'next';
 import HeroSection from '@/components/blog/HeroSection';
 import AdSlot from '@/components/monetization/AdSlot';
-import { contentTypePath } from '@/lib/seo';
 
 // Below-fold client components — dynamically imported so their JS is code-split
 // into separate chunks and doesn't block the initial hero render.
-const ScrollableArticleSection = dynamic(() => import('@/components/home/ScrollableArticleSection'));
 const GameTabsSection          = dynamic(() => import('@/components/home/GameTabsSection'));
 const ReviewsGrid              = dynamic(() => import('@/components/home/ReviewsGrid'));
 const NewsWithTrending         = dynamic(() => import('@/components/home/NewsWithTrending'));
@@ -122,48 +116,9 @@ function SeeMoreBtn({ href, label, className }: { href: string; label: string; c
 }
 
 /* -- Sub-section header (e.g. "New Releases" / "Top Rated" under "Games") -- */
-function SubHead({ title }: { title: string }) {
- return (
-  <div className="gibson-label flex items-center gap-2 mb-4" style={{ fontSize: '18px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-strong)' }}>
-   <span style={{ width: '3px', height: '1em', background: 'var(--accent)', borderRadius: '2px', display: 'inline-block' }} />
-   {title}
-  </div>
- );
-}
 
 /* -- Row of game cover cards used under the Games section ------------- */
-function GameRow({ games }: { games: { id: string; slug: string; title: string; publisher?: string | null; coverImageUrl?: string | null }[] }) {
- return (
-  <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-6">
-   {games.map((g) => (
-    <Link key={g.id} href={`/games/${g.slug}`} className="group block overflow-hidden">
-     <div className="relative overflow-hidden aspect-[2/3] w-full rounded-none border border-[var(--text)]">
-      {g.coverImageUrl ? (
-       <Image quality={100} src={g.coverImageUrl} alt={g.title} fill className="object-cover transition-transform duration-1000 ease-out " sizes="(max-width: 768px) 50vw, 225px" />
-      ) : (
-       <div className="w-full h-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #1e1228 0%, #0a1628 100%)' }}>
-        <span className="text-3xl opacity-20">🎮</span>
-       </div>
-      )}
-     </div>
-     <div className="pt-3">
-      <p className="post-card-title font-bold transition-colors text-[16px] md:text-[18px]" style={{ color: 'var(--text-strong)', lineHeight: 1.3, marginBottom: '4px' }}><span className="hover-underline-animation">{g.title}</span></p>
-      {g.publisher && (
-       <p className="hidden md:block" style={{ fontSize: '14px', color: 'var(--muted)', fontWeight: 400 }}>{g.publisher}</p>
-      )}
-     </div>
-    </Link>
-   ))}
-  </div>
- );
-}
 
-function formatShortDate(dateString?: string | null) {
- if (!dateString) return '';
- return new Date(dateString)
-  .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  .toUpperCase();
-}
 
 export default async function HomePage() {
  const { heroArticles, latestArticles, newsArticles, reviewArticles, guideArticles, dealArticles, hotDeals, listicleArticles, opinionArticles, popularArticles, homepagePollId, homepagePoll2Id, topRatedGames, newReleaseGames, comingSoonGames } = await getData();

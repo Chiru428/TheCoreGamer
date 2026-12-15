@@ -64,7 +64,6 @@ export default function GameTabsSection({ newReleaseGames, topRatedGames, coming
       <div className="game-tabs-grid">
         {currentGames.map((g) => {
           const releaseDate = formatReleaseDate(g.releaseDate);
-          const isComingSoon = g.releaseStatus === 'Coming Soon';
 
           return (
             <Link key={g.id} href={`/games/${g.slug}`} className="game-tab-card group">

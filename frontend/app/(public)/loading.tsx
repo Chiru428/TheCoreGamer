@@ -1,5 +1,4 @@
 import { ADS_LIVE } from '@/lib/ads';
-import React from 'react';
 
 const adsEnabled = ADS_LIVE;
 

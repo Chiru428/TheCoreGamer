@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
-import { ListChecks, Plus, Pencil, Trash2, Globe, Lock, ChevronRight } from 'lucide-react';
+import { ListChecks, Plus, Pencil, Trash2, ChevronRight } from 'lucide-react';
 import type { ReadingList } from '@/types';
 
 interface ListFormState {

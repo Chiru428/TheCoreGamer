@@ -11,13 +11,13 @@ import {
 } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
-import { formatDate, formatRelativeDate, maskIpDisplay } from '@/lib/utils';
+import { formatDate, formatRelativeDate } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import TwoFactorModal from '@/components/auth/TwoFactorModal';
 import {
   ShieldCheck, ShieldOff, Monitor, Smartphone, Tablet, LogOut, X,
-  Mail, Link2, Shield, Download, Trash2, CheckCircle2, AlertTriangle, ChevronDown,
+  Shield, Download, Trash2, CheckCircle2, AlertTriangle, ChevronDown,
 } from 'lucide-react';
 import { FaGoogle, FaDiscord, FaSteam } from 'react-icons/fa';
 
@@ -109,7 +109,7 @@ export default function SecuritySettingsPage() {
     try {
       sessionStorage.setItem('tcg_pending_link', provider);
       if (provider === 'steam') {
-        window.location.href = '/api/auth/steam';
+        window.location.assign('/api/auth/steam');
       } else {
         await signIn(provider, { callbackUrl: '/settings/security' });
       }

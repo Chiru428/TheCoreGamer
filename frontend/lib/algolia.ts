@@ -42,7 +42,7 @@ export function getAlgoliaUserToken(userId?: string): string {
   return generated;
 }
 
-export interface AlgoliaEventPayload {
+interface AlgoliaEventPayload {
   eventType: 'click' | 'conversion' | 'view';
   eventName: string;
   index: string;

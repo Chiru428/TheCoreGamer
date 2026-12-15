@@ -91,7 +91,7 @@ export const HeroSection = makeLayoutNode('heroSection', 'div', 'hero', 'gc-hero
 
 import { slashRegistry, SlashItem } from '@/lib/slash-registry';
 
-export const LayoutSlashCommands: SlashItem[] = [
+const LayoutSlashCommands: SlashItem[] = [
   { id: 'col2', label: '2 Columns', icon: '⫿', group: 'Layout', action: (e) => e.chain().focus().insertContent('<div data-type="columns" class="gc-columns-2"><div data-type="column"><p>Column 1</p></div><div data-type="column"><p>Column 2</p></div></div>', { parseOptions: { preserveWhitespace: 'full' } }).run() },
   { id: 'col3', label: '3 Columns', icon: '⫾', group: 'Layout', action: (e) => e.chain().focus().insertContent('<div data-type="columns" class="gc-columns-3"><div data-type="column"><p>Col 1</p></div><div data-type="column"><p>Col 2</p></div><div data-type="column"><p>Col 3</p></div></div>', { parseOptions: { preserveWhitespace: 'full' } }).run() },
   { id: 'comparison', label: 'Comparison Block', icon: '⇔', group: 'Layout', action: (e) => e.chain().focus().insertContent('<div data-type="comparison" class="gc-comparison"><div class="side-a"><h4>Option A</h4><p>Details here</p></div><div class="vs-divider">VS</div><div class="side-b"><h4>Option B</h4><p>Details here</p></div></div>', { parseOptions: { preserveWhitespace: 'full' } }).run() },

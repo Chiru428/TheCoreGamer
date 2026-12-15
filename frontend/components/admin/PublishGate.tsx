@@ -1,11 +1,9 @@
 'use client';
 
-import React from 'react';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { ValidationCheck } from '@/lib/publish-validation';
 import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface PublishGateProps {
   isOpen: boolean;

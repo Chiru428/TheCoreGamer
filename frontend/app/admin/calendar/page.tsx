@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';import { Spinner } from '@/components/ui/Spinner';
+import { useState, useCallback } from 'react';import { Spinner } from '@/components/ui/Spinner';
 
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import Link from 'next/link';
 import {
   ChevronLeft, ChevronRight, Calendar, Plus, GripVertical, Clock,
@@ -488,10 +488,6 @@ export default function AdminCalendarPage() {
     setDragState(null);
   }, [dragState, mutateCalendar, addToast]);
 
-  const handleDragEnd = useCallback(() => {
-    setDragState(null);
-    setDropTarget(null);
-  }, []);
 
   // --- Quick Edit save handler -------------------------------------
   const handleQuickSaved = useCallback((updated: ArticleSummary) => {

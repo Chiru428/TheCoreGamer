@@ -314,7 +314,6 @@ interface SearchOverlayProps {
 }
 
 export default function SearchOverlay({ triggerRef }: SearchOverlayProps) {
-  const router = useRouter();
   const { searchOverlayOpen, setSearchOverlayOpen } = useUIStore();
 
 
@@ -324,7 +323,7 @@ export default function SearchOverlay({ triggerRef }: SearchOverlayProps) {
   const [tags, setTags] = useState<AlgoliaTagHit[]>([]);
   const [typoSuggestion, setTypoSuggestion] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState(false);
-  const [totalCount, setTotalCount] = useState(0);
+  const [, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 

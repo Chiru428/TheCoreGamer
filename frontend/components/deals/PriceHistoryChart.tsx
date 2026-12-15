@@ -92,7 +92,6 @@ export default function PriceHistoryChart({ gameId, gameTitle }: Props) {
   // Only show last 5 days (today + 4 previous days = 5 days total, UTC based to prevent timezone bleed)
   const now = new Date();
   const cutoff = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 4));
-  const cutoffStr = cutoff.toISOString().substring(0, 10);
 
   // Force the chart to exactly span the 5 days (from cutoff to now)
   // This prevents lines from stopping early if the scraper hasn't run today.

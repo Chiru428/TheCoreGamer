@@ -1,6 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
-import React from 'react';
 
 const AdSlotComponent = (props: any) => {
   const { selected, deleteNode, node } = props;

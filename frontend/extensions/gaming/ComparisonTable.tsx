@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 const genId = () => Math.random().toString(36).slice(2, 10);
 const MAX_COLUMNS = 6;
 
-const inputStyle = { background: 'var(--ed-input-bg, #0a0f1e)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ed-input-text, #fff)' } as const;
 const labelStyle = { color: 'var(--ed-text-muted, #8090a8)' } as const;
 
 // --- Node View Component ------------------------------------------------------

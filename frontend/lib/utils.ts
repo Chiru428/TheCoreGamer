@@ -55,11 +55,6 @@ export function formatRelativeDate(dateStr: string): string {
   return formatDate(dateStr);
 }
 
-/** Mask an IP address (or anonymized CIDR range) down to its first two octets/groups for display */
-export function maskIpDisplay(ip: string): string {
-  if (!ip) return '';
-  return ip;
-}
 
 /** Truncate text to a max length */
 export function truncate(str: string, len: number): string {
@@ -133,15 +128,6 @@ export function formatNumber(num: number | string | null | undefined): string {
   return parsedNum.toString();
 }
 
-/** Format file size in bytes to human readable */
-export function formatFileSize(bytes: number | string): string {
-  const parsedBytes = Number(bytes);
-  if (isNaN(parsedBytes)) return '0 B';
-  if (parsedBytes < 1024) return `${parsedBytes} B`;
-  if (parsedBytes < 1024 * 1024) return `${(parsedBytes / 1024).toFixed(1)} KB`;
-  if (parsedBytes < 1024 * 1024 * 1024) return `${(parsedBytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(parsedBytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
 
 /** Get score color based on review score — one shade per score-label tier */
 export function getScoreColor(score: number): string {
@@ -171,23 +157,4 @@ export function getScoreLabel(score: number): string {
   return 'Unplayable';
 }
 
-/** Get difficulty display */
-export function getDifficultyDisplay(diff: string): { label: string; color: string } {
-  switch (diff) {
-    case 'EASY': return { label: 'Easy', color: 'bg-emerald-500/20 text-emerald-400' };
-    case 'INTERMEDIATE': return { label: 'Intermediate', color: 'bg-yellow-500/20 text-yellow-400' };
-    case 'ADVANCED': return { label: 'Advanced', color: 'bg-red-500/20 text-red-400' };
-    default: return { label: diff, color: 'bg-gray-500/20 text-gray-400' };
-  }
-}
 
-/** Get tag color variant based on string hash */
-export function getTagColorVariant(tagStr: string): 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple' {
-  if (!tagStr) return 'default';
-  const variants = ['success', 'warning', 'danger', 'info', 'purple'] as const;
-  let hash = 0;
-  for (let i = 0; i < tagStr.length; i++) {
-    hash = tagStr.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return variants[Math.abs(hash) % variants.length];
-}

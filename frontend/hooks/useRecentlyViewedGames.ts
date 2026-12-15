@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export interface RecentlyViewedGame {
+interface RecentlyViewedGame {
   id: string;
   slug: string;
   title: string;

@@ -666,7 +666,7 @@ export default function ArticleBody({ content, className = '', slug }: ArticleBo
     return () => {
       cancelAnimationFrame(rafId);
     };
-  }, [content]);
+  }, [content, slug]);
 
   // -- Inline Poll hydration via createRoot (independent React trees) ------
   useEffect(() => {

@@ -5,16 +5,15 @@ import Image from 'next/image';
 import { mutate } from 'swr';
 import { ThumbsUp, ThumbsDown, Flag, Pin, ChevronDown, ChevronUp, MoreVertical } from 'lucide-react';
 import { cn, formatRelativeDate, getInitials } from '@/lib/utils';
-import { voteComment, reportComment, unreportComment, pinComment, reactToComment } from '@/lib/api';
+import { voteComment, reportComment, unreportComment, pinComment } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import Badge from '@/components/ui/Badge';
 import UserHoverCard from '@/components/ui/UserHoverCard';
 import { renderCommentBody } from './renderCommentBody';
 import { useProfileModalStore } from '@/store/profileModalStore';
-import type { Comment, CommentReactionType } from '@/types';
+import type { Comment } from '@/types';
 import { Role } from '@/types';
 
-const REACTION_EMOJIS: CommentReactionType[] = ['🔥', '😂', '😲', '👍', '❤️'];
 const REPLIES_PER_PAGE = 3;
 // Comments longer than this are collapsed behind a "See more" toggle.
 const COMMENT_TRUNCATE_LENGTH = 400;
@@ -169,41 +168,6 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
     }
   };
 
-  const handleReaction = async (emoji: CommentReactionType) => {
-    const isActive = comment.userReactions?.includes(emoji) ?? false;
-
-    const applyUpdate = (reactions: Record<string, number>, userReactions: CommentReactionType[]) => {
-      mutate(
-        cacheKey,
-        (currentComments: Comment[] = []) => {
-          const updateTree = (comments: Comment[]): Comment[] =>
-            comments.map((c) => {
-              if (c.id === comment.id) {
-                return { ...c, reactions: reactions as any, userReactions: userReactions as any };
-              }
-              if (c.replies && c.replies.length > 0) {
-                return { ...c, replies: updateTree(c.replies) };
-              }
-              return c;
-            });
-          return updateTree(currentComments);
-        },
-        { revalidate: false }
-      );
-    };
-
-    const optimisticReactions = { ...(comment.reactions || {}) } as Record<string, number>;
-    optimisticReactions[emoji] = Math.max(0, (optimisticReactions[emoji] || 0) + (isActive ? -1 : 1));
-    const optimisticUserReactions = isActive
-      ? (comment.userReactions || []).filter((r) => r !== emoji)
-      : [...(comment.userReactions || []), emoji];
-    applyUpdate(optimisticReactions, optimisticUserReactions);
-
-    const res = await reactToComment(comment.id, emoji);
-    if (res.success && res.data) {
-      applyUpdate(res.data.reactions as any, res.data.userReactions as any);
-    }
-  };
 
   const isLong = comment.body.length > COMMENT_TRUNCATE_LENGTH;
   const directReplyCount = comment.replies?.length ?? 0;

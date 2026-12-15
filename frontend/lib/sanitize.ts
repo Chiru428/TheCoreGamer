@@ -46,7 +46,7 @@ const INLINE_TAGS = new Set([
   'SUP', 'SUB', 'MARK', 'CODE', 'KBD', 'SAMP', 'CITE', 'Q',
 ]);
 
-export const DOMPURIFY_CONFIG: Config = {
+const DOMPURIFY_CONFIG: Config = {
   ADD_TAGS: [
     // Standard inline/block
     'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',

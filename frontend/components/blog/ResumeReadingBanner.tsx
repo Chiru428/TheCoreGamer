@@ -1,8 +1,6 @@
 'use client';
 
-import React from 'react';
 import { X, ArrowRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 interface ResumeReadingBannerProps {
   headingText: string | null;

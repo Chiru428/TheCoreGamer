@@ -2,7 +2,7 @@ import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
 import React, { useState, memo, useEffect } from 'react';
 import { renderBossCard, BossCardAttrs } from '../../lib/gaming-block-renderers';
-import { Skull, X, Settings2, Trash2, Save, Star } from 'lucide-react';
+import { Skull, X, Settings2, Trash2, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // --- Node View Component ------------------------------------------------------

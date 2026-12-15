@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';import { Spinner } from '@/components/ui/Spinner';
-
+import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Target, BookOpen, Link2, AlignLeft } from 'lucide-react';
 
 // -- Pure analysis helpers ----------------------------------------------------

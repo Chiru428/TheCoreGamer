@@ -9,7 +9,7 @@ import useSWR from 'swr';
 import { fetchAdminPosts } from '@/lib/api';
 import Badge from '@/components/ui/Badge';
 import { ARTICLE_STATUS_LABELS } from '@/lib/constants';
-import { formatDate, formatDateTime } from '@/lib/utils';
+import { formatDateTime } from '@/lib/utils';
 import { Plus, Edit, Eye, Trash2, Search, Star } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { deletePost, toggleFeatured } from '@/lib/api';

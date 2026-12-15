@@ -37,7 +37,7 @@ import { AchievementBlockNode } from './AchievementBlock';
 import { PriceCompareTableNode } from './PriceCompareTable';
 import { slashRegistry, SlashItem } from '@/lib/slash-registry';
 
-export const ReviewCardSlashCommand: SlashItem = {
+const ReviewCardSlashCommand: SlashItem = {
   id: 'review-card',
   label: 'Review Card',
   icon: '⭐',
@@ -53,7 +53,7 @@ export const MentionedGameSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'mentionedGame' }).run(),
 };
 
-export const BenchmarkCardSlashCommand: SlashItem = {
+const BenchmarkCardSlashCommand: SlashItem = {
   id: 'benchmark-card',
   label: 'Benchmark Card',
   icon: '📊',
@@ -61,7 +61,7 @@ export const BenchmarkCardSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'benchmarkCard' }).run(),
 };
 
-export const PatchNotesSlashCommand: SlashItem = {
+const PatchNotesSlashCommand: SlashItem = {
   id: 'patch-notes',
   label: 'Patch Notes',
   icon: '📋',
@@ -69,7 +69,7 @@ export const PatchNotesSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'patchNotes' }).run(),
 };
 
-export const SystemRequirementsSlashCommand: SlashItem = {
+const SystemRequirementsSlashCommand: SlashItem = {
   id: 'system-requirements',
   label: 'System Requirements',
   icon: '🖥️',
@@ -77,7 +77,7 @@ export const SystemRequirementsSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'systemRequirements' }).run(),
 };
 
-export const ProsConsSlashCommand: SlashItem = {
+const ProsConsSlashCommand: SlashItem = {
   id: 'proscons-node',
   label: 'Pros & Cons (Atom)',
   icon: '±',
@@ -85,7 +85,7 @@ export const ProsConsSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'prosCons' }).run(),
 };
 
-export const DealCardSlashCommand: SlashItem = {
+const DealCardSlashCommand: SlashItem = {
   id: 'deal-card',
   label: 'Deal Card',
   icon: '💰',
@@ -93,7 +93,7 @@ export const DealCardSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'dealCard' }).run(),
 };
 
-export const TimelineSlashCommand: SlashItem = {
+const TimelineSlashCommand: SlashItem = {
   id: 'timeline-node',
   label: 'Timeline',
   icon: '⟶',
@@ -101,7 +101,7 @@ export const TimelineSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'timeline' }).run(),
 };
 
-export const FAQSlashCommand: SlashItem = {
+const FAQSlashCommand: SlashItem = {
   id: 'faq-node',
   label: 'FAQ Block',
   icon: '?',
@@ -109,7 +109,7 @@ export const FAQSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'faq' }).run(),
 };
 
-export const ChangelogSlashCommand: SlashItem = {
+const ChangelogSlashCommand: SlashItem = {
   id: 'changelog-node',
   label: 'Changelog',
   icon: '📝',
@@ -117,7 +117,7 @@ export const ChangelogSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'changelog' }).run(),
 };
 
-export const VersionCompareSlashCommand: SlashItem = {
+const VersionCompareSlashCommand: SlashItem = {
   id: 'version-compare-node',
   label: 'Version Comparison',
   icon: '⇄',
@@ -125,7 +125,7 @@ export const VersionCompareSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'versionCompare' }).run(),
 };
 
-export const BossCardSlashCommand: SlashItem = {
+const BossCardSlashCommand: SlashItem = {
   id: 'boss-card',
   label: 'Boss/Enemy Card',
   icon: '☠️',
@@ -133,7 +133,7 @@ export const BossCardSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'bossCard' }).run(),
 };
 
-export const BuildCardSlashCommand: SlashItem = {
+const BuildCardSlashCommand: SlashItem = {
   id: 'build-card',
   label: 'Game Build Card',
   icon: '⚔️',
@@ -141,7 +141,7 @@ export const BuildCardSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'buildCard' }).run(),
 };
 
-export const SpoilerSlashCommand: SlashItem = {
+const SpoilerSlashCommand: SlashItem = {
   id: 'spoiler-block',
   label: 'Spoiler Block',
   icon: '🚫',
@@ -149,7 +149,7 @@ export const SpoilerSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'spoilerBlock' }).run(),
 };
 
-export const CorrectionNoticeSlashCommand: SlashItem = {
+const CorrectionNoticeSlashCommand: SlashItem = {
   id: 'correction-notice',
   label: 'Correction Notice',
   icon: '⚠',
@@ -157,7 +157,7 @@ export const CorrectionNoticeSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'correctionNotice' }).run(),
 };
 
-export const PullQuoteSlashCommand: SlashItem = {
+const PullQuoteSlashCommand: SlashItem = {
   id: 'pull-quote',
   label: 'Pull Quote',
   icon: '❝',
@@ -169,7 +169,7 @@ export const PullQuoteSlashCommand: SlashItem = {
 // Use /proscons-node from the slash menu instead. The inline HTML version is kept
 // for legacy content compatibility but is no longer offered as a new insert option.
 
-export const PlatformBadgeSlashCommand: SlashItem = {
+const PlatformBadgeSlashCommand: SlashItem = {
   id: 'platform-badge', label: 'Platform Badges', icon: '🎮', group: 'Gaming', 
   action: (e) => e.chain().focus().insertContent(
     '<p><span class="platform-badge badge-pc">PC</span><span class="platform-badge badge-ps5">PS5</span><span class="platform-badge badge-xbox">Xbox</span><span class="platform-badge badge-switch">Switch</span></p>', 
@@ -177,7 +177,7 @@ export const PlatformBadgeSlashCommand: SlashItem = {
   ).run() 
 };
 
-export const BuyRecommendationSlashCommand: SlashItem = {
+const BuyRecommendationSlashCommand: SlashItem = {
   id: 'buyrecommendation', label: 'Buy Recommendation', icon: '💰', group: 'Gaming', 
   action: (e, setModalConfig) => {
     setModalConfig({
@@ -202,7 +202,7 @@ export const BuyRecommendationSlashCommand: SlashItem = {
   }
 };
 
-export const AwardBadgeSlashCommand: SlashItem = {
+const AwardBadgeSlashCommand: SlashItem = {
   id: 'award-badge',
   label: 'Award Badge',
   icon: '🏆',
@@ -217,7 +217,7 @@ export const AwardBadgeSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const StatCompareSlashCommand: SlashItem = {
+const StatCompareSlashCommand: SlashItem = {
   id: 'stat-compare',
   label: 'Stat Comparison',
   icon: '⚖',
@@ -237,7 +237,7 @@ export const StatCompareSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const LootTableSlashCommand: SlashItem = {
+const LootTableSlashCommand: SlashItem = {
   id: 'loot-table',
   label: 'Loot / Drop Table',
   icon: '🎲',
@@ -255,7 +255,7 @@ export const LootTableSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const InlinePollSlashCommand: SlashItem = {
+const InlinePollSlashCommand: SlashItem = {
   id: 'inline-poll',
   label: 'Inline Poll',
   icon: '📊',
@@ -270,7 +270,7 @@ export const InlinePollSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const ModCardSlashCommand: SlashItem = {
+const ModCardSlashCommand: SlashItem = {
   id: 'mod-card',
   label: 'Mod Card',
   icon: '🔧',
@@ -288,7 +288,7 @@ export const ModCardSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const VideoTimestampSlashCommand: SlashItem = {
+const VideoTimestampSlashCommand: SlashItem = {
   id: 'video-timestamp',
   label: 'Video Timestamp',
   icon: '⏱',
@@ -304,7 +304,7 @@ export const VideoTimestampSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const SocialEmbedSlashCommand: SlashItem = {
+const SocialEmbedSlashCommand: SlashItem = {
   id: 'social-embed',
   label: 'Social Embed',
   icon: '🔗',
@@ -378,7 +378,7 @@ export const SocialEmbedSlashCommand: SlashItem = {
   },
 };
 
-export const NewsletterCtaSlashCommand: SlashItem = {
+const NewsletterCtaSlashCommand: SlashItem = {
   id: 'newsletter-cta',
   label: 'Newsletter CTA',
   icon: '✉',
@@ -394,7 +394,7 @@ export const NewsletterCtaSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const RelatedArticlesSlashCommand: SlashItem = {
+const RelatedArticlesSlashCommand: SlashItem = {
   id: 'related-articles',
   label: 'Related Articles',
   icon: '📰',
@@ -408,7 +408,7 @@ export const RelatedArticlesSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const HardwareSpecSlashCommand: SlashItem = {
+const HardwareSpecSlashCommand: SlashItem = {
   id: 'hardware-spec',
   label: 'Hardware Spec Card',
   icon: '🖥',
@@ -428,7 +428,7 @@ export const HardwareSpecSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const PriceHistorySlashCommand: SlashItem = {
+const PriceHistorySlashCommand: SlashItem = {
   id: 'price-history',
   label: 'Price History',
   icon: '📈',
@@ -442,7 +442,7 @@ export const PriceHistorySlashCommand: SlashItem = {
   }).run(),
 };
 
-export const ModLoadOrderSlashCommand: SlashItem = {
+const ModLoadOrderSlashCommand: SlashItem = {
   id: 'mod-load-order',
   label: 'Mod Load Order',
   icon: '📋',
@@ -459,7 +459,7 @@ export const ModLoadOrderSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const ControversyBlockSlashCommand: SlashItem = {
+const ControversyBlockSlashCommand: SlashItem = {
   id: 'controversy-block',
   label: 'Controversy Timeline',
   icon: '⚡',
@@ -476,7 +476,7 @@ export const ControversyBlockSlashCommand: SlashItem = {
   }).run(),
 };
 
-export const TierListSlashCommand: SlashItem = {
+const TierListSlashCommand: SlashItem = {
   id: 'tier-list',
   label: 'Tier List',
   icon: '🥇',
@@ -484,7 +484,7 @@ export const TierListSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertTierList().run(),
 };
 
-export const InteractiveMapSlashCommand: SlashItem = {
+const InteractiveMapSlashCommand: SlashItem = {
   id: 'interactive-map',
   label: 'Interactive Map',
   icon: '🗺️',
@@ -492,7 +492,7 @@ export const InteractiveMapSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertInteractiveMap().run(),
 };
 
-export const MapGenieEmbedSlashCommand: SlashItem = {
+const MapGenieEmbedSlashCommand: SlashItem = {
   id: 'mapgenie-embed',
   label: 'MapGenie Map',
   icon: '🗺️',
@@ -500,7 +500,7 @@ export const MapGenieEmbedSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertMapGenieEmbed().run(),
 };
 
-export const ComparisonTableSlashCommand: SlashItem = {
+const ComparisonTableSlashCommand: SlashItem = {
   id: 'comparison-table',
   label: 'Comparison Table',
   icon: '📊',
@@ -508,7 +508,7 @@ export const ComparisonTableSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'comparisonTable' }).run(),
 };
 
-export const AchievementBlockSlashCommand: SlashItem = {
+const AchievementBlockSlashCommand: SlashItem = {
   id: 'achievement-block',
   label: 'Achievement / Trophy',
   icon: '🏆',
@@ -516,7 +516,7 @@ export const AchievementBlockSlashCommand: SlashItem = {
   action: (editor) => editor.chain().focus().insertContent({ type: 'achievementBlock' }).run(),
 };
 
-export const PriceCompareTableSlashCommand: SlashItem = {
+const PriceCompareTableSlashCommand: SlashItem = {
   id: 'price-compare-table',
   label: 'Price Comparison Table',
   icon: '💲',

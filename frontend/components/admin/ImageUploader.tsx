@@ -14,7 +14,6 @@ interface ImageUploaderProps {
   className?: string;
 }
 
-type Tab = 'upload' | 'library';
 
 export default function ImageUploader({ value, onChange, className }: ImageUploaderProps) {
   const { addToast } = useUIStore();

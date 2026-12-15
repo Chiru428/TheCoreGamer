@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { Reorder } from 'framer-motion';
-import { ChevronLeft, GripVertical, X, Loader2, Globe, Lock } from 'lucide-react';
+import { ChevronLeft, GripVertical, X, Loader2 } from 'lucide-react';
 import { fetchUserList, removeItemFromList, reorderListItems } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';

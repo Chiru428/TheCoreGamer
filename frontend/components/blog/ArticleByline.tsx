@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { Link2, Mail, Share2, Bookmark } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
-import { toggleBookmark, fetchBookmarks } from '@/lib/api';
+import { toggleBookmark, fetchBookmarkIds } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import ProfileLink from '@/components/ui/ProfileLink';
 
@@ -65,7 +65,7 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
     return () => window.removeEventListener('commentCountUpdated', handleCommentUpdate);
   }, [articleId]);
 
-  const { data: bookmarksData, mutate: mutateBookmarks } = useSWR(isAuthenticated ? 'bookmarks' : null, fetchBookmarks);
+  const { data: bookmarksData, mutate: mutateBookmarks } = useSWR(isAuthenticated ? 'bookmark-ids' : null, fetchBookmarkIds);
   const [localBookmarked, setLocalBookmarked] = useState<boolean>(false);
 
   useEffect(() => {

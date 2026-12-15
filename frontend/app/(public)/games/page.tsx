@@ -1,10 +1,7 @@
 import { fetchGames } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
-import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import CategorySearch from '@/components/search/CategorySearch';
-import SortDropdown from '@/components/ui/SortDropdown';
-import { slugify } from '@/lib/utils';
 import GamesGridClient from '@/components/games/GamesGridClient';
 
 export const revalidate = 120;

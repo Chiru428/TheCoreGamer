@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUIStore } from '@/store/uiStore';
-import { Eye, EyeOff, AlertCircle, Check, Loader2, Gamepad2 } from 'lucide-react';
+import { Eye, EyeOff, Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const schema = z.object({
@@ -26,7 +26,6 @@ export default function LoginPage() {
   const [oauthLoading, setOauthLoading] = useState<'google' | 'discord' | 'steam' | null>(null);
   const [oauthError, setOauthError] = useState<string | null>(null);
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
-  const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
   const [shaking, setShaking] = useState<Record<string, boolean>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const prevErrorKeysRef = useRef<string[]>([]);
@@ -42,7 +41,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors, touchedFields },
+    formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
@@ -77,14 +76,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleRipple = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setRipple({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      key: Date.now(),
-    });
-  }, []);
 
   const onSubmit = async (data: FormData) => {
     setButtonState('loading');
@@ -192,10 +183,6 @@ export default function LoginPage() {
     }
   };
 
-  const isFieldValid = (field: keyof FormData) =>
-    !!touchedFields[field] && !errors[field];
-  const isFieldInvalid = (field: keyof FormData) =>
-    !!touchedFields[field] && !!errors[field];
 
   if (pendingCredentials) {
     return (

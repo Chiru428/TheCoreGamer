@@ -32,7 +32,6 @@ const Callout = Node.create({
     else if (type === 'did-you-know') icon = 'ℹ'
     else if (type === 'spoiler') icon = '👁'
 
-    const calloutContent = ['div', { class: 'callout-content' }, 0]
 
     if (type === 'spoiler') {
       return [

@@ -2,7 +2,6 @@ import { ADS_LIVE } from '@/lib/ads';
 import { fetchPosts, fetchTags } from '@/lib/api';
 import Pagination from '@/components/ui/Pagination';
 import { buildMeta } from '@/lib/seo';
-import type { Tag } from '@/types';
 import SharedListCard from '@/components/blog/SharedListCard';
 import HomePostCard from '@/components/blog/HomePostCard';
 import ContentTypeHeading from '@/components/ui/ContentTypeHeading';

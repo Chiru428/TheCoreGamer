@@ -1,8 +1,8 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
-import React, { useState, useCallback, useMemo, memo, useEffect } from 'react';
+import React, { useState, memo, useEffect } from 'react';
 import { renderReviewCard, ReviewCardAttrs } from '../../lib/gaming-block-renderers';
-import { Star, X, Settings2, Plus, Trash2, Save, ChevronDown, ChevronUp } from 'lucide-react';
+import { Star, X, Settings2, Plus, Trash2, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // --- Node View Component ------------------------------------------------------

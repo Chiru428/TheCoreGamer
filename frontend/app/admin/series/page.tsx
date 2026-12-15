@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   BookOpen, Plus, Edit2, Trash2, X, GripVertical, ExternalLink,
-  CheckCircle, Search, ChevronRight, ChevronDown, ArrowLeft,
+  CheckCircle, Search, ChevronRight, ArrowLeft,
 } from 'lucide-react';
 import {
   fetchAdminSeries, fetchAdminSeriesById, createSeries, updateSeries, deleteSeries,

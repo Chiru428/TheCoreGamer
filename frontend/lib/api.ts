@@ -1,17 +1,16 @@
 import type {
   ApiResponse, Article, Tag, Game, Comment,
-  CommentSort, CommentReactionType, TenorGif,
-  ArticleReactionResponse, Bookmark, SearchResult, AutocompleteResult,
-  SearchApiResponse, AutocompleteApiResponse, AlgoliaArticleHit, AlgoliaSearchResult,
+  CommentSort, TenorGif,
+  ArticleReactionResponse, Bookmark, AutocompleteResult,
+  SearchApiResponse, AutocompleteApiResponse, 
   AdminStats, WorkerHealth, AdPlacement, User, NotificationPreference,
-  NewsletterSubscriber, NewsletterStats, ArticleVersion, AnalyticsData, AdSenseReport,
+  NewsletterSubscriber, NewsletterStats, AnalyticsData, AdSenseReport,
   UserRating, UserRatingAggregate,
   Poll,
   UserContentPreference,
   HomepageData,
   VideoAsset,
   UserScreenshot,
-  RecentlyViewedItem,
   AuthorAnalytics,
   AnalyticsTrafficData,
   RealtimeAnalytics,
@@ -25,9 +24,7 @@ import type {
   GameHubData,
   OfficialScreenshot,
   PlatformHubData,
-  GenreHubData,
   PlatformListItem,
-  GenreListItem,
   LiveBlogUpdate,
   ReadingList,
   UserStrike,
@@ -59,7 +56,9 @@ async function apiFetch<T>(url: string, options?: RequestInit & { revalidate?: n
         // Always include credentials so session cookies are sent on both
         // client-side requests and server-side RSC/SSR calls.
         credentials: 'include',
-        signal: fetchOptions.signal ?? AbortSignal.timeout(15000),
+        // 15s in production. In development the database is often far away (each query can take
+        // ~1s from a dev machine), so give slow requests more room instead of failing them.
+        signal: fetchOptions.signal ?? AbortSignal.timeout(process.env.NODE_ENV === 'development' ? 45000 : 15000),
         headers: { 'Content-Type': 'application/json', ...fetchOptions?.headers },
         ...(revalidate !== undefined ? { next: { revalidate } } : {}),
       });
@@ -231,27 +230,14 @@ export const updateReview = (slug: string, data: Record<string, unknown>) => api
  */
 export const updateReviewScore = (slug: string, data: { reviewScore: number; scoreUpdateReason: string }) =>
   apiMutate<unknown>(`/api/reviews/${slug}/score`, 'PUT', data);
-export const deleteReview = (slug: string) => apiMutate<null>(`/api/reviews/${slug}`, 'DELETE');
 
 // MOD GUIDES
-export async function fetchModGuides(params?: Record<string, unknown>) {
-  const sp = new URLSearchParams();
-  if (params) Object.entries(params).forEach(([k, v]) => { if (v !== undefined && k !== 'revalidate') sp.set(k, String(v)); });
-  return apiFetch<Article[]>(`/api/mod-guides${sp.toString() ? `?${sp}` : ''}`, { revalidate: (params?.revalidate as number) ?? 60 });
-}
-export const fetchModGuide = (slug: string, revalidate = 60) => apiFetch<Article>(`/api/mod-guides/${slug}`, { revalidate });
 export const createModGuide = (data: Record<string, unknown>) => apiMutate<unknown>('/api/mod-guides', 'POST', data);
 export const updateModGuide = (slug: string, data: Record<string, unknown>) => apiMutate<unknown>(`/api/mod-guides/${slug}`, 'PUT', data);
-export const deleteModGuide = (slug: string) => apiMutate<null>(`/api/mod-guides/${slug}`, 'DELETE');
 export const verifyModGuide = (slug: string, data: { version: string; notes?: string }) =>
   apiMutate<unknown>(`/api/mod-guides/${slug}/verify`, 'PATCH', data);
 
 // WALKTHROUGHS
-export const fetchWalkthroughsHub = (limitLatest = 6, limitPerGame = 10, revalidate = 60) => 
-  apiFetch<{ latest: Article[], games: (Game & { articles: Article[] })[] }>(
-    `/api/walkthroughs/hub?limitLatest=${limitLatest}&limitPerGame=${limitPerGame}`, 
-    { revalidate }
-  );
 
 // GAMES
 export async function fetchGames(params?: Record<string, unknown> & { search?: string }) {
@@ -321,14 +307,10 @@ export const createComment = (data: Record<string, unknown>) => apiMutate<Commen
 export const voteComment = (id: string, value: 1 | -1) => apiMutate<{ upvotes: number; downvotes: number }>(`/api/comments/${id}/vote`, 'POST', { value });
 export const reportComment = (id: string) => apiMutate<null>(`/api/comments/${id}/report`, 'POST');
 export const unreportComment = (id: string) => apiMutate<null>(`/api/comments/${id}/report`, 'DELETE');
-export const deleteComment = (id: string) => apiMutate<null>(`/api/comments/${id}`, 'DELETE');
 /** BUG-01: Admin comment delete routes through admin endpoint so it logs to ModerationLog */
 export const deleteAdminComment = (id: string) => apiMutate<null>(`/api/admin/comments/${id}`, 'DELETE');
 /** Pin/unpin a comment (toggle) — EDITOR/ADMIN or article author only */
 export const pinComment = (id: string) => apiMutate<null>(`/api/comments/${id}/pin`, 'POST');
-/** Toggle an emoji reaction on a comment — returns updated counts + the caller's own reactions */
-export const reactToComment = (id: string, type: CommentReactionType) =>
-  apiMutate<{ reactions: Record<CommentReactionType, number>; userReactions: CommentReactionType[] }>(`/api/comments/${id}/reaction`, 'POST', { type });
 
 // TENOR (GIF search — proxied so the API key never reaches the browser)
 export const searchTenorGifs = (query: string, limit = 20) =>
@@ -358,49 +340,7 @@ export async function searchAutocomplete(q: string, contentType?: string): Promi
   return { ...res, data };
 }
 
-function mapArticleHitToSearchResult(hit: AlgoliaArticleHit): SearchResult {
-  return {
-    id: hit.objectID,
-    title: hit.title,
-    slug: hit.slug,
-    excerpt: hit.excerpt,
-    contentType: hit.contentType,
-    featuredImageUrl: hit.featuredImageUrl,
-    publishedAt: hit.publishedAtISO,
-    author: { displayName: hit.authorName, avatarUrl: hit.authorAvatarUrl },
-  };
-}
 
-/** Powers the /search results page — normalizes either the Algolia or Postgres-fallback article shape into SearchResult[]. */
-export async function fetchSearchResults(
-  q: string,
-  params?: { contentType?: string; sort?: string; page?: number }
-): Promise<ApiResponse<SearchResult[]>> {
-  const sp = new URLSearchParams({ q });
-  if (params?.contentType) sp.set('contentType', params.contentType);
-  if (params?.sort) sp.set('sort', params.sort);
-  if (params?.page) sp.set('page', String(Math.max(0, params.page - 1))); // UI pages are 1-indexed, API pages are 0-indexed
-  const res = await apiFetch<SearchApiResponse>(`/api/search?${sp}`, { cache: 'no-store' });
-
-  if (!res.success || !res.data) return { ...res, data: [] };
-
-  const { articles, isFallback } = res.data;
-  if (isFallback || Array.isArray(articles)) {
-    return { ...res, data: (articles as SearchResult[]) ?? [] };
-  }
-
-  const algoliaArticles = articles as AlgoliaSearchResult<AlgoliaArticleHit>;
-  return {
-    ...res,
-    data: algoliaArticles.hits.map(mapArticleHitToSearchResult),
-    pagination: {
-      page: algoliaArticles.page + 1,
-      limit: algoliaArticles.hitsPerPage,
-      total: algoliaArticles.nbHits,
-      totalPages: algoliaArticles.nbPages,
-    },
-  };
-}
 
 // AUTH
 export const registerUser = (data: Record<string, unknown>) => apiMutate<{ id: string }>('/api/auth/register', 'POST', data);
@@ -423,6 +363,8 @@ export const fetchVideoTranscript = (id: string) =>
 
 // BOOKMARKS
 export const fetchBookmarks = () => apiFetch<Bookmark[]>('/api/bookmarks', { cache: 'no-store' });
+/** Lightweight: just the ids of the bookmarked articles. For the bookmark buttons on article pages, which only need to know whether ONE article is bookmarked. */
+export const fetchBookmarkIds = () => apiFetch<{ articleId: string }[]>('/api/bookmarks?ids=1', { cache: 'no-store' });
 export const toggleBookmark = (articleId: string) => apiMutate<{ bookmarked: boolean; id?: string }>('/api/bookmarks', 'POST', { articleId });
 
 // USER
@@ -434,10 +376,9 @@ export async function exportUserData() { const r = await fetch(`${API_BASE}/api/
 export const deleteAccount = (password: string) => apiMutate<null>('/api/user/account', 'DELETE', { password });
 export const unlinkProvider = () => apiMutate<null>('/api/user/unlink-provider', 'POST');
 export const fetchUserComments = () => apiFetch<Comment[]>('/api/user/comments', { cache: 'no-store' });
-export const fetchRecentlyViewed = (revalidate = 0) => apiFetch<RecentlyViewedItem[]>('/api/user/recently-viewed', { revalidate });
 
 // SESSIONS / DEVICES
-export interface UserSession {
+interface UserSession {
   id: string;
   browser: string;
   browserVersion?: string;
@@ -464,7 +405,6 @@ export const sendCampaign = (data: Record<string, unknown>) => apiMutate<null>('
 export const sendWeeklyRoundup = () => apiMutate<null>('/api/newsletter/weekly-roundup', 'POST');
 
 // PUSH
-export const subscribePush = (sub: { endpoint: string; keys: { auth: string; p256dh: string } }) => apiMutate<null>('/api/push/subscribe', 'POST', sub);
 
 // UPLOAD
 export async function uploadImage(file: File, folder?: string): Promise<ApiResponse<{ url: string }>> {
@@ -516,14 +456,10 @@ export const fetchAdminScreenshots = (params?: Record<string, unknown>) => {
 };
 export const updateScreenshotStatus = (id: string, status: string) => apiMutate<UserScreenshot>(`/api/admin/screenshots/${id}`, 'PUT', { status });
 export const deleteScreenshot = (id: string) => apiMutate<null>(`/api/admin/screenshots/${id}`, 'DELETE');
-export const approveScreenshot = (id: string) => apiMutate<UserScreenshot>(`/api/admin/screenshots/${id}/approve`, 'POST');
-export const rejectScreenshot = (id: string) => apiMutate<null>(`/api/admin/screenshots/${id}/reject`, 'POST');
 export const fetchAdPlacements = () => apiFetch<AdPlacement[]>('/api/admin/ads', { cache: 'no-store' });
 export const updateAdPlacement = (zoneId: string, data: Partial<AdPlacement>) => apiMutate<AdPlacement>(`/api/admin/ads/${zoneId}`, 'PUT', data);
 export const fetchNewsletterSubscribers = () => apiFetch<{ count: number; subscribers: NewsletterSubscriber[] }>('/api/newsletter/subscribers', { cache: 'no-store' });
 export const fetchNewsletterStats = () => apiFetch<NewsletterStats>('/api/admin/newsletter/stats', { cache: 'no-store' });
-export const fetchArticleVersions = (slug: string) => apiFetch<ArticleVersion[]>(`/api/posts/${slug}/versions`, { cache: 'no-store' });
-export const restoreArticleVersion = (slug: string, vId: string) => apiMutate<Article>(`/api/posts/${slug}/versions/${vId}/restore`, 'POST');
 export const fetchAnalytics = () => apiFetch<AnalyticsData>('/api/analytics/overview', { cache: 'no-store' });
 export const fetchAdSenseReport = () => apiFetch<AdSenseReport>('/api/analytics/adsense', { cache: 'no-store' });
 /** BUG-11: Previously unwired analytics endpoints now exported */
@@ -603,8 +539,6 @@ export const updatePoll = (id: string, data: Record<string, unknown>) => apiMuta
 export const deletePoll = (id: string) => apiMutate<null>(`/api/polls/${id}?hard=true`, 'DELETE');
 /** Convenience alias: equivalent to updatePoll(id, { isActive: false }). Kept for call-site readability. */
 export const closePoll = (id: string) => apiMutate<Poll>(`/api/polls/${id}`, 'PUT', { isActive: false });
-export const castPollVote = (id: string, optionIds: string[], sessionId?: string, customText?: string) =>
-  apiMutate<Poll>(`/api/polls/${id}/vote`, 'POST', { optionIds, sessionId, customText });
 export const fetchPollAdmin = (id: string) => apiFetch<Poll>(`/api/polls/${id}/admin`, { cache: 'no-store' });
 
 // USER PREFERENCES
@@ -614,12 +548,8 @@ export const updateUserPreferences = (data: { followedGenres?: string[]; followe
   apiMutate<UserContentPreference>('/api/user/preferences', 'PUT', data);
 
 // PERSONALIZED FEED
-export const fetchPersonalizedFeed = (page = 1) =>
-  apiFetch<Article[]>(`/api/feed?page=${page}`, { cache: 'no-store' });
 
 // WALKTHROUGHS FACETS
-export const fetchWalkthroughFacets = (revalidate = 300) =>
-  apiFetch<any>('/api/walkthroughs/facets', { revalidate });
 
 // HOMEPAGE AGGREGATED DATA
 export const fetchHomepage = (revalidate = 300) =>
@@ -649,67 +579,18 @@ export const fetchGameMetadata = () =>
   apiFetch<{ genres: string[]; platforms: string[] }>('/api/games/metadata', { revalidate: 3600 });
 
 // IGDB
-export async function fetchIgdbGameDetails(igdbId: number) {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/games/igdb-search?id=${igdbId}`);
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 // Server-side IGDB helper — use BACKEND_URL (set during SSR/ISR), not NEXT_PUBLIC_API_URL
-const _IGDB_SERVER_BASE = process.env.BACKEND_URL || 'http://localhost:3001';
 
-export async function fetchIgdbData(igdbId: number) {
-  try {
-    const res = await fetch(
-      `${_IGDB_SERVER_BASE}/api/games/igdb-search?id=${igdbId}`,
-      { next: { revalidate: 86400 } }
-    );
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 // ANALYTICS
-export const fetchArticleAnalytics = (params?: Record<string, string>) => {
-  const sp = new URLSearchParams();
-  if (params) Object.entries(params).forEach(([k, v]) => { if (v) sp.set(k, v); });
-  return apiFetch<unknown>(`/api/analytics/articles${sp.toString() ? `?${sp}` : ''}`, { cache: 'no-store' });
-};
 
 // MOD GUIDES - ATTACHMENTS
-export const uploadModGuideAttachment = async (slug: string, file: File) => {
-  const formData = new FormData();
-  formData.append('file', file);
-  const res = await fetch(`${API_BASE}/api/mod-guides/${slug}/attachments`, {
-    method: 'POST',
-    body: formData,
-    credentials: 'include',
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Failed to upload attachment');
-  }
-  return res.json();
-};
 
 // VIDEO UPLOADS
-export const createVideoUpload = (title?: string) =>
-  apiMutate<{ uploadUrl: string; assetId: string }>('/api/upload/video', 'POST', { title });
 
-export const fetchVideoStatus = (assetId: string) =>
-  apiFetch<{ id: string; status: string; duration?: number; title?: string }>(`/api/upload/video/${assetId}`, { cache: 'no-store' });
 
-export const updateVideoAsset = (assetId: string, data: Record<string, unknown>) =>
-  apiMutate<unknown>(`/api/upload/video/${assetId}`, 'PUT', data);
 
-export const deleteVideoAsset = (assetId: string) =>
-  apiMutate<null>(`/api/upload/video/${assetId}`, 'DELETE');
 
 // =============================================================================
 // PLATFORMS & GENRES HUB
@@ -721,29 +602,13 @@ export const fetchPlatforms = (revalidate = 1800) =>
 export const fetchPlatformHub = (platform: string, revalidate = 1800) =>
   apiFetch<PlatformHubData>(`/api/platforms/${platform}`, { revalidate });
 
-export const fetchGenres = (revalidate = 1800) =>
-  apiFetch<GenreListItem[]>('/api/genres', { revalidate });
 
-export const fetchThemes = (revalidate = 1800) =>
-  apiFetch<GenreListItem[]>('/api/themes', { revalidate });
 
-export const fetchGameModes = (revalidate = 1800) =>
-  apiFetch<GenreListItem[]>('/api/modes', { revalidate });
 
-export const fetchPlayerPerspectives = (revalidate = 1800) =>
-  apiFetch<GenreListItem[]>('/api/perspectives', { revalidate });
 
-export const fetchGenreHub = (genre: string, revalidate = 1800) =>
-  apiFetch<GenreHubData>(`/api/genres/${genre}?v2`, { revalidate });
 
-export const fetchThemeHub = (theme: string, revalidate = 1800) =>
-  apiFetch<GenreHubData>(`/api/themes/${theme}?v2`, { revalidate });
 
-export const fetchGameModeHub = (mode: string, revalidate = 1800) =>
-  apiFetch<GenreHubData>(`/api/modes/${mode}?v2`, { revalidate });
 
-export const fetchPlayerPerspectiveHub = (perspective: string, revalidate = 1800) =>
-  apiFetch<GenreHubData>(`/api/perspectives/${perspective}?v2`, { revalidate });
 
 // =============================================================================
 // AWARDS
@@ -755,8 +620,6 @@ export const fetchAwards = (year: number, revalidate = 300) =>
 export const fetchAwardYears = (revalidate = 3600) =>
   apiFetch<number[]>('/api/awards/years', { revalidate });
 
-export const submitAwardVote = (awardId: string, gameId: string, sessionId?: string) =>
-  apiMutate<{ success: boolean; voteCounts: Record<string, number> }>(`/api/awards/${awardId}/vote`, 'POST', { gameId, sessionId });
 
 export const fetchAdminAwards = (year?: number) =>
   apiFetch<any[]>(`/api/admin/awards${year ? `?year=${year}` : ''}`, { cache: 'no-store' });
@@ -782,7 +645,7 @@ export interface ArticleSummary {
   authorDisplayName: string;
 }
 
-export interface CalendarData {
+interface CalendarData {
   byDate: Record<string, ArticleSummary[]>;
   unscheduled: ArticleSummary[];
 }
@@ -832,7 +695,7 @@ export interface SeriesDetail extends Omit<SeriesSummary, 'articleCount'> {
   entries: SeriesArticleEntry[];
 }
 
-export interface PublicSeries {
+interface PublicSeries {
   id: string;
   name: string;
   slug: string;
@@ -896,6 +759,13 @@ export const fetchUserLists = () =>
 export const createReadingList = (data: { name: string; description?: string; isPublic?: boolean }) =>
   apiMutate<ReadingList>('/api/user/lists', 'POST', data);
 
+/** For the "Add to list" dropdown: every list of the user plus the id of the item holding this article/game (or null) — in ONE request. */
+export const fetchListMembership = (target: { articleId?: string; gameId?: string }) => {
+  const sp = new URLSearchParams();
+  if (target.articleId) sp.set('articleId', target.articleId);
+  if (target.gameId) sp.set('gameId', target.gameId);
+  return apiFetch<{ id: string; name: string; itemId: string | null }[]>(`/api/user/lists/membership?${sp}`, { cache: 'no-store' });
+};
 export const fetchUserList = (id: string) =>
   apiFetch<ReadingList>(`/api/user/lists/${id}`, { cache: 'no-store' });
 
@@ -905,10 +775,11 @@ export const updateReadingList = (id: string, data: { name?: string; description
 export const deleteReadingList = (id: string) =>
   apiMutate<null>(`/api/user/lists/${id}`, 'DELETE');
 
+
 export const addItemToList = (id: string, data: { articleId?: string; gameId?: string }) =>
   apiMutate<{ id: string }>(`/api/user/lists/${id}/items`, 'POST', data);
 
-export const removeItemFromList = (id: string, itemId: string) =>
+export const removeItemFromList =(id: string, itemId: string) =>
   apiMutate<null>(`/api/user/lists/${id}/items/${itemId}`, 'DELETE');
 
 export const reorderListItems = (id: string, order: string[]) =>

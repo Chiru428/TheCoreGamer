@@ -2,12 +2,7 @@
 
 import { useState, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import type { Article } from '@/types';
-import { contentTypePath } from '@/lib/seo';
-import { formatDate, getGuideTypeColor } from '@/lib/utils';
-import { CONTENT_TYPE_LABELS, CONTENT_TYPE_COLORS } from '@/lib/constants';
-import ScoreBadge from '@/components/review/ScoreBadge';
 
 // ─── Tab definitions ───────────────────────────────────────────────────────────
 type TabKey = 'lists' | 'opinions';
@@ -26,13 +21,6 @@ const TABS: Tab[] = [
 ];
 
 // ─── Map content type → tab key ───────────────────────────────────────────────
-function contentTypeToTabKey(contentType: string): TabKey {
-  switch (contentType) {
-    case 'LISTICLE': return 'lists';
-    case 'OPINION':  return 'opinions';
-    default:         return 'lists';
-  }
-}
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 interface DiscoveryTabsSectionProps {

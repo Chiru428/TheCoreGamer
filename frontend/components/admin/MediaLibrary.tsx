@@ -4,7 +4,7 @@ import { useState } from 'react';import { Spinner } from '@/components/ui/Spinne
 
 import useSWR from 'swr';
 import { useUIStore } from '@/store/uiStore';
-import { Trash2, Search, Image as ImageIcon, CheckCircle, Upload, X } from 'lucide-react';
+import { Trash2, Search, Image as ImageIcon, CheckCircle, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 
 interface Asset {

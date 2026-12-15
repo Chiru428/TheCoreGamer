@@ -1,7 +1,7 @@
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/constants";
 import type { Article } from "@/types";
 
-export function escapeXml(str: string): string {
+function escapeXml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -10,7 +10,7 @@ export function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export function articleUrl(article: Article): string {
+function articleUrl(article: Article): string {
   const base =
     article.contentType === "REVIEW"
       ? "/reviews"
@@ -20,7 +20,7 @@ export function articleUrl(article: Article): string {
   return `${SITE_URL}${base}/${article.slug}`;
 }
 
-export function contentTypeLabel(ct: string): string {
+function contentTypeLabel(ct: string): string {
   const map: Record<string, string> = {
     NEWS: "News",
     REVIEW: "Review",
@@ -32,7 +32,7 @@ export function contentTypeLabel(ct: string): string {
   return map[ct] ?? ct;
 }
 
-export function toRfc822(date: string | null | undefined): string {
+function toRfc822(date: string | null | undefined): string {
   if (!date) return new Date().toUTCString();
   return new Date(date).toUTCString();
 }

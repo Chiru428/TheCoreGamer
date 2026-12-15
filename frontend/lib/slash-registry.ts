@@ -4,10 +4,10 @@ import { BlockInsertModalConfig } from '../types/block-insert';
 export type { BlockInsertModalConfig } from '../types/block-insert';
 export type { FieldConfig } from '../types/block-insert';
 
-export type OpenModalFn = (config: BlockInsertModalConfig | null) => void;
-export type AddToastFn = (toast: { type: 'success' | 'error' | 'info' | 'warning', message: string }) => void;
+type OpenModalFn = (config: BlockInsertModalConfig | null) => void;
+type AddToastFn = (toast: { type: 'success' | 'error' | 'info' | 'warning', message: string }) => void;
 
-export type OpenMuxFn = () => void;
+type OpenMuxFn = () => void;
 
 export interface SlashItem {
   id: string;
@@ -18,7 +18,7 @@ export interface SlashItem {
   action: (editor: Editor, openModal: OpenModalFn, addToast: AddToastFn, openMux?: OpenMuxFn) => void;
 }
 
-export interface SlashRegistry {
+interface SlashRegistry {
   register(items: SlashItem[]): void;
   getAll(): SlashItem[];
   getByGroup(group: string): SlashItem[];

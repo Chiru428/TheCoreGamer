@@ -1,14 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { signIn } from 'next-auth/react';
 import { registerUser } from '@/lib/api';
 import { useUIStore } from '@/store/uiStore';
-import { Eye, EyeOff, AlertCircle, CheckCircle, Check, Loader2, Gamepad2 } from 'lucide-react';
+import { Eye, EyeOff, CheckCircle, Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const schema = z.object({
@@ -39,9 +38,7 @@ export default function RegisterPage() {
   const { addToast } = useUIStore();
   const [showPassword, setShowPassword] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [steamLoading, setSteamLoading] = useState(false);
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
-  const [ripple, setRipple] = useState<{ x: number; y: number; key: number } | null>(null);
   const [shaking, setShaking] = useState<Record<string, boolean>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const prevErrorKeysRef = useRef<string[]>([]);
@@ -50,7 +47,7 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     watch,
-    formState: { errors, touchedFields },
+    formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
@@ -74,14 +71,6 @@ export default function RegisterPage() {
     prevErrorKeysRef.current = currentKeys;
   }, [errorKeyStr]);
 
-  const handleRipple = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setRipple({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      key: Date.now(),
-    });
-  }, []);
 
   const onSubmit = async (data: FormData) => {
     setButtonState('loading');
@@ -110,10 +99,6 @@ export default function RegisterPage() {
     }
   };
 
-  const isFieldValid = (field: keyof FormData) =>
-    !!touchedFields[field] && !errors[field];
-  const isFieldInvalid = (field: keyof FormData) =>
-    !!touchedFields[field] && !!errors[field];
 
   // Stagger delay: card entrance finishes at ~600ms, first field at 1000ms, +80ms each
   const fieldDelay = (index: number) => `${1000 + index * 80}ms`;

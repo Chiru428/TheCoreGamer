@@ -111,7 +111,6 @@ export default function DragHandleOverlay({ editor }: DragHandleOverlayProps) {
     if (!node) return;
 
     // Set dragging data for ProseMirror drop system
-    const slice = view.state.doc.slice(dragPosRef.current, dragPosRef.current + node.nodeSize);
     
     // Fallback text
     e.dataTransfer.setData('text/plain', node.textContent);

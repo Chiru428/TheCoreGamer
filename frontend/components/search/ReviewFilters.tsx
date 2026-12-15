@@ -89,7 +89,7 @@ export default function ReviewFilters({ facets }: Props) {
         {FILTER_CONFIG.map((config) => {
           const selectedValues = getSelected(config.id);
           
-          let displayItems = [...config.items];
+          const displayItems = [...config.items];
           selectedValues.forEach(val => {
             if (!displayItems.find(f => f.value === val)) {
               displayItems.push({ value: val, label: val });
