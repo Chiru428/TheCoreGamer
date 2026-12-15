@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { fetchReview } from '@/lib/api';
+import { fetchReview, throwIfBackendFailing } from '@/lib/api';
 import { buildArticleMeta } from '@/lib/seo';
 import { formatDate, wordCount, getScoreColor, getScoreLabel } from '@/lib/utils';
 import ReadingProgress from '@/components/ui/ReadingProgress';
@@ -39,6 +39,12 @@ const CommentSection = dynamic(() => import('@/components/blog/CommentSection'),
 
 export const revalidate = 60;
 
+// ISR: build nothing up front; render each page on first visit, then serve it from cache.
+// Without generateStaticParams, a [slug] route is treated as fully dynamic (rendered on every request).
+export async function generateStaticParams() {
+  return [];
+}
+
 interface Props { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props) {
@@ -51,7 +57,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ReviewDetailPage({ params }: Props) {
   const { slug } = await params;
   const res = await fetchReview(slug, 60);
-  if (!res.data) notFound();
+  if (!res.data) { throwIfBackendFailing(res, `review ${slug}`); notFound(); }
   const article = res.data;
   const review = article.gameReview;
   const wc = wordCount(article.content);

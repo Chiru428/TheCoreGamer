@@ -2,13 +2,19 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BookOpen, CheckCircle, Clock, ArrowRight } from 'lucide-react';
-import { fetchPublicSeries } from '@/lib/api';
+import { fetchPublicSeries, throwIfBackendFailing } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
 import BreadcrumbNav from '@/components/ui/BreadcrumbNav';
 import { formatDate, readingTime } from '@/lib/utils';
 import { SITE_URL } from '@/lib/constants';
 
 export const revalidate = 600;
+
+// ISR: build nothing up front; render each page on first visit, then serve it from cache.
+// Without generateStaticParams, a [slug] route is treated as fully dynamic (rendered on every request).
+export async function generateStaticParams() {
+  return [];
+}
 
 interface Props { params: Promise<{ slug: string }> }
 
@@ -28,7 +34,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function SeriesHubPage({ params }: Props) {
   const { slug } = await params;
   const res = await fetchPublicSeries(slug, 600);
-  if (!res.success || !res.data) notFound();
+  if (!res.success || !res.data) { throwIfBackendFailing(res, `series ${slug}`); notFound(); }
   const series = res.data;
 
   return (

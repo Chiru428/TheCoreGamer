@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { fetchPost } from '@/lib/api';
+import { fetchPost, throwIfBackendFailing } from '@/lib/api';
 import { contentTypePath, buildArticleMeta } from '@/lib/seo';
 import { formatDate, wordCount } from '@/lib/utils';
 import ReadingProgress from '@/components/ui/ReadingProgress';
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function GenericArticlePage({ params, expectedPath }: { params: Promise<{ slug: string }>, expectedPath: string }) {
   const { slug } = await params;
   const res = await fetchPost(slug, 60);
-  if (!res.data) notFound();
+  if (!res.data) { throwIfBackendFailing(res, `article ${slug}`); notFound(); }
   const article = res.data;
 
   // Enforce canonical path to prevent duplicate content rendering under the wrong folder
