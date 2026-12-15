@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { rateLimit } from "@/middleware/rateLimit";
@@ -11,13 +10,20 @@ import { cacheGet, cacheSet, cacheDelete } from "@/lib/redis";
 import { CACHE_TTL } from "@/lib/constants";
 import { createUserRatingSchema } from "@/validators";
 import { csrfProtection } from "@/middleware/csrfProtection";
+import { isGameReleased } from "@/lib/gameRelease";
+import { triggerFrontendRevalidation } from "@/lib/revalidate";
 
-// Bust all known rating cache keys for a slug atomically.
+// Bust all known rating cache keys for a slug atomically — plus everything that embeds
+// the rating average/count: the cached game hub payload (game:hub:<slug>, which carries
+// userRatings) and the frontend ISR page. Without these, a deleted or changed rating kept
+// showing on the game page until the caches expired.
 // Using explicit deletes instead of pattern scan (cacheDeletePattern via
 // redis.keys() is unreliable on Upstash REST tier — often returns empty).
 async function bustRatingsCache(slug: string) {
   // Bust agg key
   await cacheDelete(`game:${slug}:ratings:agg`);
+  // Cached game hub payload (includes userRatings.average / count)
+  await cacheDelete(`game:hub:${slug}`);
   // Bust common paginated keys (pages 1-5, default limits 10 & 50)
   const pageLimits = [
     [1, 10], [1, 50], [2, 10], [2, 50], [3, 10], [3, 50],
@@ -63,7 +69,6 @@ export async function GET(request: NextRequest, { params }: Params) {
       /* intentionally empty */
     }
 
-    const cacheKey = `game:${slug}:ratings:p${page}:l${limit}`;
 
     // Aggregate is always calculated fresh so we don't cache it with the user-specific vote data
     const game = await withRetry(() =>
@@ -181,6 +186,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 /**
  * POST /api/games/[slug]/ratings
  * Create or update the authenticated user's rating for a game.
+ * Rejected with 403 while the game is not yet released.
  * Body: { score: 1-10, body?: string }
  */
 export async function POST(request: NextRequest, { params }: Params) {
@@ -198,10 +204,21 @@ export async function POST(request: NextRequest, { params }: Params) {
     if (bodyError) return bodyError;
 
     const game = await withRetry(() =>
-      prisma.game.findUnique({ where: { slug }, select: { id: true } })
+      prisma.game.findUnique({
+        where: { slug },
+        select: { id: true, releaseDate: true, releaseStatus: true },
+      })
     );
     if (!game) {
       return NextResponse.json(errorResponse("Game not found"), { status: 404 });
+    }
+
+    // Ratings and reviews open only once the game is out
+    if (!isGameReleased(game)) {
+      return NextResponse.json(
+        errorResponse("Ratings and reviews open once the game is released"),
+        { status: 403 }
+      );
     }
 
     const userId = session!.user.id;
@@ -229,6 +246,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     // immediately after posting always sees the new rating (not stale cache).
     try {
       await bustRatingsCache(slug);
+      await triggerFrontendRevalidation(`/games/${slug}`);
     } catch {
       /* non-fatal */
     }
@@ -268,6 +286,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
 
     try {
       await bustRatingsCache(slug);
+      await triggerFrontendRevalidation(`/games/${slug}`);
     } catch {
       /* non-fatal */
     }
