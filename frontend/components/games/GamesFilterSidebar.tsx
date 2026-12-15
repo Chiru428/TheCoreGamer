@@ -115,6 +115,9 @@ export default function GamesFilterSidebar({ facets }: Props) {
   );
 }
 
+/** Max options drawn per section until the user types in the section's search box. */
+const MAX_VISIBLE_OPTIONS = 50;
+
 interface FilterSectionProps {
   title: string;
   initiallyOpen?: boolean;
@@ -128,9 +131,21 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
   const [isOpen, setIsOpen] = useState(initiallyOpen ?? false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredItems = items.filter(item => 
-    item.value.toLowerCase().includes(searchQuery.toLowerCase())
+  const isSearching = searchQuery.trim().length > 0;
+  const filteredItems = items.filter(item =>
+    item.value.toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
+
+  // Long lists (tags, developers, collections): draw only the top options (items are already
+  // sorted by count) until the user searches. Selected options always stay visible.
+  let visibleItems = filteredItems;
+  if (!isSearching && filteredItems.length > MAX_VISIBLE_OPTIONS) {
+    const top = filteredItems.slice(0, MAX_VISIBLE_OPTIONS);
+    const topValues = new Set(top.map(i => i.value));
+    const selectedExtra = filteredItems.filter(i => selectedValues.includes(i.value) && !topValues.has(i.value));
+    visibleItems = [...top, ...selectedExtra];
+  }
+  const hiddenCount = filteredItems.length - visibleItems.length;
 
   return (
     <div className="border-b-2 border-border py-3 last:border-b-0">
@@ -163,11 +178,12 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
           </div>
         )}
 
+        {isOpen && (
         <div className="flex flex-col gap-2 overflow-y-auto no-scrollbar pb-1 pt-1">
           {filteredItems.length === 0 ? (
             <div className="text-[12px] text-text-muted px-1 py-2">No matches found</div>
           ) : (
-            filteredItems.map((item) => (
+            visibleItems.map((item) => (
               <label 
                 key={item.value} 
                 className="flex items-center justify-between cursor-pointer group px-1"
@@ -202,7 +218,13 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
               </label>
             ))
           )}
+          {hiddenCount > 0 && (
+            <div className="text-[12px] text-text-muted px-1 pt-1">
+              Showing top {visibleItems.length} of {filteredItems.length}. Search to find more.
+            </div>
+          )}
         </div>
+        )}
       </div>
     </div>
   );
