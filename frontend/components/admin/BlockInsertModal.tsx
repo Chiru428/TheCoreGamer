@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';import { Spinner } from '@/components/ui/Spinner';
+import { useState, useEffect, useRef, useCallback } from 'react';import { Spinner } from '@/components/ui/Spinner';
 
 import { X, Check } from 'lucide-react';
 import type { FieldConfig, BlockInsertModalConfig } from '@/types/block-insert';
@@ -31,7 +31,7 @@ const BlockInsertModal = ({ title, fields, tabs, onInsert, onClose, insertLabel 
   const [oembedPreview, setOembedPreview] = useState<OEmbedResult | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  const handleInsert = () => {
+  const handleInsert = useCallback(() => {
     const newErrors: Record<string, string> = {};
     effectiveFields.forEach(f => {
       if (f.required && !String(values[f.key] ?? '').trim()) {
@@ -53,7 +53,7 @@ const BlockInsertModal = ({ title, fields, tabs, onInsert, onClose, insertLabel 
 
     onInsert(values);
     onClose();
-  };
+  }, [effectiveFields, values, onInsert, onClose]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -68,7 +68,7 @@ const BlockInsertModal = ({ title, fields, tabs, onInsert, onClose, insertLabel 
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [values, handleInsert]);
+  }, [handleInsert, onClose]);
 
   const handleChange = (key: string, value: string | number) => {
     setValues(v => ({ ...v, [key]: value }));
@@ -113,7 +113,7 @@ const BlockInsertModal = ({ title, fields, tabs, onInsert, onClose, insertLabel 
     : undefined;
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-200 flex items-center justify-center bg-black/40 backdrop-blur-[2px]">
       <div
         ref={modalRef}
         className="w-full max-w-md rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col border"
@@ -198,7 +198,9 @@ const BlockInsertModal = ({ title, fields, tabs, onInsert, onClose, insertLabel 
                   {oembedStatus === 'success' && oembedPreview && (
                     <div className="flex items-center gap-3 p-3 rounded-lg border" style={{ background: 'var(--ed-surface)', borderColor: 'var(--ed-border)' }}>
                       {previewThumb && (
-                        <img src={previewThumb} alt="" className="w-12 h-12 rounded-lg object-cover flex-shrink-0" />
+                        // oEmbed thumbnails come from arbitrary third-party hosts, so next/image (which needs known hosts/sizes) doesn't fit
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={previewThumb} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p className="text-xs font-bold truncate" style={{ color: 'var(--ed-text)' }}>{previewName || 'Preview ready'}</p>
