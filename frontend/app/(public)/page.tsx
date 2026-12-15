@@ -2,7 +2,7 @@ import { ADS_LIVE } from '@/lib/ads';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { fetchHomepage, fetchGames } from '@/lib/api';
+import { fetchHomepage, fetchGames, throwIfBackendFailing } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import HomePostCard from '@/components/blog/HomePostCard';
 import { Gamepad2 } from 'lucide-react';
@@ -26,7 +26,7 @@ const PollWidget               = dynamic(() => import('@/components/blog/PollWid
 // Ad slots always enabled on homepage
 const adsEnabled = ADS_LIVE;
 
-export const revalidate = 60; // ISR — regenerate homepage every 60 s in the background
+export const revalidate = 300; // ISR — regenerate homepage at most every 5 min; publishing revalidates '/' instantly via /api/revalidate
 
 export const metadata: Metadata = {
  title: `${SITE_NAME} — Reviews, News & Guides`,
@@ -41,6 +41,7 @@ async function getData() {
   fetchGames({ fields: 'card', sort: 'coming-soon', limit: 6 }),
  ]);
 
+ throwIfBackendFailing(data, 'homepage'); // keep the last cached homepage if the backend is down
  const rawLatest = data.data?.latest ?? [];
  const featuredRaw = data.data?.featured ?? [];
 

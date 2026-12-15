@@ -684,7 +684,7 @@ export default function ArticleBody({ content, className = '', slug }: ArticleBo
         el.innerHTML = '';
         const root = createRoot(el);
         root.render(
-          <SessionProvider>
+          <SessionProvider refetchOnWindowFocus={false}>
             <PollWidget pollId={pollId} />
           </SessionProvider>
         );

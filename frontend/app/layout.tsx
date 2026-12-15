@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           (function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
         `}} />
         {/* NextAuth session provider + Zustand bridge */}
-        <NextAuthSessionProvider>
+        <NextAuthSessionProvider refetchOnWindowFocus={false}>
           <SessionProvider />
           <div>
             {children}
