@@ -1,38 +1,47 @@
+import { Suspense } from 'react';
 import { ADS_LIVE } from '@/lib/ads';
-import { fetchReviews, fetchReviewFacets } from '@/lib/api';
+import { fetchReviews, fetchReviewFacets, throwIfBackendFailing } from '@/lib/api';
 import AdSlot from '@/components/monetization/AdSlot';
 import TrendingSidebarBox from '@/components/ui/TrendingSidebarBox';
 
 const adsEnabled = ADS_LIVE;
 import { buildMeta } from '@/lib/seo';
-import HomeListCard from '@/components/blog/HomeListCard';
 import CategorySearch from '@/components/search/CategorySearch';
 import ContentTypeHeading from '@/components/ui/ContentTypeHeading';
 import ReviewsListClient from '@/components/reviews/ReviewsListClient';
+import ArticleListFallback from '@/components/ui/ArticleListFallback';
 
-export const dynamic = 'force-dynamic';
+// ISR: this page is cached and regenerated at most every 2 min. It must NOT read searchParams (that makes it
+// dynamic again). It renders the default view (page 1, no filters); ReviewsListClient applies filters and
+// pagination in the browser via Algolia, driven by the URL query string.
+export const revalidate = 120;
 export const metadata = buildMeta({ title: 'Reviews', description: 'In-depth gaming reviews with scores and verdicts', url: '/reviews' });
 
-interface Props { searchParams: Promise<Record<string, string | undefined>> }
-
-export default async function ReviewsListingPage({ searchParams }: Props) {
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const sort = params.sort;
-  const platform = params.platform;
-  const genre = params.genre;
-  const score = params.score;
-  const year = params.year;
-  const tag = params.tag;
-
+export default async function ReviewsListingPage() {
   const [mainRes, popularRes, facetsRes] = await Promise.all([
-    fetchReviews({ page, sort, platform, genre, score, year, tag, limit: 20, revalidate: 60 }),
-    fetchReviews({ page: 1, limit: 8, sort: 'popular', revalidate: 60 }),
+    fetchReviews({ page: 1, limit: 20, revalidate: 120 }),
+    fetchReviews({ page: 1, limit: 8, sort: 'popular', revalidate: 120 }),
     fetchReviewFacets(300),
   ]);
 
+  throwIfBackendFailing(mainRes, 'reviews list');
+
   const articles = mainRes.data || [];
   const popularArticles = popularRes.data || [];
+
+  const sidebar = (
+    <>
+      {/* Popular Reviews panel */}
+      <TrendingSidebarBox title="Popular Reviews" articles={popularArticles} />
+
+      {/* Sticky Bottom Ad in Sidebar */}
+      {adsEnabled && (
+      <div className="hidden md:flex justify-center md:sticky md:top-[var(--sticky-offset)] mt-4">
+        <AdSlot slot="ADS-06" />
+      </div>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -53,24 +62,14 @@ export default async function ReviewsListingPage({ searchParams }: Props) {
 
 
 
-      <ReviewsListClient 
-        initialReviews={articles} 
-        totalPages={mainRes.pagination?.totalPages || 1}
-        initialFacets={facetsRes?.data || null}
-        sidebarChildren={
-          <>
-            {/* Popular Reviews panel */}
-            <TrendingSidebarBox title="Popular Reviews" articles={popularArticles} />
-
-            {/* Sticky Bottom Ad in Sidebar */}
-            {adsEnabled && (
-            <div className="hidden md:flex justify-center md:sticky md:top-[var(--sticky-offset)] mt-4">
-              <AdSlot slot="ADS-06" />
-            </div>
-            )}
-          </>
-        }
-      />
+      <Suspense fallback={<ArticleListFallback articles={articles} sidebarChildren={sidebar} emptyText="No reviews yet. Check back soon!" />}>
+        <ReviewsListClient
+          initialReviews={articles}
+          totalPages={mainRes.pagination?.totalPages || 1}
+          initialFacets={facetsRes?.data || null}
+          sidebarChildren={sidebar}
+        />
+      </Suspense>
     </div>
     </>
   );
