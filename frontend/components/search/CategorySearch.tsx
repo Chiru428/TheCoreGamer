@@ -132,9 +132,9 @@ export default function CategorySearch({ contentType, placeholder, indexName = '
                     key={hit.objectID}
                     href={`/games/${hit.slug}`}
                     onClick={handleSelect}
-                    className="flex flex-col shrink-0 w-[110px] group/card"
+                    className="flex flex-col shrink-0 w-27.5 group/card"
                   >
-                    <div className="relative w-[110px] aspect-[2/3] overflow-hidden rounded-none bg-bg-elevated">
+                    <div className="relative w-27.5 aspect-2/3 overflow-hidden rounded-none bg-bg-elevated">
                       {image ? (
                         <Image src={image} alt={hit.title} fill className="object-cover" sizes="110px" unoptimized />
                       ) : (
@@ -157,7 +157,7 @@ export default function CategorySearch({ contentType, placeholder, indexName = '
               })}
             </div>
           ) : (
-            <div className="max-h-[400px] overflow-y-auto">
+            <div className="max-h-100 overflow-y-auto">
               {hits.map(hit => {
                 const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
                 const href = `/${contentTypePath((hit as AlgoliaArticleHit).contentType ?? contentType)}/${hit.slug}`;

@@ -24,7 +24,7 @@ function ScoreRing({ score10, text, loading }: { score10: number | null; text?: 
   const filled = score10 != null && !loading;
   return (
     <div
-      className="relative w-[64px] h-[64px] rounded-full grid place-items-center shrink-0"
+      className="relative w-16 h-16 rounded-full grid place-items-center shrink-0"
       style={{
         background: filled
           ? `conic-gradient(${scoreColor(score10)} ${Math.min(100, score10 * 10)}%, rgba(255,255,255,.14) 0)`
@@ -32,7 +32,7 @@ function ScoreRing({ score10, text, loading }: { score10: number | null; text?: 
         border: filled ? undefined : '2px dashed rgba(255,255,255,.3)',
       }}
     >
-      <div className="w-[50px] h-[50px] rounded-full bg-[#183973] grid place-items-center text-center leading-none">
+      <div className="w-12.5 h-12.5 rounded-full bg-[#183973] grid place-items-center text-center leading-none">
         {loading ? (
           <Loader2 size={20} className="animate-spin text-white/60" />
         ) : filled ? (
@@ -111,7 +111,7 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
   // -- Unreleased games: no ratings, no reviews ------------------------------
   if (!released) {
     return (
-      <div className="bg-[#183973] w-full max-w-[360px] mx-auto md:mx-0 md:w-[360px] shadow-sm text-white">
+      <div className="bg-[#183973] w-full max-w-90 mx-auto md:mx-0 md:w-90 shadow-sm text-white">
         <div className="px-5 py-6 flex items-start gap-3">
           <Lock size={22} className="text-white/60 shrink-0 mt-0.5" />
           <div>
@@ -266,7 +266,7 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
                   className="p-0.5 transition-transform hover:scale-110"
                 >
                   <Star
-                    className="w-[22px] h-[22px] transition-colors"
+                    className="w-5.5 h-5.5 transition-colors"
                     style={{ color: n <= display ? '#ffc933' : 'rgba(255,255,255,.3)' }}
                     fill={n <= display ? 'currentColor' : 'none'}
                   />

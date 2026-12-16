@@ -21,7 +21,7 @@ export default async function GamesPage() {
   return (
     <>
       <PageHeader title="Games" description="Browse games for reviews, mod guides, and news" />
-      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 xl:px-0 pb-12">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-0 pb-12">
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex justify-end pb-2">
           <CategorySearch indexName="games" placeholder="Search games..." />

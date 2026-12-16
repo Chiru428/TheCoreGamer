@@ -202,7 +202,7 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
                       checked={!!list.itemId}
                       onChange={() => handleToggle(list)}
                       disabled={busy === list.id || list.id.startsWith('temp-')}
-                      className="w-4 h-4 accent-[var(--accent)]"
+                      className="w-4 h-4 accent-(--accent)"
                     />
                     <span className="flex-1 truncate">{list.name}</span>
                     {(busy === list.id || list.id.startsWith('temp-')) && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
