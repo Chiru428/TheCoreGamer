@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { cn } from '@/lib/utils';
 import hub from '@/components/games/hub/gamehub.module.css';
 
@@ -689,7 +688,7 @@ function GameHeroSkeleton() {
   return (
     <section className="relative w-full flex flex-col">
       {/* Backdrop Image — desktop only */}
-      <div className="relative w-full md:h-[440px] xl:h-[500px] overflow-hidden hidden md:block">
+      <div className="relative w-full md:h-[440px] xl:h-[470px] overflow-hidden hidden md:block">
         <div className="absolute inset-0 shimmer" />
         <div className="absolute inset-0 bg-black/20" />
       </div>

@@ -782,14 +782,11 @@ export default function ArticleBody({ content, className = '', slug }: ArticleBo
   // which would cause dangerouslySetInnerHTML to detach our portals.
   // Hooks must run unconditionally, so this is computed before the early
   // return below even though it's only consumed in the non-string branch.
-  const { html, docHeadings } = useMemo(() => {
-    if (!content || typeof content !== 'object') return { html: '', docHeadings: [] };
+  const html = useMemo(() => {
+    if (!content || typeof content !== 'object') return '';
     const headings = extractHeadings(content);
     const counts = new Map<string, number>();
-    return {
-      docHeadings: headings,
-      html: renderNodes(content, counts, headings)
-    };
+    return renderNodes(content, counts, headings);
   }, [content]);
 
 

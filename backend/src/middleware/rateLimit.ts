@@ -107,7 +107,7 @@ export async function rateLimit(
   try {
     const ip = getClientIp(request);
     const limiter = limiters[tier];
-    const { success, limit, remaining, reset } = await limiter.limit(ip);
+    const { success, limit, reset } = await limiter.limit(ip);
 
     if (!success) {
       const retryAfter = Math.ceil((reset - Date.now()) / 1000);

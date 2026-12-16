@@ -26,7 +26,6 @@ const gameSchema = z.object({
   coverImageUrl: z.string().optional(),
   backgroundImageUrl: z.string().optional().nullable(),
   steamAppId: z.string().optional(),
-  trailerUrl: z.string().optional(),
   developer: z.string().optional(),
   publisher: z.string().optional(),
   releaseDate: z.string().optional(),
@@ -232,7 +231,7 @@ export default function GameForm({ mode, gameId }: GameFormProps) {
     defaultValues: {
       title: '', slug: '', description: '', coverImageUrl: '',
       backgroundImageUrl: '',
-      steamAppId: '', trailerUrl: '',
+      steamAppId: '',
       website: '', redditUrl: '', metacritic: '', esrbRating: '', pegiRating: '',
       regionalReleaseDateEU: '', regionalReleaseDateJP: '', regionalReleaseDateNA: '',
       tags: '',

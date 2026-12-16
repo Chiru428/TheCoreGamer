@@ -4,7 +4,6 @@ import Pagination from '@/components/ui/Pagination';
 import AdSlot from '@/components/monetization/AdSlot';
 
 const adsEnabled = ADS_LIVE;
-import { buildMeta } from '@/lib/seo';
 import SharedListCard from '@/components/blog/SharedListCard';
 import TrendingSidebarBox from '@/components/ui/TrendingSidebarBox';
 
