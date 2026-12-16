@@ -27,6 +27,7 @@ import type {
   PlatformListItem,
   LiveBlogUpdate,
   ReadingList,
+  ReadingListMembership,
   UserStrike,
   AdminUserDetail,
   UserProfileSummary,
@@ -756,7 +757,7 @@ export const endLiveBlog = (slug: string) =>
 export const fetchUserLists = () =>
   apiFetch<ReadingList[]>('/api/user/lists', { cache: 'no-store' });
 
-export const createReadingList = (data: { name: string; description?: string; isPublic?: boolean }) =>
+export const createReadingList = (data: { name: string; description?: string; isPublic?: boolean; kind?: 'ARTICLES' | 'GAMES' }) =>
   apiMutate<ReadingList>('/api/user/lists', 'POST', data);
 
 /** For the "Add to list" dropdown: every list of the user plus the id of the item holding this article/game (or null) — in ONE request. */
@@ -764,7 +765,7 @@ export const fetchListMembership = (target: { articleId?: string; gameId?: strin
   const sp = new URLSearchParams();
   if (target.articleId) sp.set('articleId', target.articleId);
   if (target.gameId) sp.set('gameId', target.gameId);
-  return apiFetch<{ id: string; name: string; itemId: string | null }[]>(`/api/user/lists/membership?${sp}`, { cache: 'no-store' });
+  return apiFetch<ReadingListMembership[]>(`/api/user/lists/membership?${sp}`, { cache: 'no-store' });
 };
 export const fetchUserList = (id: string) =>
   apiFetch<ReadingList>(`/api/user/lists/${id}`, { cache: 'no-store' });

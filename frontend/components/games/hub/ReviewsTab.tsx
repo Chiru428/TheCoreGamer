@@ -4,6 +4,7 @@ import GameTabEmptyState from './GameTabEmptyState';
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { loginHref } from '@/lib/returnTo';
 import useSWR from 'swr';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -387,7 +388,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
       )}
       {released && sessionStatus === 'unauthenticated' && (
         <p className="text-sm mb-6 p-4 rounded-none border border-border" style={{ color: 'var(--muted)', background: 'var(--bg3)' }}>
-          <a href="/auth/login" style={{ color: 'var(--accent)' }} className="underline hover:no-underline font-bold">Sign in</a> to leave a community review.
+          <a href={loginHref(`/games/${slug}?tab=reviews`)} style={{ color: 'var(--accent)' }} className="underline hover:no-underline font-bold">Sign in</a> to leave a community review.
         </p>
       )}
 

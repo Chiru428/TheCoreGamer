@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { requireAuth } from "@/middleware/requireRole";
 import { rateLimit } from "@/middleware/rateLimit";
+import { ensureSystemLists } from "@/lib/systemLists";
 import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
 
@@ -16,7 +17,9 @@ export const runtime = "nodejs";
  * "fetch all lists, then fetch the full detail of every list" — which loaded every
  * item with its article, author and tags just to test membership.
  *
- * Response: [{ id, name, itemId }]  (newest list first, same order as GET /api/user/lists)
+ * Only lists of the matching kind are returned. The built-in game lists are created on first use.
+ *
+ * Response: [{ id, name, systemType, itemId }]  (newest list first, same order as GET /api/user/lists)
  */
 export async function GET(request: Request) {
   try {
@@ -34,13 +37,16 @@ export async function GET(request: Request) {
       return NextResponse.json(errorResponse("articleId or gameId is required"), { status: 400 });
     }
 
+    if (gameId) await ensureSystemLists(session!.user.id);
+
     const lists = await withRetry(() =>
       prisma.readingList.findMany({
-        where: { userId: session!.user.id },
+        where: { userId: session!.user.id, kind: gameId ? "GAMES" : "ARTICLES" },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
           name: true,
+          systemType: true,
           Items: {
             where: {
               OR: [
@@ -56,7 +62,9 @@ export async function GET(request: Request) {
     );
 
     return NextResponse.json(
-      successResponse(lists.map((l) => ({ id: l.id, name: l.name, itemId: l.Items[0]?.id ?? null })))
+      successResponse(
+        lists.map((l) => ({ id: l.id, name: l.name, systemType: l.systemType, itemId: l.Items[0]?.id ?? null }))
+      )
     );
   } catch (err) {
     captureError(err, { route: "GET /api/user/lists/membership" });

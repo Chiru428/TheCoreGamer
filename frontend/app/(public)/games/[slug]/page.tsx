@@ -60,13 +60,6 @@ export default async function GameHubPage({ params }: Props) {
   if (!gameRes.data) { throwIfBackendFailing(gameRes, 'game page'); notFound(); }
   const game = gameRes.data;
 
-  // Trailer modal now falls back to a YouTube search link.
-  const trailerUrl = null;
-  const youtubeId = null;
-  const youtubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    game.title + ' official trailer'
-  )}`;
-
   return (
     <>
       <AlgoliaEventTracker objectID={`game_${game.id}`} indexName="games" />
@@ -101,13 +94,7 @@ export default async function GameHubPage({ params }: Props) {
       />
 
       {/* -- Hero ---------------------------------------------------------- */}
-      <GameHero
-        game={game}
-        slug={slug}
-        trailerUrl={trailerUrl}
-        youtubeId={youtubeId}
-        youtubeSearchUrl={youtubeSearchUrl}
-      />
+      <GameHero game={game} slug={slug} />
 
       {/* -- Sticky tab bar + tab content --------------------------------- */}
       <Suspense fallback={<GameHubTabsFallback game={game} slug={slug} />}>

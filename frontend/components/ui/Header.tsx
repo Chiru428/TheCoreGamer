@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
+import { loginHref, pathAfterSignOut } from '@/lib/returnTo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Menu, X, LogOut, Shield, ChevronDown, Gamepad2, Star, Newspaper, Tag, Play, Bell, Map, Sun, Moon, Home, UserCircle, Mouse, Smartphone, CheckSquare, MessageSquare, FileText, Mic, Lightbulb, List, Puzzle, Cpu, Zap, Award, Compass, Hash } from 'lucide-react';
 import { STAFF_ROLES, type NavLink } from '@/lib/constants';
@@ -479,7 +480,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
                   <div className="h-px bg-black/10 dark:bg-white/10 my-1 mx-3" />
                   <button
                     type="button"
-                    onClick={async () => { setAccountMenuOpen(false); clearSession(); await signOut({ callbackUrl: '/' }); }}
+                    onClick={async () => { setAccountMenuOpen(false); const callbackUrl = pathAfterSignOut(); clearSession(); await signOut({ callbackUrl }); }}
                     className="group flex w-full items-center gap-3 px-4 py-2.5 text-[15px] font-semibold transition-all hover:bg-red-500/10 text-gray-700 dark:text-white/90 hover:text-red-600 dark:hover:text-red-400 text-left"
                     role="menuitem"
                   >
@@ -491,7 +492,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
             </div>
           ) : (
             <div className="hidden md:flex items-center gap-2 shrink-0">
-              <HeaderPill href="/auth/login" icon={UserCircle} accent underlineOnHover>Sign in / Create account</HeaderPill>
+              <HeaderPill href={loginHref(pathname)} icon={UserCircle} accent underlineOnHover>Sign in / Create account</HeaderPill>
             </div>
           )}
 
@@ -614,7 +615,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
                       </div>
                       <div className="flex flex-col">
                         <div className="text-[20px] font-bold tracking-[0.2px] mb-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>Guest</div>
-                        <HeaderPill href="/auth/login" icon={UserCircle} accent underlineOnHover onClick={() => setMobileMenuOpen(false)} className="text-[10.5px] px-2 py-0.5 h-[26px]">Sign in / Create account</HeaderPill>
+                        <HeaderPill href={loginHref(pathname)} icon={UserCircle} accent underlineOnHover onClick={() => setMobileMenuOpen(false)} className="text-[10.5px] px-2 py-0.5 h-[26px]">Sign in / Create account</HeaderPill>
                       </div>
                     </>
                   )}
@@ -699,7 +700,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
               {/* footer */}
               <div className="px-[18px] pt-[16px] pb-[20px] shrink-0 border-t border-[color:var(--divider)] mt-auto">
                 {isAuthenticated && user && (
-                  <button onClick={async () => { setMobileMenuOpen(false); clearSession(); await signOut({ callbackUrl: '/' }); }} className="flex items-center gap-[12px] px-[10px] py-[11px] w-full text-[18px] font-bold border transition-colors" style={{ border: '1px solid var(--danger-dim)', background: 'var(--danger-dim)', color: 'var(--danger)' }}>
+                  <button onClick={async () => { setMobileMenuOpen(false); const callbackUrl = pathAfterSignOut(); clearSession(); await signOut({ callbackUrl }); }} className="flex items-center gap-[12px] px-[10px] py-[11px] w-full text-[18px] font-bold border transition-colors" style={{ border: '1px solid var(--danger-dim)', background: 'var(--danger-dim)', color: 'var(--danger)' }}>
                     <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: 'var(--icon-color)' }}>
                       <LogOut className="w-[20px] h-[20px]" />
                     </div>

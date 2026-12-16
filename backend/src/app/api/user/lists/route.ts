@@ -6,6 +6,7 @@ import { validateBody } from "@/middleware/validateBody";
 import { csrfProtection } from "@/middleware/csrfProtection";
 import { rateLimit } from "@/middleware/rateLimit";
 import { generateUniqueListSlug } from "@/lib/slug";
+import { ensureSystemLists } from "@/lib/systemLists";
 import { z } from "zod";
 import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
@@ -16,6 +17,7 @@ const createListSchema = z.object({
   name: z.string().trim().min(1).max(100),
   description: z.string().trim().max(500).optional(),
   isPublic: z.boolean().optional(),
+  kind: z.enum(["ARTICLES", "GAMES"]).optional(),
 });
 
 export async function GET(request: Request) {
@@ -26,19 +28,28 @@ export async function GET(request: Request) {
     const { session, error } = await requireAuth();
     if (error) return error;
 
+    await ensureSystemLists(session!.user.id);
+
     const lists = await withRetry(() =>
       prisma.readingList.findMany({
         where: { userId: session!.user.id },
         orderBy: { createdAt: "desc" },
         include: {
           _count: { select: { Items: true } },
+          // Newest game in the list, used as the cover on the game list cards.
+          Items: {
+            where: { gameId: { not: null } },
+            orderBy: { addedAt: "desc" },
+            take: 1,
+            select: { Game: { select: { coverImageUrl: true } } },
+          },
         },
       })
     );
 
     const normalized = lists.map((list) => {
-      const { _count, ...rest } = list;
-      return { ...rest, itemCount: _count.Items };
+      const { _count, Items, ...rest } = list;
+      return { ...rest, itemCount: _count.Items, coverImageUrl: Items[0]?.Game?.coverImageUrl ?? null };
     });
 
     return NextResponse.json(successResponse(normalized));
@@ -72,6 +83,7 @@ export async function POST(request: Request) {
           description: data.description,
           isPublic: data.isPublic ?? false,
           slug,
+          kind: data.kind ?? "ARTICLES",
         },
       })
     );

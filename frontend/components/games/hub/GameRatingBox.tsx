@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import useSWR, { useSWRConfig } from 'swr';
 import { useSession } from 'next-auth/react';
@@ -9,6 +9,7 @@ import { fetchGameRatings, createGameRating } from '@/lib/api';
 import { formatDate, getScoreLabel } from '@/lib/utils';
 import { contentTypePath } from '@/lib/seo';
 import { isGameReleased } from '@/lib/gameRelease';
+import { loginHref } from '@/lib/returnTo';
 import { useUIStore } from '@/store/uiStore';
 import type { GameHubData } from '@/types';
 
@@ -103,7 +104,9 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
 
   const [hover, setHover] = useState<number | null>(null);
   const [pending, setPending] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
+  // Saves run one after another in the background, so the last click is the one that sticks.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const latestClick = useRef(0);
 
   // -- Unreleased games: no ratings, no reviews ------------------------------
   if (!released) {
@@ -147,21 +150,28 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
   const display = hover ?? shownScore;
   const ratingStatusLoading = sessionStatus === 'loading' || (viewerId && !ratingsRes && ratingsLoading);
 
-  const saveRating = async (score: number) => {
-    if (saving) return;
-    setSaving(true);
-    setPending(score);
+  const saveRating = (score: number) => {
+    const click = ++latestClick.current;
+    setPending(score); // The stars show the choice immediately.
     // Keep any written review text: a quick re-rate must not wipe it
-    const res = await createGameRating(slug, { score, body: myRating?.body ?? undefined });
-    setSaving(false);
-    if (res.success) {
-      addToast({ type: 'success', message: myRating ? 'Rating updated' : 'Thanks for rating!' });
-      // Revalidate this box and the Reviews tab (all sort/page variants)
-      await globalMutate((key) => typeof key === 'string' && key.startsWith(`game-ratings-${slug}-`));
-    } else {
-      addToast({ type: 'error', message: res.error || 'Could not save your rating' });
-    }
-    setPending(null);
+    const body = myRating?.body ?? undefined;
+    const isUpdate = !!myRating;
+
+    queue.current = queue.current.then(async () => {
+      if (click !== latestClick.current) return; // A newer click replaces this one.
+      try {
+        const res = await createGameRating(slug, { score, body });
+        if (!res.success) throw new Error(res.error || 'Could not save your rating');
+        if (click === latestClick.current) {
+          addToast({ type: 'success', message: isUpdate ? 'Rating updated' : 'Thanks for rating!' });
+        }
+        // Revalidate this box and the Reviews tab (all sort/page variants)
+        await globalMutate((key) => typeof key === 'string' && key.startsWith(`game-ratings-${slug}-`));
+      } catch (err) {
+        addToast({ type: 'error', message: err instanceof Error ? err.message : 'Could not save your rating' });
+      }
+      if (click === latestClick.current) setPending(null);
+    });
   };
 
   const tiles = [
@@ -222,7 +232,7 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <span className="text-[13.5px] text-white/70">Sign in to rate this game.</span>
             <Link
-              href="/auth/login"
+              href={loginHref(`/games/${slug}`)}
               className="bg-[#00E5A0] hover:bg-[#00C98A] text-black text-[14px] font-bold py-2 px-4 transition-colors"
             >
               Sign in to rate
@@ -239,7 +249,7 @@ export default function GameRatingBox({ game, slug }: { game: GameHubData; slug:
               </span>
             </div>
             <div
-              className={`flex gap-0.5 ${saving ? 'opacity-60 pointer-events-none' : ''}`}
+              className="flex gap-0.5"
               onMouseLeave={() => setHover(null)}
               role="radiogroup"
               aria-label="Rate this game from 1 to 10"

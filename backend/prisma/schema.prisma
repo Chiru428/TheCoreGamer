@@ -199,12 +199,16 @@ model ReadingList {
   description String?
   isPublic    Boolean           @default(false)
   slug        String
+  /// Set only on the built-in game lists; null for lists the user created.
+  systemType  SystemListType?
+  kind        ReadingListKind   @default(ARTICLES)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @default(now()) @updatedAt
   User        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   Items       ReadingListItem[]
 
   @@unique([userId, slug])
+  @@unique([userId, systemType])
   @@index([userId])
 }
 
@@ -947,6 +951,17 @@ model ArticleSeriesEntry {
 
   @@unique([seriesId, position])
   @@index([seriesId])
+}
+
+enum ReadingListKind {
+  ARTICLES
+  GAMES
+}
+
+enum SystemListType {
+  FAVORITES
+  PLAYED
+  WISHLIST
 }
 
 enum ArticleStatus {

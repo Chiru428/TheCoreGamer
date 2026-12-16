@@ -10,7 +10,7 @@ import { fetchUserList, removeItemFromList, reorderListItems } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import PostCard from '@/components/blog/PostCard';
-import ReadingListGameCard from '@/components/public/lists/ReadingListGameCard';
+import GameListGrid from '@/components/public/lists/GameListGrid';
 import type { ReadingListItem } from '@/types';
 
 export default function ListDetailPage() {
@@ -89,9 +89,11 @@ export default function ListDetailPage() {
       </div>
       <p className="text-text-muted mb-6">{list.description || `${items.length} ${items.length === 1 ? 'item' : 'items'}`}</p>
 
-      {items.length === 0 ? (
+      {list.kind === 'GAMES' ? (
+        <GameListGrid items={items} removingId={removingId} onRemove={handleRemove} />
+      ) : items.length === 0 ? (
         <div className="text-center py-16 bg-bg-surface border border-border rounded-2xl">
-          <p className="text-text-muted">This list is empty. Use &quot;Save to list&quot; on an article or game to add items here.</p>
+          <p className="text-text-muted">This list is empty. Use &quot;Add to list&quot; on an article to add it here.</p>
         </div>
       ) : (
         <>
@@ -101,11 +103,7 @@ export default function ListDetailPage() {
               <Reorder.Item key={item.id} value={item} className="flex items-center gap-2 bg-bg-surface border border-border rounded-xl px-2">
                 <GripVertical className="w-4 h-4 text-text-muted cursor-grab shrink-0" />
                 <div className="flex-1 min-w-0">
-                  {item.article ? (
-                    <PostCard article={item.article} variant="small" showBadge={true} />
-                  ) : item.game ? (
-                    <ReadingListGameCard game={item.game} />
-                  ) : null}
+                  {item.article && <PostCard article={item.article} variant="small" showBadge={true} />}
                 </div>
                 <button
                   onClick={() => handleRemove(item)}

@@ -17,6 +17,8 @@ import dynamic from 'next/dynamic';
 import { Theme as EmojiPickerTheme, EmojiStyle } from 'emoji-picker-react';
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { loginHref } from '@/lib/returnTo';
 import { cn } from '@/lib/utils';
 
 const schema = z.object({
@@ -470,6 +472,7 @@ function CommentForm({
 export default function CommentSection({ articleId }: CommentSectionProps) {
   const { isAuthenticated, user } = useAuthStore();
   const { addToast, theme } = useUIStore();
+  const pathname = usePathname();
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [sort, setSort] = useState<CommentSort>('new');
   const [editorEmpty, setEditorEmpty] = useState(true);
@@ -1022,7 +1025,7 @@ export default function CommentSection({ articleId }: CommentSectionProps) {
             </div>
             <div className="p-4 rounded-xl bg-bg-surface border border-border text-center">
               <p className="text-sm text-text-muted mb-3">Sign in to get notified of replies</p>
-              <Link href="/auth/login">
+              <Link href={loginHref(pathname)}>
                 <Button size="sm" variant="outline" icon={<LogIn className="w-4 h-4" />}>Sign In</Button>
               </Link>
             </div>

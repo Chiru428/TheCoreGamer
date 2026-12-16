@@ -3,26 +3,39 @@
 import { useState, useRef, useEffect } from 'react';
 import useSWR from 'swr';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { loginHref } from '@/lib/returnTo';
 import { ListPlus, ListChecks, Plus, Check, Loader2, X } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
+import type { ReadingListMembership } from '@/types';
 import { fetchListMembership, createReadingList, addItemToList, removeItemFromList } from '@/lib/api';
 
 interface SaveToListDropdownProps {
   articleId?: string;
   gameId?: string;
+  /** Which edge of the button the menu lines up with. */
+  align?: 'left' | 'right';
+  /** Fixed label and hero colours, for the game page button row. */
+  compact?: boolean;
 }
 
-interface ListWithMembership {
-  id: string;
-  name: string;
-  /** ReadingListItem id if this content is already saved to the list, else null */
-  itemId: string | null;
-}
+/** Recolours the menu for the blue game hero. The --color-* copies drive the Tailwind classes. */
+const HERO_MENU_THEME = {
+  '--bg3': '#1c3e8a',
+  '--bg-elevated': 'rgba(255,255,255,0.1)',
+  '--border': 'rgba(255,255,255,0.18)',
+  '--text': '#ffffff',
+  '--text-muted': 'rgba(255,255,255,0.65)',
+  '--accent': '#62e3a5',
+  '--color-accent': '#62e3a5',
+  '--color-accent-dim': 'rgba(255,255,255,0.1)',
+} as React.CSSProperties;
 
-export default function SaveToListDropdown({ articleId, gameId }: SaveToListDropdownProps) {
+export default function SaveToListDropdown({ articleId, gameId, align = 'right', compact = false }: SaveToListDropdownProps) {
   const { isAuthenticated } = useAuthStore();
   const { addToast } = useUIStore();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
@@ -33,7 +46,7 @@ export default function SaveToListDropdown({ articleId, gameId }: SaveToListDrop
     isAuthenticated ? ['user-lists-with-items', articleId, gameId] : null,
     // One request: every list + whether it holds this article/game. (This used to fetch all
     // lists and then the FULL detail of each one, just to test membership.)
-    async (): Promise<ListWithMembership[]> => {
+    async (): Promise<ReadingListMembership[]> => {
       const res = await fetchListMembership({ articleId, gameId });
       return res.data ?? [];
     }
@@ -53,7 +66,7 @@ export default function SaveToListDropdown({ articleId, gameId }: SaveToListDrop
   // Optimistic toggle: flip the checkbox in the local cache immediately, then
   // sync with the server in the background — no blocking N+1 refetch. Mirrors
   // BookmarkButton so it feels instant.
-  const handleToggle = async (list: ListWithMembership) => {
+  const handleToggle = async (list: ReadingListMembership) => {
     // Ignore lists that only exist optimistically (still being created on the
     // server) — toggling their placeholder id would 404 with "List not found".
     if (list.id.startsWith('temp-')) return;
@@ -113,7 +126,7 @@ export default function SaveToListDropdown({ articleId, gameId }: SaveToListDrop
     setCreating(false);
 
     try {
-      const res = await createReadingList({ name });
+      const res = await createReadingList({ name, kind: gameId ? 'GAMES' : 'ARTICLES' });
       if (!res.success || !res.data) throw new Error(res.error || 'Failed to create list');
       const listId = res.data.id;
       const addRes = await addItemToList(listId, { articleId, gameId });
@@ -133,45 +146,52 @@ export default function SaveToListDropdown({ articleId, gameId }: SaveToListDrop
     }
   };
 
-  const isSaved = (data ?? []).some((l) => l.itemId);
+  // The default game lists have their own buttons on the game page.
+  const customLists = (data ?? []).filter((l) => !l.systemType);
+  const isSaved = customLists.some((l) => l.itemId);
 
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-white text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105"
-        style={{ backgroundColor: isSaved ? 'var(--accent)' : '#6b7280' }}
+        className={`flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 ${
+          !compact ? 'text-white' : isSaved ? 'bg-white text-[#2453A4]' : 'bg-white/15 text-white hover:bg-white/25'
+        }`}
+        // On the game page it matches the other hero pills.
+        style={compact ? undefined : { backgroundColor: isSaved ? 'var(--accent)' : '#6b7280' }}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={isSaved ? 'In your lists' : 'Add to list'}
         title={isSaved ? 'In your lists' : 'Add to list'}
       >
         {isSaved ? <ListChecks className="w-4 h-4" /> : <ListPlus className="w-4 h-4" />}
-        <span>{isSaved ? 'In your lists' : 'Add to list'}</span>
+        <span>
+          {isSaved && !compact ? 'In your lists' : 'Add to list'}
+        </span>
       </button>
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-2 w-64 rounded-xl overflow-hidden z-50"
-          style={{ background: 'var(--bg3)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
+          className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} ${compact ? 'bottom-full mb-2' : 'top-full mt-2'} w-64 rounded-xl overflow-hidden z-50 text-left ${compact ? 'max-md:left-1/2 max-md:-translate-x-[45%]' : ''}`}
+          style={{ ...(compact ? HERO_MENU_THEME : null), background: 'var(--bg3)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
           role="menu"
         >
           {!isAuthenticated ? (
             <div className="p-4 text-sm" style={{ color: 'var(--text)' }}>
-              <Link href="/auth/login" className="text-accent hover:underline">Sign in</Link> to save this to a list.
+              <Link href={loginHref(pathname)} className="text-accent hover:underline">Sign in</Link> to save this to a list.
             </div>
           ) : (
             <>
-              <div className="p-1.5 max-h-64 overflow-y-auto">
+              <div className={`p-1.5 overflow-y-auto ${compact ? 'max-h-40' : 'max-h-64'}`}>
                 {isLoading && (
                   <div className="flex items-center justify-center py-4">
                     <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--text-muted)' }} />
                   </div>
                 )}
-                {!isLoading && (data?.length ?? 0) === 0 && (
+                {!isLoading && customLists.length === 0 && (
                   <p className="px-3 py-2 text-xs" style={{ color: 'var(--text-muted)' }}>No lists yet. Create one below.</p>
                 )}
-                {data?.map((list) => (
+                {customLists.map((list) => (
                   <label
                     key={list.id}
                     className="flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-xl cursor-pointer transition-all hover:bg-accent-dim"

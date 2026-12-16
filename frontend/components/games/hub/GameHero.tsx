@@ -5,18 +5,17 @@ import { formatDate } from '@/lib/utils';
 import { getDisplayReleaseStatus } from '@/lib/gameRelease';
 import type { GameHubData } from '@/types';
 import GameRatingBox from './GameRatingBox';
+import GameActions from './GameActions';
+import PlatformList from './PlatformList';
 
 
 
 interface GameHeroProps {
   game: GameHubData;
   slug: string;
-  trailerUrl: string | null;
-  youtubeId: string | null;
-  youtubeSearchUrl: string;
 }
 
-export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSearchUrl }: GameHeroProps) {
+export default function GameHero({ game, slug }: GameHeroProps) {
   const releaseDateText = game.releaseDate ? formatDate(game.releaseDate) : 'TBA';
 
   const displayReleaseStatus = getDisplayReleaseStatus(game);
@@ -27,7 +26,7 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
     <section className="relative w-full flex flex-col">
 
       {/* Backdrop Image — desktop only */}
-      <div className="relative w-full md:h-[440px] xl:h-[500px] overflow-hidden hidden md:block">
+      <div className="relative w-full md:h-[440px] xl:h-[470px] overflow-hidden hidden md:block">
         {(game.backgroundImageUrl || game.coverImageUrl) && (
           <div
             className="absolute inset-0 bg-cover bg-top"
@@ -93,7 +92,7 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
               {game.platforms && game.platforms.length > 0 && (
                 <div className="flex flex-col items-center gap-0.5">
                   <span className="text-[12px] font-bold uppercase tracking-widest text-white/50">System</span>
-                  <strong className="text-white font-bold text-center">{game.platforms.join(', ')}</strong>
+                  <PlatformList platforms={game.platforms} className="justify-center" />
                 </div>
               )}
               {game.publisher && (
@@ -110,6 +109,7 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
               )}
             </div>
 
+            <GameActions game={game} slug={slug} className="justify-center mt-2" />
           </div>
 
           {/* Rating Box (score tiles + quick rate; disabled for unreleased games).
@@ -147,7 +147,7 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
           </div>
 
           {/* Left Metadata (Title, System, etc) */}
-          <div className="flex flex-col gap-2 z-10 py-4 flex-1 min-w-0 w-full xl:w-auto pr-4 md:pr-8 xl:pr-[460px]">
+          <div className="flex flex-col gap-2 z-10 has-[[aria-expanded=true]]:z-30 py-4 flex-1 min-w-0 w-full xl:w-auto pr-4 md:pr-8 xl:pr-[460px]">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl md:text-[40px] font-black font-display leading-tight line-clamp-2 break-words max-w-[450px] md:max-w-[560px]" style={{ textWrap: 'balance' }} title={game.title}>{game.title}</h1>
             </div>
@@ -161,7 +161,7 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
               )}
               {game.platforms && game.platforms.length > 0 && (
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-                  <span className="inline-flex gap-2"><span>System:</span> <strong className="text-white">{game.platforms.join(', ')}</strong></span>
+                  <span className="inline-flex gap-2"><span>System:</span> <PlatformList platforms={game.platforms} /></span>
                 </div>
               )}
               {(game.publisher || game.developer) && (
@@ -171,6 +171,8 @@ export default function GameHero({ game, slug, trailerUrl, youtubeId, youtubeSea
                 </div>
               )}
             </div>
+
+            <GameActions game={game} slug={slug} className="mt-3" />
           </div>
 
           {/* Right Ratings — floats above the bar on xl+ */}

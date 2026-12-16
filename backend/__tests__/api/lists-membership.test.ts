@@ -15,6 +15,11 @@ jest.mock("@/lib/prisma", () => ({
   },
 }));
 
+const mockEnsureSystemLists = jest.fn();
+jest.mock("@/lib/systemLists", () => ({
+  ensureSystemLists: (...args: unknown[]) => mockEnsureSystemLists(...args),
+}));
+
 // ── Auth / infra mocks ───────────────────────────────────────────────────────
 const mockRequireAuth = jest.fn();
 jest.mock("@/middleware/requireRole", () => ({
@@ -64,7 +69,8 @@ describe("GET /api/user/lists/membership", () => {
     await getMembership(get("http://localhost/api/user/lists/membership?articleId=art-1"));
     expect(mockListFindMany).toHaveBeenCalledTimes(1);
     const args = mockListFindMany.mock.calls[0][0];
-    expect(args.where).toEqual({ userId: "user-1" });
+    expect(args.where).toEqual({ userId: "user-1", kind: "ARTICLES" });
+    expect(mockEnsureSystemLists).not.toHaveBeenCalled();
     expect(args.select.Items.where).toEqual({ OR: [{ articleId: "art-1" }] });
     expect(args.select.Items.take).toBe(1);
     expect(args.include).toBeUndefined();
@@ -73,6 +79,8 @@ describe("GET /api/user/lists/membership", () => {
   it("supports games as well as articles", async () => {
     mockListFindMany.mockResolvedValue([]);
     await getMembership(get("http://localhost/api/user/lists/membership?gameId=game-1"));
+    expect(mockEnsureSystemLists).toHaveBeenCalledWith("user-1");
+    expect(mockListFindMany.mock.calls[0][0].where).toEqual({ userId: "user-1", kind: "GAMES" });
     expect(mockListFindMany.mock.calls[0][0].select.Items.where).toEqual({ OR: [{ gameId: "game-1" }] });
   });
 

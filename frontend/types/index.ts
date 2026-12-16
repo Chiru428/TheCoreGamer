@@ -1454,6 +1454,19 @@ export interface ReadingListItem {
   game: ReadingListGameItem | null;
 }
 
+export type SystemListType = 'FAVORITES' | 'PLAYED' | 'WISHLIST';
+
+export type ReadingListKind = 'ARTICLES' | 'GAMES';
+
+export interface ReadingListMembership {
+  id: string;
+  name: string;
+  /** Set on the built-in game lists. */
+  systemType?: SystemListType | null;
+  /** ReadingListItem id if the article/game is already saved to the list, else null. */
+  itemId: string | null;
+}
+
 export interface ReadingList {
   id: string;
   userId?: string;
@@ -1461,6 +1474,11 @@ export interface ReadingList {
   description: string | null;
   isPublic: boolean;
   slug: string;
+  kind: ReadingListKind;
+  /** Set on the built-in game lists. */
+  systemType?: SystemListType | null;
+  /** Newest game's cover, on list summaries only. */
+  coverImageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   /** Present on list summaries (GET /api/user/lists, GET /api/users/[username]/lists) */

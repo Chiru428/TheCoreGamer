@@ -10,7 +10,8 @@ import { useUIStore } from '@/store/uiStore';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import { ListChecks, Plus, Pencil, Trash2, ChevronRight } from 'lucide-react';
-import type { ReadingList } from '@/types';
+import GameListCards from '@/components/public/lists/GameListCards';
+import type { ReadingList, ReadingListKind } from '@/types';
 
 interface ListFormState {
   name: string;
@@ -28,6 +29,7 @@ export default function SettingsListsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ReadingList | null>(null);
   const [form, setForm] = useState<ListFormState>(EMPTY_FORM);
+  const [newKind, setNewKind] = useState<ReadingListKind>('ARTICLES');
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -61,7 +63,22 @@ export default function SettingsListsPage() {
 
   if (!isAuthenticated) return null;
 
-  const openCreateModal = () => {
+  const gameLists = (lists ?? []).filter((l) => l.systemType);
+  const customGameLists = (lists ?? []).filter((l) => !l.systemType && l.kind === 'GAMES');
+  const articleLists = (lists ?? []).filter((l) => l.kind === 'ARTICLES');
+
+  const toggleVisibility = async (list: ReadingList) => {
+    const res = await updateReadingList(list.id, { isPublic: !list.isPublic });
+    if (res.success) {
+      addToast({ type: 'success', message: `${list.name} is now ${list.isPublic ? 'private' : 'public'}` });
+      mutate();
+    } else {
+      addToast({ type: 'error', message: res.error || 'Failed to update list' });
+    }
+  };
+
+  const openCreateModal = (kind: ReadingListKind) => {
+    setNewKind(kind);
     setEditing(null);
     setForm(EMPTY_FORM);
     setModalOpen(true);
@@ -83,7 +100,7 @@ export default function SettingsListsPage() {
     const payload = { name, description: form.description.trim() || undefined, isPublic: form.isPublic };
     const res = editing
       ? await updateReadingList(editing.id, { ...payload, description: payload.description ?? null })
-      : await createReadingList(payload);
+      : await createReadingList({ ...payload, kind: newKind });
     setSaving(false);
     if (res.success) {
       addToast({ type: 'success', message: editing ? 'List updated' : 'List created' });
@@ -110,16 +127,62 @@ export default function SettingsListsPage() {
   // Shared row class
   const rowCls = 'flex items-center gap-4 px-5 py-4 border-b border-border dark:border-white/[0.07] last:border-0 transition-colors';
 
+  const renderRow = (list: ReadingList) => (
+    <div key={list.id} className={rowCls + ' group hover:bg-black/5 dark:hover:bg-white/[0.02]'}>
+      <Link href={`/settings/lists/${list.id}`} className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-0.5">
+          <p className="font-semibold text-[15px] text-text-primary truncate group-hover:text-accent transition-colors">{list.name}</p>
+        </div>
+        {list.description && <p className="text-[13px] text-text-muted truncate mb-1">{list.description}</p>}
+        <p className="text-[12px] text-text-muted">{list.itemCount ?? 0} {list.itemCount === 1 ? 'item' : 'items'}</p>
+      </Link>
+      
+      <div className="flex items-center gap-1 shrink-0">
+        <Button variant="ghost" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={() => openEditModal(list)} aria-label="Edit list" />
+        <div className="relative" ref={confirmingId === list.id ? confirmRef : undefined}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Trash2 className="w-4 h-4" />}
+            loading={deletingId === list.id}
+            onClick={() => setConfirmingId((id) => (id === list.id ? null : list.id))}
+            className="text-text-muted hover:text-danger hover:bg-danger/10 transition-colors"
+            aria-label="Delete list"
+            aria-haspopup="dialog"
+            aria-expanded={confirmingId === list.id}
+          />
+          {confirmingId === list.id && (
+            <div
+              className="absolute right-0 top-full mt-2 w-64 z-50 rounded-xl border border-border p-4 shadow-2xl"
+              style={{ background: 'var(--bg3)' }}
+              role="dialog"
+              aria-label="Confirm delete list"
+            >
+              <p className="text-[14px] text-text-primary mb-3">
+                Delete <span className="font-semibold">&ldquo;{list.name}&rdquo;</span>? This cannot be undone.
+              </p>
+              <div className="flex justify-end gap-2 pt-1">
+                <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)}>Cancel</Button>
+                <Button variant="danger" size="sm" onClick={() => handleDelete(list)}>Delete</Button>
+              </div>
+            </div>
+          )}
+        </div>
+        <Link href={`/settings/lists/${list.id}`} className="p-2 text-text-muted hover:text-text-primary transition-colors">
+          <ChevronRight className="w-4 h-4" />
+        </Link>
+      </div>
+    </div>
+  );
+
+  const newListButton = (kind: ReadingListKind) => (
+    <Button size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => openCreateModal(kind)} className="shrink-0 whitespace-nowrap">New List</Button>
+  );
+
+  const listsBox = 'rounded-xl border border-border dark:border-white/[0.08] overflow-hidden';
+
   return (
     <div className="w-full space-y-6" style={{ fontFamily: "'Gibson', sans-serif" }}>
-      
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h3 className="text-[18px] font-bold text-text-primary">Reading Lists</h3>
-          <p className="text-[13px] text-text-muted mt-0.5">Organize articles and games into custom collections.</p>
-        </div>
-        <Button size="sm" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal} className="shrink-0 whitespace-nowrap">New List</Button>
-      </div>
 
       {listsLoading ? (
         <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
@@ -132,63 +195,38 @@ export default function SettingsListsPage() {
             </div>
           ))}
         </div>
-      ) : !lists?.length ? (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] py-16 text-center">
-          <ListChecks className="w-12 h-12 text-text-muted mb-4 mx-auto" />
-          <p className="text-[16px] font-semibold text-text-primary">No lists yet</p>
-          <p className="text-[14px] text-text-muted mt-1 mb-4">Create collections of your favorite content.</p>
-          <Button variant="outline" size="sm" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>Create your first list</Button>
-        </div>
       ) : (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
-          {lists.map((list) => (
-            <div key={list.id} className={rowCls + ' group hover:bg-black/5 dark:hover:bg-white/[0.02]'}>
-              <Link href={`/settings/lists/${list.id}`} className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <p className="font-semibold text-[15px] text-text-primary truncate group-hover:text-accent transition-colors">{list.name}</p>
-                </div>
-                {list.description && <p className="text-[13px] text-text-muted truncate mb-1">{list.description}</p>}
-                <p className="text-[12px] text-text-muted">{list.itemCount ?? 0} {list.itemCount === 1 ? 'item' : 'items'}</p>
-              </Link>
-              
-              <div className="flex items-center gap-1 shrink-0">
-                <Button variant="ghost" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={() => openEditModal(list)} aria-label="Edit list" />
-                <div className="relative" ref={confirmingId === list.id ? confirmRef : undefined}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    icon={<Trash2 className="w-4 h-4" />}
-                    loading={deletingId === list.id}
-                    onClick={() => setConfirmingId((id) => (id === list.id ? null : list.id))}
-                    className="text-text-muted hover:text-danger hover:bg-danger/10 transition-colors"
-                    aria-label="Delete list"
-                    aria-haspopup="dialog"
-                    aria-expanded={confirmingId === list.id}
-                  />
-                  {confirmingId === list.id && (
-                    <div
-                      className="absolute right-0 top-full mt-2 w-64 z-50 rounded-xl border border-border p-4 shadow-2xl"
-                      style={{ background: 'var(--bg3)' }}
-                      role="dialog"
-                      aria-label="Confirm delete list"
-                    >
-                      <p className="text-[14px] text-text-primary mb-3">
-                        Delete <span className="font-semibold">&ldquo;{list.name}&rdquo;</span>? This cannot be undone.
-                      </p>
-                      <div className="flex justify-end gap-2 pt-1">
-                        <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)}>Cancel</Button>
-                        <Button variant="danger" size="sm" onClick={() => handleDelete(list)}>Delete</Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <Link href={`/settings/lists/${list.id}`} className="p-2 text-text-muted hover:text-text-primary transition-colors">
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
+        <>
+          <section className="space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-[18px] font-bold text-text-primary">Game Lists</h3>
+                <p className="text-[13px] text-text-muted mt-0.5">Your favorites, played games, wishlist and collections.</p>
               </div>
+              {newListButton('GAMES')}
             </div>
-          ))}
-        </div>
+            <GameListCards lists={gameLists} onToggleVisibility={toggleVisibility} />
+            {customGameLists.length > 0 && <div className={listsBox}>{customGameLists.map(renderRow)}</div>}
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-[18px] font-bold text-text-primary">Article Lists</h3>
+                <p className="text-[13px] text-text-muted mt-0.5">Organize articles into custom collections.</p>
+              </div>
+              {newListButton('ARTICLES')}
+            </div>
+            {articleLists.length > 0 ? (
+              <div className={listsBox}>{articleLists.map(renderRow)}</div>
+            ) : (
+              <div className={listsBox + ' py-12 text-center'}>
+                <ListChecks className="w-10 h-10 text-text-muted mb-3 mx-auto" />
+                <p className="text-[14px] text-text-muted">No article lists yet.</p>
+              </div>
+            )}
+          </section>
+        </>
       )}
 
       {/* ── Modal ── */}

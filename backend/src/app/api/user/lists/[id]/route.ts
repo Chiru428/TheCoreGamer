@@ -105,6 +105,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       return NextResponse.json(errorResponse("List not found"), { status: 404 });
     }
 
+    // Default lists keep their name; only visibility can change.
+    if (existing.systemType && (data.name !== undefined || data.description !== undefined)) {
+      return NextResponse.json(errorResponse("Default lists can't be renamed"), { status: 400 });
+    }
+
     const list = await withRetry(() =>
       prisma.readingList.update({
         where: { id },
@@ -139,6 +144,10 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     const existing = await withRetry(() => prisma.readingList.findUnique({ where: { id } }));
     if (!existing || existing.userId !== session!.user.id) {
       return NextResponse.json(errorResponse("List not found"), { status: 404 });
+    }
+
+    if (existing.systemType) {
+      return NextResponse.json(errorResponse("Default lists can't be deleted"), { status: 400 });
     }
 
     await withRetry(() => prisma.readingList.delete({ where: { id } }));

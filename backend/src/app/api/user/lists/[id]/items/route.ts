@@ -6,6 +6,7 @@ import { validateBody } from "@/middleware/validateBody";
 import { csrfProtection } from "@/middleware/csrfProtection";
 import { rateLimit } from "@/middleware/rateLimit";
 import { z } from "zod";
+import { isGameReleased } from "@/lib/gameRelease";
 import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
 
@@ -47,6 +48,32 @@ export async function POST(request: Request, { params }: RouteParams) {
     const list = await withRetry(() => prisma.readingList.findUnique({ where: { id } }));
     if (!list || list.userId !== session!.user.id) {
       return NextResponse.json(errorResponse("List not found"), { status: 404 });
+    }
+
+    const isGameList = list.kind === "GAMES";
+    if (isGameList ? !data.gameId || data.articleId : !data.articleId || data.gameId) {
+      return NextResponse.json(errorResponse(`This list only holds ${isGameList ? "games" : "articles"}`), {
+        status: 400,
+      });
+    }
+
+    if (list.systemType === "PLAYED") {
+      const game = await withRetry(() =>
+        prisma.game.findUnique({
+          where: { id: data.gameId },
+          select: { releaseDate: true, releaseStatus: true },
+        })
+      );
+      if (!game) return NextResponse.json(errorResponse("Game not found"), { status: 404 });
+      if (!isGameReleased(game)) {
+        return NextResponse.json(errorResponse("This game isn't released yet"), { status: 400 });
+      }
+      // A played game is no longer on the wishlist.
+      await withRetry(() =>
+        prisma.readingListItem.deleteMany({
+          where: { gameId: data.gameId, ReadingList: { userId: session!.user.id, systemType: "WISHLIST" } },
+        })
+      );
     }
 
     const existing = await withRetry(() =>

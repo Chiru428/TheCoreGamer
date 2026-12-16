@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { useUIStore } from '@/store/uiStore';
 import { Eye, EyeOff, Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { safeReturnPath } from '@/lib/returnTo';
 
 const schema = z.object({
   email: z.string().email('Valid email required'),
@@ -18,6 +19,9 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 type ButtonState = 'idle' | 'loading' | 'success' | 'error';
+
+// Read at sign-in time, so the page doesn't need a Suspense boundary for useSearchParams.
+const returnPath = () => safeReturnPath(new URLSearchParams(window.location.search).get('callbackUrl'));
 
 export default function LoginPage() {
   const router = useRouter();
@@ -67,7 +71,7 @@ export default function LoginPage() {
     try {
       setOauthLoading(provider);
       setOauthError(null);
-      await signIn(provider, { callbackUrl: '/' });
+      await signIn(provider, { callbackUrl: returnPath() });
     } catch {
       const msg = `Failed to sign in with ${label}. Please try again or use email/password.`;
       setOauthError(msg);
@@ -124,7 +128,7 @@ export default function LoginPage() {
       } else {
         setButtonState('success');
         addToast({ type: 'success', message: 'Welcome back!' });
-        setTimeout(() => router.push('/'), 800);
+        setTimeout(() => router.push(returnPath()), 800);
       }
     } catch {
       setButtonState('error');
@@ -175,7 +179,7 @@ export default function LoginPage() {
       }
 
       addToast({ type: 'success', message: 'Welcome back!' });
-      router.push('/');
+      router.push(returnPath());
     } catch {
       setTwoFactorError('Verification failed. Try again.');
     } finally {
