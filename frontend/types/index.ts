@@ -188,8 +188,6 @@ export interface UserProfileSummary {
   profileVisibility: 'PUBLIC' | 'PRIVATE';
   bio: string | null;
   expertise: string[];
-  twitterHandle: string | null;
-  linkedinUrl: string | null;
   likesCount: number;
   commentsCount: number;
   reviewsCount: number;
@@ -1456,8 +1454,6 @@ export interface ReadingListItem {
 
 export type SystemListType = 'FAVORITES' | 'PLAYED' | 'WISHLIST';
 
-export type ReadingListKind = 'ARTICLES' | 'GAMES';
-
 export interface ReadingListMembership {
   id: string;
   name: string;
@@ -1474,11 +1470,10 @@ export interface ReadingList {
   description: string | null;
   isPublic: boolean;
   slug: string;
-  kind: ReadingListKind;
   /** Set on the built-in game lists. */
   systemType?: SystemListType | null;
-  /** Newest game's cover, on list summaries only. */
-  coverImageUrl?: string | null;
+  /** Images of the newest three games or articles (null where one has none), on list summaries only. */
+  coverImageUrls?: (string | null)[];
   createdAt: string;
   updatedAt: string;
   /** Present on list summaries (GET /api/user/lists, GET /api/users/[username]/lists) */

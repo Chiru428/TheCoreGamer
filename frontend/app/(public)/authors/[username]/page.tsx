@@ -4,7 +4,6 @@ import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { use, useState } from 'react';
 import { ThumbsUp } from 'lucide-react';
-import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
 import Badge from '@/components/ui/Badge';
 import Skeleton from '@/components/ui/Skeleton';
 import { fetchUserSummary, fetchAuthorArticles } from '@/lib/api';
@@ -128,35 +127,6 @@ export default function AuthorPage({ params }: { params: Promise<{ username: str
                       {tag}
                     </span>
                   ))}
-                </div>
-              )}
-
-              {/* Social links */}
-              {(profile.twitterHandle || profile.linkedinUrl) && (
-                <div className="flex items-center gap-3">
-                  {profile.twitterHandle && (
-                    <a
-                      href={`https://twitter.com/${profile.twitterHandle.replace(/^@/, '')}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`@${profile.twitterHandle.replace(/^@/, '')} on X`}
-                      className="text-black dark:text-white hover:opacity-70 transition-opacity"
-                    >
-                      <FaXTwitter className="w-5 h-5" />
-                    </a>
-                  )}
-                  {profile.linkedinUrl && (
-                    <a
-                      href={profile.linkedinUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="LinkedIn"
-                      className="hover:opacity-70 transition-opacity"
-                      style={{ color: '#0A66C2' }}
-                    >
-                      <FaLinkedin className="w-5 h-5" />
-                    </a>
-                  )}
                 </div>
               )}
 

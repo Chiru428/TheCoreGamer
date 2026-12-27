@@ -7,7 +7,6 @@ import Image from 'next/image';
 import useSWR from 'swr';
 import useSWRInfinite from 'swr/infinite';
 import { Loader2, ThumbsUp, X } from 'lucide-react';
-import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
 import Modal from './Modal';
 import Badge from './Badge';
 import { useProfileModalStore } from '@/store/profileModalStore';
@@ -517,34 +516,6 @@ export default function UserProfileModal() {
                       {tag}
                     </span>
                   ))}
-                </div>
-              )}
-
-              {(profile.twitterHandle || profile.linkedinUrl) && (
-                <div className="flex items-center gap-3 mt-2">
-                  {profile.twitterHandle && (
-                    <a
-                      href={`https://twitter.com/${profile.twitterHandle.replace(/^@/, '')}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`@${profile.twitterHandle.replace(/^@/, '')} on X`}
-                      className="text-black dark:text-white hover:opacity-80 transition-opacity"
-                    >
-                      <FaXTwitter className="w-5 h-5" />
-                    </a>
-                  )}
-                  {profile.linkedinUrl && (
-                    <a
-                      href={profile.linkedinUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="LinkedIn"
-                      className="hover:opacity-80 transition-opacity"
-                      style={{ color: '#0A66C2' }}
-                    >
-                      <FaLinkedin className="w-5 h-5" />
-                    </a>
-                  )}
                 </div>
               )}
 

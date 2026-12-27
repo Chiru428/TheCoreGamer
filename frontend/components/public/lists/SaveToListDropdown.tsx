@@ -12,27 +12,11 @@ import type { ReadingListMembership } from '@/types';
 import { fetchListMembership, createReadingList, addItemToList, removeItemFromList } from '@/lib/api';
 
 interface SaveToListDropdownProps {
-  articleId?: string;
-  gameId?: string;
-  /** Which edge of the button the menu lines up with. */
-  align?: 'left' | 'right';
-  /** Fixed label and hero colours, for the game page button row. */
-  compact?: boolean;
+  articleId: string;
 }
 
-/** Recolours the menu for the blue game hero. The --color-* copies drive the Tailwind classes. */
-const HERO_MENU_THEME = {
-  '--bg3': '#1c3e8a',
-  '--bg-elevated': 'rgba(255,255,255,0.1)',
-  '--border': 'rgba(255,255,255,0.18)',
-  '--text': '#ffffff',
-  '--text-muted': 'rgba(255,255,255,0.65)',
-  '--accent': '#62e3a5',
-  '--color-accent': '#62e3a5',
-  '--color-accent-dim': 'rgba(255,255,255,0.1)',
-} as React.CSSProperties;
-
-export default function SaveToListDropdown({ articleId, gameId, align = 'right', compact = false }: SaveToListDropdownProps) {
+/** "Add to list" menu for articles. Games only go in the default lists (see GameActions). */
+export default function SaveToListDropdown({ articleId }: SaveToListDropdownProps) {
   const { isAuthenticated } = useAuthStore();
   const { addToast } = useUIStore();
   const pathname = usePathname();
@@ -43,11 +27,11 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
   const ref = useRef<HTMLDivElement>(null);
 
   const { data, mutate, isLoading } = useSWR(
-    isAuthenticated ? ['user-lists-with-items', articleId, gameId] : null,
-    // One request: every list + whether it holds this article/game. (This used to fetch all
+    isAuthenticated ? ['user-lists-with-items', articleId] : null,
+    // One request: every list + whether it holds this article. (This used to fetch all
     // lists and then the FULL detail of each one, just to test membership.)
     async (): Promise<ReadingListMembership[]> => {
-      const res = await fetchListMembership({ articleId, gameId });
+      const res = await fetchListMembership({ articleId });
       return res.data ?? [];
     }
   );
@@ -88,7 +72,7 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
         if (!res.success) throw new Error(res.error || 'Failed to remove item');
         addToast({ type: 'success', message: `Removed from "${list.name}"` });
       } else {
-        const res = await addItemToList(list.id, { articleId, gameId });
+        const res = await addItemToList(list.id, { articleId });
         if (!res.success) throw new Error(res.error || 'Failed to save item');
         // Record the real item id (needed for a later remove) without a refetch.
         const realItemId = res.data?.id ?? `saved-${Date.now()}`;
@@ -126,10 +110,10 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
     setCreating(false);
 
     try {
-      const res = await createReadingList({ name, kind: gameId ? 'GAMES' : 'ARTICLES' });
+      const res = await createReadingList({ name });
       if (!res.success || !res.data) throw new Error(res.error || 'Failed to create list');
       const listId = res.data.id;
-      const addRes = await addItemToList(listId, { articleId, gameId });
+      const addRes = await addItemToList(listId, { articleId });
       const realItemId = addRes.success ? (addRes.data?.id ?? `saved-${Date.now()}`) : null;
       // Swap the temp entry for the real list id.
       mutate(
@@ -146,34 +130,28 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
     }
   };
 
-  // The default game lists have their own buttons on the game page.
-  const customLists = (data ?? []).filter((l) => !l.systemType);
-  const isSaved = customLists.some((l) => l.itemId);
+  const lists = data ?? [];
+  const isSaved = lists.some((l) => l.itemId);
 
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 ${
-          !compact ? 'text-white' : isSaved ? 'bg-white text-[#2453A4]' : 'bg-white/15 text-white hover:bg-white/25'
-        }`}
-        // On the game page it matches the other hero pills.
-        style={compact ? undefined : { backgroundColor: isSaved ? 'var(--accent)' : '#6b7280' }}
+        className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 text-white"
+        style={{ backgroundColor: isSaved ? 'var(--accent)' : '#6b7280' }}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={isSaved ? 'In your lists' : 'Add to list'}
         title={isSaved ? 'In your lists' : 'Add to list'}
       >
         {isSaved ? <ListChecks className="w-4 h-4" /> : <ListPlus className="w-4 h-4" />}
-        <span>
-          {isSaved && !compact ? 'In your lists' : 'Add to list'}
-        </span>
+        <span>{isSaved ? 'In your lists' : 'Add to list'}</span>
       </button>
 
       {open && (
         <div
-          className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} ${compact ? 'bottom-full mb-2' : 'top-full mt-2'} w-64 rounded-xl overflow-hidden z-50 text-left ${compact ? 'max-md:left-1/2 max-md:-translate-x-[45%]' : ''}`}
-          style={{ ...(compact ? HERO_MENU_THEME : null), background: 'var(--bg3)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
+          className="absolute right-0 top-full mt-2 w-64 rounded-xl overflow-hidden z-50 text-left"
+          style={{ background: 'var(--bg3)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
           role="menu"
         >
           {!isAuthenticated ? (
@@ -182,16 +160,16 @@ export default function SaveToListDropdown({ articleId, gameId, align = 'right',
             </div>
           ) : (
             <>
-              <div className={`p-1.5 overflow-y-auto ${compact ? 'max-h-40' : 'max-h-64'}`}>
+              <div className="p-1.5 overflow-y-auto max-h-64">
                 {isLoading && (
                   <div className="flex items-center justify-center py-4">
                     <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--text-muted)' }} />
                   </div>
                 )}
-                {!isLoading && customLists.length === 0 && (
+                {!isLoading && lists.length === 0 && (
                   <p className="px-3 py-2 text-xs" style={{ color: 'var(--text-muted)' }}>No lists yet. Create one below.</p>
                 )}
-                {customLists.map((list) => (
+                {lists.map((list) => (
                   <label
                     key={list.id}
                     className="flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-xl cursor-pointer transition-all hover:bg-accent-dim"

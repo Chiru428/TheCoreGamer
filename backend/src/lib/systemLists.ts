@@ -26,7 +26,7 @@ export async function ensureSystemLists(userId: string): Promise<void> {
 
   // The user may already own a list with the same name, so slugs are made unique.
   const data = await Promise.all(
-    missing.map(async (l) => ({ ...l, kind: "GAMES" as const, userId, slug: await generateUniqueListSlug(userId, l.name) }))
+    missing.map(async (l) => ({ ...l, userId, slug: await generateUniqueListSlug(userId, l.name) }))
   );
   // skipDuplicates: two requests can arrive together on first use.
   await withRetry(() => prisma.readingList.createMany({ data, skipDuplicates: true }));

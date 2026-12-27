@@ -5,13 +5,14 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { Reorder } from 'framer-motion';
-import { ChevronLeft, GripVertical, X, Loader2 } from 'lucide-react';
+import { ChevronLeft, GripVertical, X, Loader2, Gamepad2, ListChecks } from 'lucide-react';
 import { fetchUserList, removeItemFromList, reorderListItems } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import PostCard from '@/components/blog/PostCard';
 import GameListGrid from '@/components/public/lists/GameListGrid';
 import type { ReadingListItem } from '@/types';
+import PageHeader from '@/components/settings/PageHeader';
 
 export default function ListDetailPage() {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -80,19 +81,22 @@ export default function ListDetailPage() {
 
   return (
     <div className="w-full px-4 pt-0 pb-8">
-      <Link href="/settings/lists" className="inline-flex items-center gap-1.5 text-text-muted hover:text-text-primary transition-colors mb-6 font-medium">
+      <Link href="/settings/lists" className="inline-flex items-center gap-1.5 text-text-muted hover:text-accent transition-colors mb-6 font-medium">
         <ChevronLeft className="w-5 h-5 -ml-1" /> Back to lists
       </Link>
 
-      <div className="flex items-center gap-2 mb-1">
-        <h1 className="text-3xl font-bold text-text-primary">{list.name}</h1>
+      <div className="mb-6">
+        <PageHeader
+          icon={list.systemType ? Gamepad2 : ListChecks}
+          title={list.name}
+          description={list.description || `${items.length} ${items.length === 1 ? 'item' : 'items'}`}
+        />
       </div>
-      <p className="text-text-muted mb-6">{list.description || `${items.length} ${items.length === 1 ? 'item' : 'items'}`}</p>
 
-      {list.kind === 'GAMES' ? (
+      {list.systemType ? (
         <GameListGrid items={items} removingId={removingId} onRemove={handleRemove} />
       ) : items.length === 0 ? (
-        <div className="text-center py-16 bg-bg-surface border border-border rounded-2xl">
+        <div className="text-center py-16 bg-white dark:bg-bg-surface border border-border rounded-2xl">
           <p className="text-text-muted">This list is empty. Use &quot;Add to list&quot; on an article to add it here.</p>
         </div>
       ) : (
@@ -100,7 +104,7 @@ export default function ListDetailPage() {
           <p className="text-xs text-text-muted mb-2">Drag items to reorder.</p>
           <Reorder.Group axis="y" values={items} onReorder={handleReorder} className="space-y-2">
             {items.map((item) => (
-              <Reorder.Item key={item.id} value={item} className="flex items-center gap-2 bg-bg-surface border border-border rounded-xl px-2">
+              <Reorder.Item key={item.id} value={item} className="flex items-center gap-2 bg-white dark:bg-bg-surface border border-border rounded-xl px-2">
                 <GripVertical className="w-4 h-4 text-text-muted cursor-grab shrink-0" />
                 <div className="flex-1 min-w-0">
                   {item.article && <PostCard article={item.article} variant="small" showBadge={true} />}

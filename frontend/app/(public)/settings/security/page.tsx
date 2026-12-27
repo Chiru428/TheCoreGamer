@@ -15,11 +15,9 @@ import { formatDate, formatRelativeDate } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import TwoFactorModal from '@/components/auth/TwoFactorModal';
-import {
-  ShieldCheck, ShieldOff, Monitor, Smartphone, Tablet, LogOut, X,
-  Shield, Download, Trash2, CheckCircle2, AlertTriangle, ChevronDown,
-} from 'lucide-react';
+import { ShieldCheck, ShieldOff, Monitor, Smartphone, Tablet, LogOut, X, Shield, Download, Trash2, CheckCircle2, AlertTriangle, ChevronDown } from 'lucide-react';
 import { FaGoogle, FaDiscord, FaSteam } from 'react-icons/fa';
+import PageHeader from '@/components/settings/PageHeader';
 
 const OAUTH_PROVIDERS = [
   { id: 'google', label: 'Google', Icon: FaGoogle, color: '#EA4335', enabled: true },
@@ -236,13 +234,15 @@ export default function SecuritySettingsPage() {
   return (
     <div className="space-y-10 w-full" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
+      <PageHeader icon={ShieldCheck} title="Security" description="Sign-in methods, devices and your data." />
+
       {/* ── Account Standing ── */}
       <div>
         <div className="mb-4">
           <h3 className="text-[18px] font-bold text-text-primary">Account Standing</h3>
           <p className="text-[13px] text-text-muted mt-0.5">Your current moderation status on TheCoreGamer.</p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {!strikes || strikes.length === 0 ? (
             <div className={rowCls}>
               <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
@@ -291,7 +291,7 @@ export default function SecuritySettingsPage() {
           <h3 className="text-[18px] font-bold text-text-primary">Authentication</h3>
           <p className="text-[13px] text-text-muted mt-0.5">Manage your password and two-factor authentication.</p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {/* Password Section */}
           <div className="border-b border-border dark:border-white/[0.07] p-5">
             <button 
@@ -394,7 +394,7 @@ export default function SecuritySettingsPage() {
               : 'Connect a social account to sign in faster. Connecting a new provider replaces the current one.'}
           </p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {profileLoading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className={rowCls}>
@@ -447,7 +447,7 @@ export default function SecuritySettingsPage() {
         </div>
 
         {sessionsLoading ? (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className={rowCls}>
                 <div className="w-5 h-5 shimmer rounded shrink-0" />
@@ -460,11 +460,11 @@ export default function SecuritySettingsPage() {
             ))}
           </div>
         ) : !sessions || sessions.length === 0 ? (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] py-10 text-center">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-10 text-center">
             <p className="text-[15px] text-text-muted">No device history yet.</p>
           </div>
         ) : (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
             {sessions.map((s) => {
               const DeviceIcon = s.deviceType === 'mobile' ? Smartphone : s.deviceType === 'tablet' ? Tablet : Monitor;
               return (
@@ -486,7 +486,6 @@ export default function SecuritySettingsPage() {
                     </div>
                     <p className="text-[13px] text-text-muted mt-0.5">
                       {s.browser}{s.browserVersion ? ` ${s.browserVersion}` : ''}
-                      {s.location ? ` · ${s.location}` : ''}
                       {' · '}
                       {s.isCurrent ? 'Active now' : formatRelativeDate(s.lastSeenAt)}
                     </p>
@@ -511,7 +510,7 @@ export default function SecuritySettingsPage() {
             Download a copy of all the data we hold — profile, comments, reviews, bookmarks, and reading lists.
           </p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           <div className={rowCls}>
             <Download className="w-5 h-5 text-text-muted shrink-0" />
             <div className="flex-1 min-w-0">
@@ -531,7 +530,7 @@ export default function SecuritySettingsPage() {
           <h3 className="text-[18px] font-bold text-danger">Danger Zone</h3>
           <p className="text-[13px] text-text-muted mt-0.5">Irreversible actions. Please proceed with caution.</p>
         </div>
-        <div className="rounded-xl border border-red-500/30 overflow-hidden">
+        <div className="rounded-2xl border border-red-500/30 bg-white dark:bg-bg-surface overflow-hidden">
           <button
             type="button"
             onClick={() => setShowDeleteModal(true)}

@@ -17,7 +17,8 @@ export const runtime = "nodejs";
  * "fetch all lists, then fetch the full detail of every list" — which loaded every
  * item with its article, author and tags just to test membership.
  *
- * Only lists of the matching kind are returned. The built-in game lists are created on first use.
+ * For a game, only the built-in game lists are returned (created on first use); for an article,
+ * only the user's own lists.
  *
  * Response: [{ id, name, systemType, itemId }]  (newest list first, same order as GET /api/user/lists)
  */
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
 
     const lists = await withRetry(() =>
       prisma.readingList.findMany({
-        where: { userId: session!.user.id, kind: gameId ? "GAMES" : "ARTICLES" },
+        where: { userId: session!.user.id, systemType: gameId ? { not: null } : null },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,

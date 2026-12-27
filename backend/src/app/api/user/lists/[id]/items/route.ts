@@ -50,7 +50,8 @@ export async function POST(request: Request, { params }: RouteParams) {
       return NextResponse.json(errorResponse("List not found"), { status: 404 });
     }
 
-    const isGameList = list.kind === "GAMES";
+    // Built-in lists hold games; user-created lists hold articles.
+    const isGameList = list.systemType !== null;
     if (isGameList ? !data.gameId || data.articleId : !data.articleId || data.gameId) {
       return NextResponse.json(errorResponse(`This list only holds ${isGameList ? "games" : "articles"}`), {
         status: 400,

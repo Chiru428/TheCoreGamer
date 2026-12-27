@@ -7,7 +7,9 @@ import { fetchUserComments } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { MessageSquare } from 'lucide-react';
 import Link from 'next/link';
+import { articlePath } from '@/lib/articlePath';
 import { renderCommentBody } from '@/components/blog/renderCommentBody';
+import PageHeader from '@/components/settings/PageHeader';
 
 export default function CommentsSettingsPage() {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -29,13 +31,10 @@ export default function CommentsSettingsPage() {
   return (
     <div className="w-full space-y-6" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
-      <div className="mb-6">
-        <h3 className="text-[18px] font-bold text-text-primary">Comments</h3>
-        <p className="text-[13px] text-text-muted mt-0.5">Your recent comments across articles and games.</p>
-      </div>
+      <PageHeader icon={MessageSquare} title="Comments" description="Your recent comments across articles and games." />
       
       {isSWRLoading ? (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className={rowCls}>
               <div className="h-4 w-64 rounded bg-gray-200 dark:bg-white/[0.06] animate-pulse mb-2" />
@@ -44,22 +43,12 @@ export default function CommentsSettingsPage() {
           ))}
         </div>
       ) : comments?.length ? (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {comments.map(c => {
             if (!c.article) return null;
-            const contentTypeToPath: Record<string, string> = { 
-              REVIEW: '/reviews', 
-              MOD_GUIDE: '/mod-guides',
-              NEWS: '/news',
-              GUIDE: '/guides',
-              OPINION: '/opinions',
-              LISTICLE: '/listicles',
-              DEAL: '/deals',
-              POLL: '/polls',
-            };
-            const link = `${contentTypeToPath[c.article.contentType] ?? '/articles'}/${c.article.slug}`;
+            const link = articlePath(c.article);
             return (
-              <div key={c.id} className={rowCls + ' hover:bg-black/5 dark:hover:bg-white/[0.02]'}>
+              <div key={c.id} className={rowCls + ' hover:bg-accent/10 dark:hover:bg-white/[0.02]'}>
                 <p className="text-[14px] text-text-muted">
                   On <Link href={link} className="text-accent hover:underline font-medium">{c.article.title}</Link>:
                 </p>
@@ -82,7 +71,7 @@ export default function CommentsSettingsPage() {
           })}
         </div>
       ) : (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] py-16 text-center">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
           <MessageSquare className="w-12 h-12 text-text-muted mb-4 mx-auto" />
           <p className="text-[16px] font-semibold text-text-primary">No comments yet</p>
           <p className="text-[14px] text-text-muted mt-1">Join the discussion on our articles.</p>

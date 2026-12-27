@@ -42,11 +42,8 @@ export async function GET(
           avatarUrl: true,
           role: true,
           profileVisibility: true,
-          bio: true,
           authorBio: true,
           expertise: true,
-          twitterHandle: true,
-          linkedinUrl: true,
         },
       })
     );
@@ -86,10 +83,9 @@ export async function GET(
       role: user.role,
       isStaff,
       profileVisibility: user.profileVisibility || "PUBLIC",
-      bio: user.authorBio || user.bio || null,
+      // Only staff have a public bio (the author bio).
+      bio: isStaff ? user.authorBio || null : null,
       expertise: user.expertise,
-      twitterHandle: user.twitterHandle,
-      linkedinUrl: user.linkedinUrl,
       commentsCount: commentStats._count._all,
       likesCount: commentStats._sum.upvotes ?? 0,
       reviewsCount,

@@ -9,7 +9,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { isGameReleased } from '@/lib/gameRelease';
 import { cn } from '@/lib/utils';
-import SaveToListDropdown from '@/components/public/lists/SaveToListDropdown';
 import type { GameHubData, ReadingListMembership, SystemListType } from '@/types';
 
 const ACTIONS = [
@@ -19,7 +18,7 @@ const ACTIONS = [
 ] as const;
 
 const BUTTON =
-  'flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100';
+  'flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:h-[52px] max-md:px-1 max-md:rounded-xl';
 
 interface Props {
   game: GameHubData;
@@ -27,7 +26,7 @@ interface Props {
   className?: string;
 }
 
-/** One-click default lists, custom lists and share, shown in the game hero. */
+/** One-click default lists and share, shown in the game hero. */
 export default function GameActions({ game, slug, className }: Props) {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
   const { addToast } = useUIStore();
@@ -55,7 +54,6 @@ export default function GameActions({ game, slug, className }: Props) {
   // Real item ids returned by saves, for a remove queued before the cache was updated.
   const savedIds = useRef(new Map<string, string>());
 
-  // Same key as SaveToListDropdown, so both share one request and one cache.
   const { data, mutate } = useSWR(
     isAuthenticated ? ['user-lists-with-items', undefined, game.id] : null,
     async (): Promise<ReadingListMembership[]> => {
@@ -139,7 +137,7 @@ export default function GameActions({ game, slug, className }: Props) {
   };
 
   return (
-    <div className={cn('relative flex flex-wrap md:flex-nowrap items-center gap-2', className)}>
+    <div className={cn('relative grid w-full grid-cols-4 gap-2 md:flex md:w-auto md:items-center', className)}>
       {ACTIONS.map(({ type, label, Icon }) => {
         const active = !!data?.find((l) => l.systemType === type)?.itemId;
         const locked = type === 'PLAYED' && !released && !active;
@@ -162,15 +160,15 @@ export default function GameActions({ game, slug, className }: Props) {
           </button>
         );
       })}
-      <SaveToListDropdown gameId={game.id} align="left" compact />
       <button
         type="button"
         onClick={share}
-        className={cn(BUTTON, 'w-8 shrink-0 justify-center px-0 bg-white/15 text-white hover:bg-white/25')}
+        className={cn(BUTTON, 'bg-white/15 text-white hover:bg-white/25')}
         aria-label="Share"
         title="Share"
       >
         <Share2 className="w-4 h-4" />
+        <span>Share</span>
       </button>
 
       {signInFor && !isAuthenticated && (

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { rateLimit } from "@/middleware/rateLimit";
 import { captureError } from "@/lib/sentry";
+import { requireAuth } from "@/middleware/requireRole";
 import { parsePagination, buildPaginationMeta, successResponse, errorResponse } from "@/types";
 
 export const runtime = "nodejs";
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 /**
  * GET /api/users/[username]/reviews
  * Paginated list of a user's game ratings/reviews, for the "Reviews" tab of
- * the profile modal.
+ * the profile modal, and the owner's profile shelf and "Rated games" page.
  */
 export async function GET(
   request: NextRequest,
@@ -29,8 +30,16 @@ export async function GET(
       })
     );
 
-    if (!user || user.profileVisibility === "PRIVATE") {
+    if (!user) {
       return NextResponse.json(errorResponse("User not found"), { status: 404 });
+    }
+
+    // A private profile's ratings are visible to its owner only.
+    if (user.profileVisibility === "PRIVATE") {
+      const { session } = await requireAuth();
+      if (session?.user?.id !== user.id) {
+        return NextResponse.json(errorResponse("User not found"), { status: 404 });
+      }
     }
 
     const { page, limit, skip } = parsePagination(request.nextUrl.searchParams);

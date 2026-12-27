@@ -757,7 +757,7 @@ export const endLiveBlog = (slug: string) =>
 export const fetchUserLists = () =>
   apiFetch<ReadingList[]>('/api/user/lists', { cache: 'no-store' });
 
-export const createReadingList = (data: { name: string; description?: string; isPublic?: boolean; kind?: 'ARTICLES' | 'GAMES' }) =>
+export const createReadingList = (data: { name: string; description?: string; isPublic?: boolean }) =>
   apiMutate<ReadingList>('/api/user/lists', 'POST', data);
 
 /** For the "Add to list" dropdown: every list of the user plus the id of the item holding this article/game (or null) — in ONE request. */

@@ -14,34 +14,18 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { useProfileModalStore } from '@/store/profileModalStore';
 import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
+import ProfileOverview from '@/components/settings/ProfileOverview';
+import PageHeader from '@/components/settings/PageHeader';
 import { cn } from '@/lib/utils';
-import { Camera, Upload, Edit2, Globe, Lock, ExternalLink } from 'lucide-react';
-import { FaXTwitter, FaLinkedin } from 'react-icons/fa6';
-
-const ROLE_BADGE_VARIANT: Record<string, 'danger' | 'purple' | 'info'> = {
-  ADMIN: 'danger',
-  EDITOR: 'purple',
-  AUTHOR: 'info',
-};
-
-function obfuscateEmail(email: string) {
-  if (!email || !email.includes('@')) return email;
-  const [local, domain] = email.split('@');
-  const obfuscatedLocal = local.replace(/\d+/g, '****');
-  return `${obfuscatedLocal}@${domain}`;
-}
+import { Camera, Upload, Globe, Lock, User as UserIcon } from 'lucide-react';
 
 const profileSchema = z.object({
   displayName: z.string().min(1, 'Display name is required'),
   username: z.string().min(3, 'Min 3 characters').regex(/^[a-zA-Z0-9_-]+$/, 'Letters, numbers, hyphens only'),
-  bio: z.string().max(500).optional(),
   avatarUrl: z.string().optional(),
   authorBio: z.string().max(1000).optional(),
   expertise: z.string().optional(),
   yearsExperience: z.union([z.number(), z.string()]).optional().transform(val => val === '' || val === undefined ? null : Number(val)),
-  twitterHandle: z.string().max(100).optional().nullable(),
-  linkedinUrl: z.union([z.string().url(), z.literal('')]).optional().nullable(),
 });
 
 
@@ -73,13 +57,10 @@ export default function AccountSettingsPage() {
     values: profile ? {
       displayName: profile.displayName,
       username: profile.username,
-      bio: profile.bio || '',
       avatarUrl: profile.avatarUrl || '',
       authorBio: profile.authorBio || '',
       expertise: profile.expertise ? profile.expertise.join(', ') : '',
       yearsExperience: profile.yearsExperience ?? '',
-      twitterHandle: profile.twitterHandle || '',
-      linkedinUrl: profile.linkedinUrl || '',
     } : undefined,
   });
 
@@ -158,34 +139,9 @@ export default function AccountSettingsPage() {
   // ── Loading skeleton ──────────────────────────────────────────────
   if (isProfileLoading) {
     return (
-      <div className="space-y-10 w-full animate-pulse" style={{ fontFamily: "'Gibson', sans-serif" }}>
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <div className="w-24 h-6 bg-gray-200 dark:bg-white/[0.06] rounded-md mb-1" />
-              <div className="w-48 h-4 bg-gray-200 dark:bg-white/[0.06] rounded-md" />
-            </div>
-            <div className="w-28 h-8 bg-gray-200 dark:bg-white/[0.06] rounded-full" />
-          </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
-            <div className={rowCls}>
-              <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-white/[0.06] shrink-0" />
-              <div className="flex-1 space-y-3">
-                <div className="w-48 h-6 bg-gray-200 dark:bg-white/[0.06] rounded-md" />
-                <div className="w-32 h-4 bg-gray-200 dark:bg-white/[0.06] rounded-full" />
-              </div>
-            </div>
-            {[1, 2].map(i => (
-              <div key={i} className={rowCls}>
-                <div className="w-5 h-5 bg-gray-200 dark:bg-white/[0.06] rounded shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <div className="w-16 h-3 bg-gray-200 dark:bg-white/[0.06] rounded-md" />
-                  <div className="w-44 h-4 bg-gray-200 dark:bg-white/[0.06] rounded-md" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="space-y-8 w-full">
+        <div className="h-52 md:h-64 rounded-xl shimmer" />
+        <div className="h-52 rounded-xl shimmer" />
       </div>
     );
   }
@@ -194,156 +150,30 @@ export default function AccountSettingsPage() {
   return (
     <div className="space-y-10 w-full" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
-      {/* ── Profile Header ── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-[18px] font-bold text-text-primary">Profile Details</h3>
-          <p className="text-[13px] text-text-muted mt-0.5">Manage your personal information and public presence.</p>
-        </div>
-        {!isEditingProfile && (
-          <Button
-            variant="outline"
-            size="sm"
-            icon={<Edit2 className="w-3.5 h-3.5" />}
-            onClick={() => setIsEditingProfile(true)}
-            className="shrink-0 whitespace-nowrap"
-          >
-            Edit Profile
-          </Button>
-        )}
-      </div>
+      {isEditingProfile && (
+        <PageHeader icon={UserIcon} title="Edit Profile" description="Manage your personal information and public presence." />
+      )}
 
       {/* ── VIEW MODE ── */}
       {!isEditingProfile ? (
-        <div className="space-y-8">
-          
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
-            
-            {/* Avatar + name hero row */}
-            <div className={rowCls}>
-              <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shrink-0"
-                style={{ boxShadow: '0 0 0 2px rgba(29,132,245,0.45)' }}
-              >
-                {profile?.avatarUrl ? (
-                  <img src={profile.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-bold text-2xl">
-                    {profile?.displayName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                  <h4 className="text-[18px] sm:text-[20px] font-bold text-text-primary truncate">
-                    {profile?.displayName}
-                  </h4>
-                  {profile?.role && ROLE_BADGE_VARIANT[profile.role] && (
-                    <Badge variant={ROLE_BADGE_VARIANT[profile.role]}>{profile.role}</Badge>
-                  )}
-                </div>
-                <p className="text-[14px] text-text-muted">@{profile?.username}</p>
-                {(profile?.twitterHandle || profile?.linkedinUrl) && (
-                  <div className="flex items-center gap-3 mt-2">
-                    {profile?.twitterHandle && (
-                      <a
-                        href={`https://twitter.com/${profile.twitterHandle.replace(/^@/, '')}`}
-                        target="_blank" rel="noreferrer"
-                        aria-label={`@${profile.twitterHandle.replace(/^@/, '')} on X`}
-                        className="text-black dark:text-white hover:opacity-70 transition-opacity"
-                      >
-                        <FaXTwitter className="w-4 h-4" />
-                      </a>
-                    )}
-                    {profile?.linkedinUrl && (
-                      <a
-                        href={profile.linkedinUrl}
-                        target="_blank" rel="noreferrer"
-                        aria-label="LinkedIn"
-                        className="hover:opacity-70 transition-opacity"
-                        style={{ color: '#0A66C2' }}
-                      >
-                        <FaLinkedin className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-                )}
+        profile && (
+        <ProfileOverview
+          profile={profile}
+          onEdit={() => setIsEditingProfile(true)}
+          onViewPublic={() => (isStaffUser ? router.push(`/authors/${publicUsername}`) : openProfile(publicUsername))}
+        >
+          {profile.expertise && profile.expertise.length > 0 && (
+            <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface px-5 py-4">
+              <p className="text-[15px] font-medium text-text-primary mb-1.5">Expertise</p>
+              <div className="flex flex-wrap gap-1.5">
+                {profile.expertise.map((tag) => (
+                  <span key={tag} className="text-[12px] px-2.5 py-0.5 rounded-full border border-border dark:border-white/[0.12] dark:bg-white/[0.05] text-text-primary font-medium">
+                    {tag}
+                  </span>
+                ))}
               </div>
             </div>
-
-            {/* Email row */}
-            {user?.email && (
-              <div className={rowCls}>
-                <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-blue-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-medium text-text-primary">Email Address</p>
-                  <p className="text-[13px] text-text-muted mt-0.5 break-all">{obfuscateEmail(user.email)}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Bio row */}
-            <div className={rowCls}>
-              <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[15px] font-medium text-text-primary">About Me</p>
-                <p className="text-[13px] text-text-muted mt-0.5 whitespace-pre-wrap">
-                  {profile?.bio || <span className="italic">No bio provided.</span>}
-                </p>
-              </div>
-            </div>
-
-            {/* Expertise tags row */}
-            {profile?.expertise && profile.expertise.length > 0 && (
-              <div className={rowCls}>
-                <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-purple-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-medium text-text-primary mb-1.5">Expertise</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {profile.expertise.map((tag) => (
-                      <span key={tag} className="text-[12px] px-2.5 py-0.5 rounded-full border border-border dark:border-white/[0.12] dark:bg-white/[0.05] text-text-primary font-medium">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-            
-            {/* Public Profile Link row */}
-            <div className={rowCls}>
-              <ExternalLink className="w-5 h-5 text-text-muted shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-[15px] font-medium text-text-primary">Public Profile</p>
-                <p className="text-[13px] text-text-muted mt-0.5">
-                  {!isStaffUser && profile?.profileVisibility === 'PRIVATE'
-                    ? 'Private — others see a brief preview.'
-                    : 'Visible to others when they click your name.'}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (isStaffUser) {
-                    router.push(`/authors/${publicUsername}`);
-                  } else {
-                    openProfile(publicUsername);
-                  }
-                }}
-              >
-                View
-              </Button>
-            </div>
-            
-          </div>
+          )}
 
           {/* ── Privacy — regular users only ── */}
           {!isStaffUser && (
@@ -352,7 +182,7 @@ export default function AccountSettingsPage() {
                 <h3 className="text-[18px] font-bold text-text-primary">Privacy</h3>
                 <p className="text-[13px] text-text-muted mt-0.5">Control who can see your full profile.</p>
               </div>
-              <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden flex flex-col sm:flex-row">
+              <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden flex flex-col sm:flex-row">
                 {(['PUBLIC', 'PRIVATE'] as const).map((option) => {
                   const isActive = (profile?.profileVisibility || 'PUBLIC') === option;
                   return (
@@ -364,7 +194,7 @@ export default function AccountSettingsPage() {
                         'flex-1 flex items-center justify-center gap-2 px-4 py-4 text-[15px] font-semibold transition-all duration-200 border-b sm:border-b-0 sm:border-r border-border dark:border-white/[0.08] last:border-0',
                         isActive
                           ? 'bg-[rgba(29,132,245,0.08)] text-[#3b9cfb]'
-                          : 'text-text-muted hover:bg-black/5 dark:hover:bg-white/[0.03]'
+                          : 'text-text-muted hover:bg-accent/10 dark:hover:bg-white/[0.03]'
                       )}
                     >
                       {option === 'PUBLIC'
@@ -377,14 +207,14 @@ export default function AccountSettingsPage() {
               </div>
             </div>
           )}
-          
-        </div>
+        </ProfileOverview>
+        )
       ) : (
 
         // ── EDIT MODE ──
         <form onSubmit={handleSubmit(onSubmitProfile as never)} className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
           
-          <div className="rounded-xl border border-border dark:border-white/[0.08] p-5 sm:p-6 space-y-6">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-5 sm:p-6 space-y-6">
             {/* Avatar upload zone */}
             <div
               className="flex flex-col items-center gap-3 p-6 rounded-xl border-2 border-dashed border-border dark:border-white/[0.12] dark:bg-white/[0.02] cursor-pointer hover:border-blue-500/50 hover:dark:bg-white/[0.04] transition-all group"
@@ -435,27 +265,6 @@ export default function AccountSettingsPage() {
               </div>
             </div>
 
-            {/* Bio */}
-            <div>
-              <label className="text-[14px] font-medium text-text-primary mb-1.5 block">Bio</label>
-              <textarea {...register('bio')} rows={3} className={`${inputCls} resize-y`} placeholder="Tell others a little about yourself…" />
-              {errors.bio && <p className="text-xs text-danger mt-1">{errors.bio.message as string}</p>}
-            </div>
-
-            {/* Social links */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="text-[14px] font-medium text-text-primary mb-1.5 block">Twitter / X Handle</label>
-                <input {...register('twitterHandle')} placeholder="@username" className={inputCls} />
-                {errors.twitterHandle && <p className="text-xs text-danger mt-1">{errors.twitterHandle.message as string}</p>}
-              </div>
-              <div>
-                <label className="text-[14px] font-medium text-text-primary mb-1.5 block">LinkedIn URL</label>
-                <input {...register('linkedinUrl')} placeholder="https://linkedin.com/in/…" className={inputCls} />
-                {errors.linkedinUrl && <p className="text-xs text-danger mt-1">{errors.linkedinUrl.message as string}</p>}
-              </div>
-            </div>
-
             {/* Author-only fields */}
             {isStaffUser && (
               <div className="pt-4 mt-2 border-t border-border dark:border-white/[0.08] space-y-4">
@@ -497,13 +306,10 @@ export default function AccountSettingsPage() {
                 setIsEditingProfile(false);
                 setValue('displayName', profile?.displayName || '');
                 setValue('username', profile?.username || '');
-                setValue('bio', profile?.bio || '');
                 setValue('avatarUrl', profile?.avatarUrl || '');
                 setValue('authorBio', profile?.authorBio || '');
                 setValue('expertise', profile?.expertise ? profile.expertise.join(', ') : '');
                 setValue('yearsExperience', profile?.yearsExperience ?? '');
-                setValue('twitterHandle', profile?.twitterHandle || '');
-                setValue('linkedinUrl', profile?.linkedinUrl || '');
               }}
               disabled={isSubmitting}
             >

@@ -8,9 +8,10 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { fetchAuthorPerformance } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { formatNumber, formatDate } from '@/lib/utils';
-import { Eye, FileText, MessageSquare, Star, TrendingUp } from 'lucide-react';
+import { Eye, FileText, MessageSquare, Star, TrendingUp, BarChart3 } from 'lucide-react';
 import { Role } from '@/types';
 import { contentTypePath } from '@/lib/seo';
+import PageHeader from '@/components/settings/PageHeader';
 
 export default function MyPerformancePage() {
   const { user, isAuthenticated, isLoading, hasRole } = useAuthStore();
@@ -46,7 +47,7 @@ export default function MyPerformancePage() {
           
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-xl border border-border dark:border-white/[0.08] p-4 space-y-2">
+              <div key={i} className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4 space-y-2">
                 <div className="h-4 w-24 rounded bg-gray-200 dark:bg-white/[0.06]" />
                 <div className="h-8 w-16 rounded bg-gray-200 dark:bg-white/[0.06]" />
               </div>
@@ -61,7 +62,7 @@ export default function MyPerformancePage() {
 
         <div>
           <div className="h-6 w-32 rounded bg-gray-200 dark:bg-white/[0.06] mb-4" />
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className={rowCls}>
                 <div className="flex-1 min-w-0 space-y-2">
@@ -91,40 +92,37 @@ export default function MyPerformancePage() {
     <div className="space-y-10 w-full" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
       <div>
-        <div className="mb-4">
-          <h3 className="text-[18px] font-bold text-text-primary">Performance</h3>
-          <p className="text-[13px] text-text-muted mt-0.5">Overview of your published content engagement.</p>
-        </div>
+        <div className="mb-4"><PageHeader icon={BarChart3} title="Performance" description="Overview of your published content engagement." /></div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><Eye className="w-4 h-4" />Total Views</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(data.totalViews)}</p>
           </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><TrendingUp className="w-4 h-4" />This Month</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(data.viewsThisMonth)}</p>
           </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><FileText className="w-4 h-4" />Articles</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(data.articleCount)}</p>
           </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><Eye className="w-4 h-4" />Avg Views/Article</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(Math.round(data.avgViewsPerArticle))}</p>
           </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><MessageSquare className="w-4 h-4" />Comments</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(data.totalComments)}</p>
           </div>
-          <div className="rounded-xl border border-border dark:border-white/[0.08] dark:bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface p-4">
             <div className="flex items-center gap-2 mb-2 text-[13px] font-medium text-text-muted"><Star className="w-4 h-4" />Reviews</div>
             <p className="text-[24px] font-bold text-text-primary">{formatNumber(data.reviewCount)}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-5">
+      <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-5">
         <p className="text-[14px] text-text-primary leading-relaxed">
           You rank in the <span className="font-bold text-blue-500 dark:text-blue-400">top {100 - data.percentileRank}%</span> of authors by total views.<br />
           <span className="text-text-muted text-[13px] mt-1 inline-block">(Site average: {formatNumber(Math.round(data.siteAverageViews))} views/article).</span>
@@ -137,9 +135,9 @@ export default function MyPerformancePage() {
           <p className="text-[13px] text-text-muted mt-0.5">Your most viewed content across the platform.</p>
         </div>
         {data.topArticles.length > 0 ? (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
             {data.topArticles.map((a) => (
-              <div key={a.id} className={rowCls + ' hover:bg-black/5 dark:hover:bg-white/[0.02]'}>
+              <div key={a.id} className={rowCls + ' hover:bg-accent/10 dark:hover:bg-white/[0.02]'}>
                 <div className="flex-1 min-w-0 pr-4">
                   <Link href={`/${contentTypePath(a.contentType)}/${a.slug}`} target="_blank" className="font-semibold text-[15px] text-text-primary hover:text-accent hover:underline block truncate">
                     {a.title}
@@ -151,7 +149,7 @@ export default function MyPerformancePage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] py-16 text-center">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
             <p className="text-[16px] font-semibold text-text-primary">No published articles yet</p>
             <p className="text-[14px] text-text-muted mt-1">Check back here once you publish content.</p>
           </div>

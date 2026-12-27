@@ -9,6 +9,7 @@ import { useNotifStore } from '@/store/notifStore';
 import Button from '@/components/ui/Button';
 import { Mail, Bell, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import PageHeader from '@/components/settings/PageHeader';
 
 interface InAppNotification {
   id: string;
@@ -132,13 +133,15 @@ export default function NotificationsSettingsPage() {
   return (
     <div className="space-y-10 w-full" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
+      <PageHeader icon={Bell} title="Notifications" description="What reaches you, and your inbox." />
+
       {/* ── Preferences ── */}
       <div>
         <div className="mb-4">
           <h3 className="text-[18px] font-bold text-text-primary">Preferences</h3>
           <p className="text-[13px] text-text-muted mt-0.5">Manage how and where you receive notifications.</p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           {isSupported && (
             <div className={rowCls}>
               <Bell className="w-5 h-5 text-text-muted shrink-0" />
@@ -205,7 +208,7 @@ export default function NotificationsSettingsPage() {
           <h3 className="text-[18px] font-bold text-text-primary">Email Communications</h3>
           <p className="text-[13px] text-text-muted mt-0.5">Emails sent to {session?.user?.email ?? 'your email'}.</p>
         </div>
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           <div className={rowCls}>
             <Mail className="w-5 h-5 text-text-muted shrink-0" />
             <div className="flex-1 min-w-0">
@@ -247,7 +250,7 @@ export default function NotificationsSettingsPage() {
         </div>
         
         {!hasAny ? (
-          <div className="rounded-xl border border-border dark:border-white/[0.08] py-16 text-center">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
             <p className="text-4xl mb-4">🎮</p>
             <p className="text-[16px] font-semibold text-text-primary">You're all caught up!</p>
             <p className="text-[14px] text-text-muted mt-1">No notifications to show.</p>
@@ -259,7 +262,7 @@ export default function NotificationsSettingsPage() {
             return (
               <div key={group} className="mb-6">
                 <h4 className="text-[12px] font-bold uppercase tracking-widest text-text-muted mb-2 px-1">{group}</h4>
-                <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+                <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
                   {items.map((n) => (
                     <div
                       key={n.id}

@@ -199,9 +199,8 @@ model ReadingList {
   description String?
   isPublic    Boolean           @default(false)
   slug        String
-  /// Set only on the built-in game lists; null for lists the user created.
+  /// Set only on the built-in game lists. Null means a user-created list, which holds articles only.
   systemType  SystemListType?
-  kind        ReadingListKind   @default(ARTICLES)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @default(now()) @updatedAt
   User        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -951,11 +950,6 @@ model ArticleSeriesEntry {
 
   @@unique([seriesId, position])
   @@index([seriesId])
-}
-
-enum ReadingListKind {
-  ARTICLES
-  GAMES
 }
 
 enum SystemListType {

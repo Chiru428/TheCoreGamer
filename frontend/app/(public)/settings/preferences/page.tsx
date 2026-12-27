@@ -8,6 +8,8 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import Button from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import PageHeader from '@/components/settings/PageHeader';
+import { SlidersHorizontal } from 'lucide-react';
 
 export default function PreferencesPage() {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -67,13 +69,10 @@ export default function PreferencesPage() {
   return (
     <div className="w-full space-y-6" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
-      <div className="mb-6">
-        <h3 className="text-[18px] font-bold text-text-primary">Interests</h3>
-        <p className="text-[13px] text-text-muted mt-0.5">These preferences personalise your For You feed.</p>
-      </div>
+      <PageHeader icon={SlidersHorizontal} title="Interests" description="These preferences personalise your For You feed." />
 
       {prefsLoading ? (
-        <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
           <div className={rowCls}>
             <div className="h-24 w-full rounded bg-gray-200 dark:bg-white/[0.06] animate-pulse" />
           </div>
@@ -83,7 +82,7 @@ export default function PreferencesPage() {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="rounded-xl border border-border dark:border-white/[0.08] overflow-hidden">
+          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
             {allGenres.length > 0 && (
               <div className={rowCls}>
                 <p className="text-[15px] font-medium text-text-primary mb-2">Genres</p>

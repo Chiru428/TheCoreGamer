@@ -50,7 +50,7 @@ const req = (body?: unknown) =>
     method: "POST",
     body: body ? JSON.stringify(body) : undefined,
   });
-const owned = (systemType: string | null, kind = "GAMES") => ({ id: "list-1", userId: "user-1", systemType, kind });
+const owned = (systemType: string | null) => ({ id: "list-1", userId: "user-1", systemType });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -85,11 +85,9 @@ describe("default list rules", () => {
     expect(mockItemCreate).not.toHaveBeenCalled();
   });
 
-  it("keeps games out of article lists and articles out of game lists", async () => {
-    mockListFindUnique.mockResolvedValue(owned(null, "ARTICLES"));
+  it("keeps games out of user-created lists", async () => {
+    mockListFindUnique.mockResolvedValue(owned(null));
     expect((await addItem(req({ gameId: "g1" }), params)).status).toBe(400);
-    mockListFindUnique.mockResolvedValue(owned(null, "GAMES"));
-    expect((await addItem(req({ articleId: "a1" }), params)).status).toBe(400);
     expect(mockItemCreate).not.toHaveBeenCalled();
   });
 
