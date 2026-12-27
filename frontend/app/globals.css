@@ -3791,7 +3791,7 @@ blockquote.callout-danger {
 }
 /* -- REVIEW PAGE REDESIGN ----------------------------------------- */
 .hero {
-  @apply w-full aspect-[16/7] rounded-[14px] overflow-hidden relative mb-0;
+  @apply w-full aspect-16/7 rounded-[14px] overflow-hidden relative mb-0;
   background: linear-gradient(135deg, var(--hero-bg1) 0%, var(--hero-bg2) 40%, var(--bg) 100%);
 }
 .hero-placeholder {
@@ -3811,10 +3811,10 @@ blockquote.callout-danger {
   @apply text-[11px] font-semibold text-accent uppercase tracking-[0.08em] mb-1.5;
 }
 .hero-title {
-  @apply text-2xl md:text-3xl font-bold text-text-primary leading-[1.25] max-w-[520px];
+  @apply text-2xl md:text-3xl font-bold text-text-primary leading-tight max-w-130;
 }
 .hero-score-badge {
-  @apply w-[58px] h-[58px] md:w-[72px] md:h-[72px] rounded-full flex flex-col items-center justify-center shrink-0;
+  @apply w-14.5 h-14.5 md:w-18 md:h-18 rounded-full flex flex-col items-center justify-center shrink-0;
   background: var(--accent);
   border: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
@@ -3828,7 +3828,7 @@ blockquote.callout-danger {
 }
 
 .meta-row {
-  @apply flex items-center gap-3 py-[14px] border-b border-border flex-wrap;
+  @apply flex items-center gap-3 py-3.5 border-b border-border flex-wrap;
 }
 .meta-avatar {
   @apply w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0;
@@ -3848,10 +3848,10 @@ blockquote.callout-danger {
 }
 
 .game-card {
-  @apply border border-border rounded-[14px] px-[18px] py-[16px] my-[18px] grid grid-cols-[60px_1fr] md:grid-cols-[72px_1fr_100px] gap-[14px] md:gap-[18px] items-start bg-bg-surface;
+  @apply border border-border rounded-[14px] px-4.5 py-4 my-4.5 grid grid-cols-[60px_1fr] md:grid-cols-[72px_1fr_100px] gap-3.5 md:gap-4.5 items-start bg-bg-surface;
 }
 .game-cover {
-  @apply w-full aspect-[3/4] rounded-none flex items-center justify-center relative overflow-hidden;
+  @apply w-full aspect-3/4 rounded-none flex items-center justify-center relative overflow-hidden;
   background: linear-gradient(145deg, var(--hero-bg1), var(--hero-bg2));
 }
 .game-cover svg {
@@ -3864,7 +3864,7 @@ blockquote.callout-danger {
   @apply flex gap-2 items-baseline mb-1.5 text-[13px];
 }
 .game-row-label {
-  @apply text-text-muted min-w-[74px] shrink-0;
+  @apply text-text-muted min-w-18.5 shrink-0;
 }
 .game-row-val {
   @apply text-text-primary font-medium;
@@ -3876,14 +3876,14 @@ blockquote.callout-danger {
   @apply text-[10px] font-bold px-2 py-0.5 rounded tracking-[0.02em];
 }
 .plat-pc { @apply bg-[#e8e8e8] text-[#222]; }
-.plat-ps { @apply bg-[#003087] text-[#fff]; }
-.plat-xbox { @apply bg-[#107C10] text-[#fff]; }
+.plat-ps { @apply bg-[#003087] text-white; }
+.plat-xbox { @apply bg-[#107C10] text-white; }
 
 .score-col {
   @apply hidden md:flex flex-col items-center justify-center gap-2 pt-1.5;
 }
 .score-circle {
-  @apply w-[68px] h-[68px] rounded-full flex flex-col items-center justify-center;
+  @apply w-17 h-17 rounded-full flex flex-col items-center justify-center;
   background: var(--accent);
   box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 35%, transparent);
 }
@@ -3919,12 +3919,12 @@ blockquote.callout-danger {
   @apply grid grid-cols-1 md:grid-cols-2 gap-3.5 my-5;
 }
 .pros-card {
-  @apply rounded-xl px-[18px] py-4;
+  @apply rounded-xl px-4.5 py-4;
   background: color-mix(in srgb, var(--color-success) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-success) 20%, transparent);
 }
 .cons-card {
-  @apply rounded-xl px-[18px] py-4;
+  @apply rounded-xl px-4.5 py-4;
   background: color-mix(in srgb, var(--color-danger) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-danger) 20%, transparent);
 }
@@ -3939,7 +3939,7 @@ blockquote.callout-danger {
 }
 .pc-list li:last-child { @apply border-none; }
 .pc-list li svg {
-  @apply mt-[1px] shrink-0 w-3.5 h-3.5;
+  @apply mt-px shrink-0 w-3.5 h-3.5;
 }
 .i-pro { color: var(--color-success); }
 .i-con { color: var(--color-danger); }
@@ -3960,7 +3960,7 @@ blockquote.callout-danger {
   @apply flex flex-col items-center gap-2;
 }
 .verdict-circle {
-  @apply w-[76px] h-[76px] rounded-full flex flex-col items-center justify-center;
+  @apply w-19 h-19 rounded-full flex flex-col items-center justify-center;
   background: var(--accent);
   box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 40%, transparent);
 }
@@ -3988,7 +3988,7 @@ blockquote.callout-danger {
   writing-mode: vertical-rl; text-orientation: mixed;
 }
 .f-btn {
-  @apply w-[34px] h-[34px] rounded-full border border-border bg-bg-surface flex items-center justify-center transition-colors cursor-pointer;
+  @apply w-8.5 h-8.5 rounded-full border border-border bg-bg-surface flex items-center justify-center transition-colors cursor-pointer;
 }
 
 /* Prevent lazy transitions when switching themes */
@@ -4001,7 +4001,7 @@ blockquote.callout-danger {
   @apply bg-bg-elevated border-text-muted;
 }
 .f-btn svg {
-  @apply w-[15px] h-[15px] text-text-muted;
+  @apply w-3.75 h-3.75 text-text-muted;
 }
 
 /* Custom Game Card layout */

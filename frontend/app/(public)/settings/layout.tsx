@@ -38,7 +38,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   return (
     <div
-      className="w-full max-w-[1060px] mx-auto px-4 py-4 md:py-8"
+      className="w-full max-w-265 mx-auto px-4 py-4 md:py-8"
       style={{
         '--color-accent': '#1D84F5',
         '--accent': '#1D84F5',
@@ -66,7 +66,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 )}
                 style={{ fontFamily: "'Gibson', sans-serif" }}
               >
-                <Icon className="w-[18px] h-[18px] shrink-0" />
+                <Icon className="w-4.5 h-4.5 shrink-0" />
                 <span className="max-w-full truncate text-[12px] font-semibold leading-none">{short}</span>
               </Link>
             );
@@ -74,7 +74,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         </nav>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex w-fit max-w-full mx-auto gap-1 p-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none] rounded-full border border-border bg-white dark:bg-bg-surface">
+        <nav className="hidden md:flex w-fit max-w-full mx-auto gap-1 p-1 overflow-x-auto [&::-webkit-scrollbar]:hidden scrollbar-none rounded-full border border-border bg-white dark:bg-bg-surface">
           {nav.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname?.startsWith(`${href}/`);
             return (
@@ -97,7 +97,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         </nav>
 
         {/* Content */}
-        <div className="w-full min-w-0 max-w-[1060px] mx-auto md:px-4 md:py-8">
+        <div className="w-full min-w-0 max-w-265 mx-auto md:px-4 md:py-8">
           {children}
         </div>
 
