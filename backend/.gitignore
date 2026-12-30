@@ -55,3 +55,11 @@ prisma/migrate-*.ts
 prisma/cleanup-*.sql
 prisma/migrations_archive*/
 prisma/README.md
+
+# Local-only maintenance scripts (kept on disk, not in the repo)
+manual-igdb-sync.ts
+add-games.ts
+clear-old-repeatable-jobs.ts
+purge-non-preferred-shops.ts
+reindex-games.ts
+reindex-articles.ts
