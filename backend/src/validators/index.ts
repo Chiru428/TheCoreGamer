@@ -474,14 +474,14 @@ export const createPollSchema = z.object({
   articleId: z.string().min(1).optional(),
   expiresAt: z.string().datetime().optional(),
   allowMultiple: z.boolean().optional(),
-  homepageSlot: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
+  homepageSlot: z.literal(2).nullable().optional(), // 2 = the homepage poll
 });
 
 export const updatePollSchema = z.object({
   question: z.string().min(5).max(200).optional(),
   isActive: z.boolean().optional(),
   expiresAt: z.string().datetime().nullable().optional(),
-  homepageSlot: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
+  homepageSlot: z.literal(2).nullable().optional(), // 2 = the homepage poll
 });
 
 export const castPollVoteSchema = z.object({

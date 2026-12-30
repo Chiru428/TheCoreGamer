@@ -111,7 +111,7 @@ function RatingCard({
               {rating.user.username}
             </div>
             {isOwn && (
-              <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded tracking-wider" style={{ background: 'var(--accent)', color: '#fff' }}>
+              <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded tracking-wider" style={{ background: 'var(--accent)', color: 'var(--bg2)' }}>
                 Your review
               </span>
             )}
@@ -122,7 +122,7 @@ function RatingCard({
           {isOwn && (
             <div className="flex gap-1 items-center mr-2">
               {onEdit && (
-                <button onClick={onEdit} className="p-1 hover:text-[var(--accent)] transition-colors" title="Edit your review">
+                <button onClick={onEdit} className="p-1 hover:text-(--accent) transition-colors" title="Edit your review">
                   <Pencil className="w-3.5 h-3.5" style={{ color: 'var(--muted2)' }} />
                 </button>
               )}
@@ -231,8 +231,8 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
       {review ? (
         <div className={styles.contentCard}>
           <div className={`${styles.reviewHero} items-start`}>
-            <div className="flex flex-col gap-0 md:gap-8 flex-1 min-w-[280px]">
-              <div className={`section-title-bar ${styles.reviewHeading} !mb-0`}>TheCoreGamer Review</div>
+            <div className="flex flex-col gap-0 md:gap-8 flex-1 min-w-70">
+              <div className={`section-title-bar ${styles.reviewHeading} mb-0!`}>TheCoreGamer Review</div>
               <div className={`${styles.reviewHeroMeta} justify-center md:justify-start -mt-9 md:mt-0`}>
                 <div className={styles.hexBadge} style={{ background: getScoreColor(reviewScore) }}>
                   <span className={styles.hexBadgeScore}>{reviewScore.toFixed(1)}</span>
@@ -343,7 +343,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
 
       {!released && (
         <p
-          className="text-sm mb-6 p-4 rounded-none border border-border"
+          className="text-sm mb-6 p-4 rounded-xl border border-border"
           style={{ color: 'var(--muted)', background: 'var(--bg3)' }}
         >
           <strong style={{ color: 'var(--text)' }}>Not released yet.</strong>{' '}
@@ -387,7 +387,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
         />
       )}
       {released && sessionStatus === 'unauthenticated' && (
-        <p className="text-sm mb-6 p-4 rounded-none border border-border" style={{ color: 'var(--muted)', background: 'var(--bg3)' }}>
+        <p className="text-sm mb-6 p-4 rounded-xl border border-border" style={{ color: 'var(--muted)', background: 'var(--bg3)' }}>
           <a href={loginHref(`/games/${slug}?tab=reviews`)} style={{ color: 'var(--accent)' }} className="underline hover:no-underline font-bold">Sign in</a> to leave a community review.
         </p>
       )}

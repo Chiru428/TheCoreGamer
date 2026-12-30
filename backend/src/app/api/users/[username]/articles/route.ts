@@ -35,9 +35,7 @@ const articleCardSelect = {
 
 /**
  * GET /api/users/[username]/articles
- * Paginated list of a staff author's published articles, for the "Articles"
- * tab of the profile modal — separate from the heavy GET /api/users/[username]
- * payload since this needs a real total count and "load more" support.
+ * A page of a staff author's published articles, for /authors/[username].
  */
 export async function GET(
   request: NextRequest,
@@ -52,11 +50,12 @@ export async function GET(
     const user = await withRetry(() =>
       prisma.user.findUnique({
         where: { username },
-        select: { id: true, profileVisibility: true },
+        select: { id: true, profileVisibility: true, role: true },
       })
     );
 
-    if (!user || user.profileVisibility === "PRIVATE") {
+    // Staff are always public.
+    if (!user || (user.profileVisibility === "PRIVATE" && !["AUTHOR", "EDITOR", "ADMIN"].includes(user.role))) {
       return NextResponse.json(errorResponse("User not found"), { status: 404 });
     }
 

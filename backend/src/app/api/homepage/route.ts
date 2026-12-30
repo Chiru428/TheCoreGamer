@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    let featured: any, breaking: any, latest: any, news: any, guides: any, reviews: any, popular: any, deals: any, listicles: any, opinions: any, homepagePoll1: any, homepagePoll2: any;
+    let featured: any, breaking: any, latest: any, news: any, guides: any, reviews: any, popular: any, deals: any, listicles: any, opinions: any, homepagePoll: any;
     await withRetry(async () => {
       featured = await prisma.article.findMany({
         where: { status: "PUBLISHED", featured: true },
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
         where: { status: "PUBLISHED" },
         select: ARTICLE_SELECT,
         orderBy: { viewCount: "desc" },
-        take: 9,
+        take: 20, // the page drops the ones it already shows elsewhere
       });
       deals = await prisma.article.findMany({
         where: { status: "PUBLISHED", contentType: "DEAL" },
@@ -136,11 +136,7 @@ export async function GET(request: NextRequest) {
         orderBy: { publishedAt: { sort: "desc", nulls: "last" } },
         take: 10,
       });
-      homepagePoll1 = await prisma.poll.findFirst({
-        where: { homepageSlot: 1, isActive: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-        select: { id: true },
-      });
-      homepagePoll2 = await prisma.poll.findFirst({
+      homepagePoll = await prisma.poll.findFirst({
         where: { homepageSlot: 2, isActive: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
         select: { id: true },
       });
@@ -157,8 +153,7 @@ export async function GET(request: NextRequest) {
       deals: deals!.map(serializeArticle),
       listicles: listicles!.map(serializeArticle),
       opinions: opinions!.map(serializeArticle),
-      homepagePollId: homepagePoll1?.id ?? null,
-      homepagePoll2Id: homepagePoll2?.id ?? null,
+      homepagePoll2Id: homepagePoll?.id ?? null,
     };
 
     try {

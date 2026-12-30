@@ -190,7 +190,7 @@ export async function configureIndexes() {
   });
   await algoliaClient.setSettings({
     indexName: GAMES_POPULAR,
-    indexSettings: { customRanking: ["desc(totalRating)"] },
+    indexSettings: { customRanking: ["desc(totalRatingCount)"] },
   });
   await algoliaClient.setSettings({
     indexName: GAMES_TOP_RATED,

@@ -9,10 +9,14 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
-import { ListChecks, Plus, Pencil, Trash2, Globe, Lock, Newspaper } from 'lucide-react';
+import { ListChecks, Plus, Pencil, Trash2, Globe, Lock } from 'lucide-react';
 import GameListCards from '@/components/public/lists/GameListCards';
+import ListCollage from '@/components/public/lists/ListCollage';
 import type { ReadingList } from '@/types';
+import VisibilityToggle from '@/components/ui/VisibilityToggle';
+import { cn } from '@/lib/utils';
 import PageHeader from '@/components/settings/PageHeader';
+import { ListsSkeleton } from '@/components/settings/Skeletons';
 
 interface ListFormState {
   name: string;
@@ -67,13 +71,15 @@ export default function SettingsListsPage() {
   const articleLists = (lists ?? []).filter((l) => !l.systemType);
 
   const toggleVisibility = async (list: ReadingList) => {
+    // Flip the switch at once; the refetch below puts it back if saving failed.
+    mutate(lists?.map((l) => (l.id === list.id ? { ...l, isPublic: !list.isPublic } : l)), { revalidate: false });
     const res = await updateReadingList(list.id, { isPublic: !list.isPublic });
     if (res.success) {
       addToast({ type: 'success', message: `${list.name} is now ${list.isPublic ? 'private' : 'public'}` });
-      mutate();
     } else {
       addToast({ type: 'error', message: res.error || 'Failed to update list' });
     }
+    mutate();
   };
 
   const openCreateModal = () => {
@@ -122,35 +128,17 @@ export default function SettingsListsPage() {
     }
   };
 
-  // Shared row class
-  const rowCls = 'flex items-center gap-4 px-5 py-4 border-b border-border dark:border-white/[0.07] last:border-0 transition-colors';
-
-  // One large picture, with up to two more stacked beside it.
-  const collage = (images: (string | null)[]) => (
-    <div className={`grid h-full gap-0.5 ${images.length > 1 ? 'grid-cols-[2fr_1fr] grid-rows-2' : ''}`}>
-      {images.map((url, i) => (
-        <div key={i} className={`overflow-hidden bg-black/5 dark:bg-white/[0.05] grid place-items-center ${i === 0 && images.length > 1 ? 'row-span-2' : ''} ${i === 1 && images.length === 2 ? 'row-span-2' : ''}`}>
-          {url ? (
-            <img src={url} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy" />
-          ) : (
-            <Newspaper className="w-6 h-6 text-text-muted" />
-          )}
-        </div>
-      ))}
-    </div>
-  );
-
   const renderCard = (list: ReadingList) => {
     const images = list.coverImageUrls ?? [];
     const count = list.itemCount ?? 0;
     return (
       <div key={list.id} className={`${confirmingId === list.id ? 'relative z-20 ' : ''}group flex flex-col rounded-2xl border border-border bg-white dark:bg-bg-surface transition-all duration-200 hover:-translate-y-1 hover:border-accent/60 hover:shadow-lg motion-reduce:transform-none`}>
         <Link href={`/settings/lists/${list.id}`} className="block flex-1">
-          <div className="aspect-[16/9] overflow-hidden rounded-t-[15px]">
+          <div className="aspect-video overflow-hidden rounded-t-[15px]">
             {images.length > 0 ? (
-              collage(images)
+              <ListCollage images={images} />
             ) : (
-              <div className="h-full flex flex-col items-center justify-center gap-2 px-4 text-center bg-black/5 dark:bg-white/[0.04]">
+              <div className="h-full flex flex-col items-center justify-center gap-2 px-4 text-center bg-black/5 dark:bg-white/4">
                 <Plus className="w-6 h-6 text-text-muted" />
                 <p className="text-[12px] text-text-muted">Use &quot;Add to list&quot; on an article</p>
               </div>
@@ -159,19 +147,13 @@ export default function SettingsListsPage() {
           <div className="px-4 pt-3">
             <p className="font-bold text-[16px] text-text-primary truncate group-hover:text-accent transition-colors">{list.name}</p>
             {list.description && <p className="text-[13px] text-text-muted truncate mt-0.5">{list.description}</p>}
+            <p className="text-[12px] text-text-muted mt-1">{count} {count === 1 ? 'article' : 'articles'}</p>
           </div>
         </Link>
 
-        <div className="flex items-center justify-between gap-2 pl-4 pr-2 py-2">
-          <div className="flex items-center gap-1.5 min-w-0 text-[12px] text-text-muted">
-            <span className="whitespace-nowrap">{count} {count === 1 ? 'article' : 'articles'}</span>
-            <span aria-hidden>·</span>
-            <button type="button" onClick={() => toggleVisibility(list)} title={list.isPublic ? 'Make private' : 'Make public'} className="inline-flex items-center gap-1 hover:text-accent transition-colors">
-              {list.isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-              {list.isPublic ? 'Public' : 'Private'}
-            </button>
-          </div>
-          <div className="flex items-center shrink-0">
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pl-4 pr-2 py-2.5">
+          <VisibilityToggle isPublic={list.isPublic} onChange={() => toggleVisibility(list)} label={`${list.name} visibility`} />
+          <div className="flex items-center gap-1 shrink-0">
             <Button variant="ghost" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={() => openEditModal(list)} aria-label="Edit list" />
             <div className="relative" ref={confirmingId === list.id ? confirmRef : undefined}>
           <Button
@@ -187,7 +169,7 @@ export default function SettingsListsPage() {
           />
           {confirmingId === list.id && (
             <div
-              className="absolute right-0 bottom-full mb-2 w-64 z-50 overflow-hidden rounded-2xl border border-border bg-white dark:bg-bg-surface p-4 shadow-2xl"
+              className="dropdown-panel absolute right-0 bottom-full mb-2 w-64 z-50 overflow-hidden rounded-2xl border border-border bg-white dark:bg-bg-surface p-4 shadow-2xl"
               role="dialog"
               aria-label="Confirm delete list"
             >
@@ -197,13 +179,13 @@ export default function SettingsListsPage() {
                   <Trash2 className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[14px] font-bold text-text-primary break-words">Delete &ldquo;{list.name}&rdquo;?</p>
+                  <p className="text-[14px] font-bold text-text-primary wrap-break-word">Delete &ldquo;{list.name}&rdquo;?</p>
                   <p className="text-[12px] text-text-muted mt-0.5">This cannot be undone.</p>
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)} className="!rounded-full border border-border hover:!border-accent hover:!text-accent">Cancel</Button>
-                <Button variant="danger" size="sm" onClick={() => handleDelete(list)} className="!rounded-full">Delete</Button>
+                <Button variant="ghost" size="sm" onClick={() => setConfirmingId(null)} className="rounded-full! border border-border hover:border-accent! hover:text-accent!">Cancel</Button>
+                <Button variant="danger" size="sm" onClick={() => handleDelete(list)} className="rounded-full!">Delete</Button>
               </div>
             </div>
           )}
@@ -220,16 +202,7 @@ export default function SettingsListsPage() {
     <div className="w-full space-y-6" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
       {listsLoading ? (
-        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className={rowCls}>
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-48 rounded bg-gray-200 dark:bg-white/[0.06] animate-pulse" />
-                <div className="h-3 w-32 rounded bg-gray-200 dark:bg-white/[0.06] animate-pulse" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <ListsSkeleton />
       ) : (
         <>
           <PageHeader icon={ListChecks} title="My Lists" description="Your game lists and article collections." />
@@ -248,10 +221,10 @@ export default function SettingsListsPage() {
                 <h3 className="text-[18px] font-bold text-text-primary">Article Lists</h3>
                 <p className="text-[13px] text-text-muted mt-0.5">Organize articles into custom collections.</p>
               </div>
-              <Button size="sm" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal} className="shrink-0 whitespace-nowrap !bg-accent !text-white">New List</Button>
+              <Button size="sm" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal} className="shrink-0 whitespace-nowrap bg-accent! text-white!">New List</Button>
             </div>
             {articleLists.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{articleLists.map(renderCard)}</div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{articleLists.map(renderCard)}</div>
             ) : (
               <div className={listsBox + ' py-12 text-center'}>
                 <ListChecks className="w-10 h-10 text-text-muted mb-3 mx-auto" />
@@ -273,7 +246,7 @@ export default function SettingsListsPage() {
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
               maxLength={100}
               placeholder="e.g. Best RPG guides"
-              className="w-full bg-gray-50 dark:bg-white/[0.05] border border-gray-200 dark:border-white/[0.08] focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/40 text-black dark:text-white rounded-xl px-4 py-3 text-[14px] outline-none transition-all placeholder:text-gray-400"
+              className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/8 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/40 text-black dark:text-white rounded-xl px-4 py-3 text-[14px] outline-none transition-all placeholder:text-gray-400"
               autoFocus
             />
           </div>
@@ -285,9 +258,34 @@ export default function SettingsListsPage() {
               maxLength={500}
               rows={3}
               placeholder="What's this list about?"
-              className="w-full bg-gray-50 dark:bg-white/[0.05] border border-gray-200 dark:border-white/[0.08] focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/40 text-black dark:text-white rounded-xl px-4 py-3 text-[14px] outline-none transition-all placeholder:text-gray-400 resize-y"
+              className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/8 focus:border-blue-500/60 focus:ring-1 focus:ring-blue-500/40 text-black dark:text-white rounded-xl px-4 py-3 text-[14px] outline-none transition-all placeholder:text-gray-400 resize-y"
             />
           </div>
+          <fieldset>
+            <legend className="block text-[14px] font-medium text-text-primary mb-1.5">Who can see it</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {([
+                { value: false, label: 'Private', hint: 'Only you', Icon: Lock },
+                { value: true, label: 'Public', hint: 'Anyone with the link, while your profile is public', Icon: Globe },
+              ] as const).map(({ value, label, hint, Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={form.isPublic === value}
+                  onClick={() => setForm((f) => ({ ...f, isPublic: value }))}
+                  className={cn(
+                    'flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors',
+                    form.isPublic === value ? 'border-accent bg-accent/10' : 'border-border hover:border-accent/60'
+                  )}
+                >
+                  <span className={cn('inline-flex items-center gap-1.5 text-[14px] font-bold', form.isPublic === value ? 'text-accent' : 'text-text-primary')}>
+                    <Icon className="w-4 h-4" /> {label}
+                  </span>
+                  <span className="text-[12px] text-text-muted leading-snug">{hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button loading={saving} variant="auth" onClick={handleSave}>{editing ? 'Save' : 'Create'}</Button>

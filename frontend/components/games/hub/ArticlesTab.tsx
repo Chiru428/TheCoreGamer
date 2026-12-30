@@ -72,16 +72,16 @@ export default function ArticlesTab({ game, slug }: { game: GameHubData; slug: s
 
       {/* -- Article grid ---------------------------------------------- */}
       {isLoading ? (
-        <div className="flex flex-col gap-6 max-w-[900px]">
+        <div className="flex flex-col gap-6 max-w-225">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="shimmer" style={{ height: 180 }} />
           ))}
         </div>
       ) : articles.length > 0 ? (
         <>
-          <div className="max-w-[900px]">
+          <div className="max-w-225">
             {articles.map((article, i) => (
-              <SharedListCard key={article.id} article={article} priority={i === 0} isLast={i === articles.length - 1} />
+              <SharedListCard showType key={article.id} article={article} priority={i === 0} />
             ))}
           </div>
 

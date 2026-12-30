@@ -40,11 +40,11 @@ export async function GET(
     const user = await withRetry(() =>
       prisma.user.findUnique({
         where: { username },
-        select: { id: true, username: true, displayName: true, avatarUrl: true, profileVisibility: true },
+        select: { id: true, username: true, displayName: true, avatarUrl: true, profileVisibility: true, role: true },
       })
     );
 
-    if (!user || user.profileVisibility === "PRIVATE") {
+    if (!user || (user.profileVisibility === "PRIVATE" && !["AUTHOR", "EDITOR", "ADMIN"].includes(user.role))) {
       return NextResponse.json(errorResponse("List not found"), { status: 404 });
     }
 
@@ -53,6 +53,7 @@ export async function GET(
         where: { userId_slug: { userId: user.id, slug } },
         include: {
           Items: {
+            where: { OR: [{ gameId: { not: null } }, { Article: { status: "PUBLISHED" } }] },
             orderBy: { position: "asc" },
             include: {
               Article: {

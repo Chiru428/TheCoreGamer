@@ -57,26 +57,27 @@ export default function GamesFilterSidebar({ facets }: Props) {
   const hasAnyFilter = FILTER_CONFIG.some(config => getSelected(config.id).length > 0);
 
   return (
-    <div className="w-full bg-[var(--bg2)] px-7 mb-6">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-white dark:bg-(--bg2) px-4.5 mb-6">
+      <div className="absolute inset-x-0 top-0 h-0.75 bg-linear-to-r from-[#00866B] to-[#22d3ee] dark:from-[#00e5a0]" aria-hidden />
       <button 
         onClick={() => setIsMainOpen(!isMainOpen)}
-        className="w-full h-[60px] lg:h-auto lg:pt-5 lg:pb-3 flex items-center justify-between transition-colors group lg:cursor-default lg:pointer-events-none"
+        className="w-full h-15 lg:h-auto lg:pt-5 lg:pb-3 flex items-center justify-between transition-colors group lg:cursor-default lg:pointer-events-none"
       >
-        <div className="flex items-center gap-2 font-black tracking-widest uppercase text-text text-[15px]">
-          <Filter className="w-4 h-4 text-text-muted group-hover:text-[var(--brand-green)] transition-colors" />
+        <div className="gibson-label flex items-center gap-2 text-[15px] font-extrabold uppercase tracking-[0.14em] text-[#00866B] dark:text-[#00e5a0]">
+          <Filter className="w-4 h-4" />
           Filter
-          {hasAnyFilter && <span className="ml-2 w-2 h-2 rounded-full bg-[var(--brand-green)]"></span>}
+          {hasAnyFilter && <span className="ml-2 w-2 h-2 rounded-full bg-(--brand-green)"></span>}
         </div>
         <div className="lg:hidden">
           {isMainOpen ? (
-            <ChevronUp className="w-5 h-5 text-text-muted group-hover:text-[var(--brand-green)] transition-colors" />
+            <ChevronUp className="w-5 h-5 text-text-muted group-hover:text-(--brand-green) transition-colors" />
           ) : (
-            <ChevronDown className="w-5 h-5 text-text-muted group-hover:text-[var(--brand-green)] transition-colors" />
+            <ChevronDown className="w-5 h-5 text-text-muted group-hover:text-(--brand-green) transition-colors" />
           )}
         </div>
       </button>
 
-      <div className={`transition-all duration-300 ease-in-out flex-col lg:max-h-[80vh] lg:opacity-100 lg:overflow-y-auto lg:no-scrollbar lg:pb-5 ${isMainOpen ? 'max-h-[2500px] opacity-100 flex pb-5 pt-4 overflow-hidden' : 'max-h-0 opacity-0 overflow-hidden hidden lg:flex lg:pt-2'}`}>
+      <div className={`transition-all duration-300 ease-in-out flex-col lg:max-h-[80vh] lg:opacity-100 lg:overflow-y-auto no-scrollbar lg:pb-5 ${isMainOpen ? 'max-h-[2500px] opacity-100 flex pb-5 pt-4 overflow-hidden' : 'max-h-0 opacity-0 overflow-hidden hidden lg:flex lg:pt-2'}`}>
       {FILTER_CONFIG.map((config) => {
         const facetValues = facets[config.facetKey] || [];
         const selectedValues = getSelected(config.id);
@@ -148,23 +149,23 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
   const hiddenCount = filteredItems.length - visibleItems.length;
 
   return (
-    <div className="border-b-2 border-border py-3 last:border-b-0">
+    <div className="border-b border-border py-3 last:border-b-0">
       <button 
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between py-1 group"
       >
-        <h3 className="text-[14px] font-bold tracking-wide text-text group-hover:text-[var(--brand-green)] transition-colors">
+        <h3 className="text-[14px] font-bold tracking-wide text-text group-hover:text-(--brand-green) transition-colors">
           {title}
         </h3>
         {isOpen ? (
-          <ChevronUp className="w-5 h-5 text-text-muted group-hover:text-[var(--brand-green)] transition-colors" />
+          <ChevronUp className="w-5 h-5 text-text-muted group-hover:text-(--brand-green) transition-colors" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-text-muted group-hover:text-[var(--brand-green)] transition-colors" />
+          <ChevronDown className="w-5 h-5 text-text-muted group-hover:text-(--brand-green) transition-colors" />
         )}
       </button>
       
       <div 
-        className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[500px] opacity-100 mt-2 flex flex-col pr-1' : 'max-h-0 opacity-0 overflow-hidden'}`}
+        className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-125 opacity-100 mt-2 flex flex-col pr-1' : 'max-h-0 opacity-0 overflow-hidden'}`}
       >
         {items.length > 8 && (
           <div className="mb-2 px-1 pt-1">
@@ -173,7 +174,7 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
               placeholder={`Search ${title.toLowerCase()}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-surface border border-border rounded px-2 py-1.5 text-[13px] text-text placeholder-text-muted focus:outline-none focus:border-[var(--brand-green)] transition-colors"
+              className="w-full bg-surface border border-border rounded-lg px-3 py-1.5 text-[13px] text-text placeholder-text-muted focus:outline-none focus:border-(--brand-green) transition-colors"
             />
           </div>
         )}
@@ -189,7 +190,7 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
                 className="flex items-center justify-between cursor-pointer group px-1"
               >
                 <div className="flex items-center gap-3">
-                  <div className="relative flex items-center justify-center w-5 h-5 rounded border border-border bg-surface group-hover:border-[var(--brand-green)] transition-colors">
+                  <div className="relative flex items-center justify-center w-5 h-5 rounded-md border border-border bg-surface group-hover:border-(--brand-green) transition-colors">
                     <input 
                       type="checkbox" 
                       className="peer sr-only"
@@ -197,7 +198,7 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
                       onChange={() => onToggle(configId, item.value)}
                     />
                     <svg 
-                      className="w-3.5 h-3.5 text-[var(--brand-green)] opacity-0 peer-checked:opacity-100 transition-opacity" 
+                      className="w-3.5 h-3.5 text-(--brand-green) opacity-0 peer-checked:opacity-100 transition-opacity" 
                       fill="none" 
                       viewBox="0 0 24 24" 
                       stroke="currentColor" 
@@ -206,12 +207,12 @@ function FilterSection({ title, initiallyOpen, items, configId, selectedValues, 
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <span className="text-[13px] font-medium text-text group-hover:text-[var(--brand-green)] transition-colors">
+                  <span className="text-[13px] font-medium text-text group-hover:text-(--brand-green) transition-colors">
                     {item.value}
                   </span>
                 </div>
                 {item.count > 0 && (
-                  <span className="text-[12px] text-text-muted font-mono bg-border px-1.5 py-0.5 rounded">
+                  <span className="text-[12px] text-text-muted font-mono bg-border px-1.5 py-0.5 rounded-md">
                     {item.count}
                   </span>
                 )}

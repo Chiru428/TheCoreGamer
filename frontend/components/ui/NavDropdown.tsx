@@ -128,7 +128,7 @@ export default function NavDropdown({ link, active, pathname }: NavDropdownProps
         onMouseLeave={scheduleClose}
       >
         <div
-          className="w-max min-w-[160px] py-2 rounded-xl backdrop-blur-md overflow-hidden"
+          className="dropdown-panel w-max min-w-40 py-2 rounded-xl backdrop-blur-md overflow-hidden"
           style={{ background: 'var(--nav-bg)', border: '1px solid var(--border)', boxShadow: '0 16px 32px rgba(0,0,0,0.35)' }}
           role="menu"
           aria-label={`${link.label} submenu`}

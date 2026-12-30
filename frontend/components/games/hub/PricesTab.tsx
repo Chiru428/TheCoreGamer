@@ -11,6 +11,7 @@ import { trackClarityEvent } from '@/lib/clarity';
 import type { GameHubData, GamePriceEntry } from '@/types';
 import PriceHistoryChart from '@/components/deals/PriceHistoryChart';
 import styles from './gamehub.module.css';
+import Skeleton from '@/components/ui/Skeleton';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -45,7 +46,7 @@ function getStoreColor(storeName: string): string {
   if (name.includes('epic')) return '#f1f5f9,#2a2a2a border-l-[#2b6bc9]'; // slate-100
   if (name.includes('greenman') || name.includes('gmg')) return '#dcfce7,#242e25 border-l-[#32a852]'; // green-100
   if (name.includes('fanatical')) return '#ffedd5,#302621 border-l-[#f97316]'; // orange-100
-  if (name.includes('humble')) return '#fee2e2,#2e2324 border-l-[#ef4444]'; // red-100
+  if (name.includes('humble')) return '#fee2e2,#2e2324 border-l-danger'; // red-100
   if (name.includes('steam')) return '#e0f2fe,#232933 border-l-[#0ea5e9]'; // sky-100
   if (name.includes('gog')) return '#f3e8ff,#2c2236 border-l-[#a855f7]'; // purple-100
   if (name.includes('planetplay')) return '#ccfbf1,#22292f border-l-[#14b8a6]'; // teal-100
@@ -55,7 +56,7 @@ function getStoreColor(storeName: string): string {
   if (name.includes('indiegala')) return '#ffe4e6,#2e2324 border-l-[#dc2626]'; // rose-100
   if (name.includes('gamersgate')) return '#bae6fd,#22292f border-l-[#38bdf8]'; // sky-200
   if (name.includes('ea store') || name.includes('origin')) return '#ffedd5,#2e2324 border-l-[#f97316]'; // orange-100
-  if (name.includes('nuuvem')) return '#dbeafe,#1e293b border-l-[#3b82f6]'; // blue-100
+  if (name.includes('nuuvem')) return '#dbeafe,#1e293b border-l-info'; // blue-100
   return '#f3f4f6,#262626 border-l-gray-500'; // gray-100
 }
 
@@ -110,7 +111,8 @@ export default function PricesTab({ game, slug }: { game: GameHubData; slug: str
   const [prices, setPrices] = useState<GamePriceEntry[]>(
     [...(game.priceData ?? [])].sort((a, b) => a.priceINR - b.priceINR)
   );
-  const [loading, setLoading] = useState(false);
+  // Starts true: prices are always fetched on mount.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [historicalLows, setHistoricalLows] = useState<Record<string, number>>({});
 
@@ -167,6 +169,16 @@ export default function PricesTab({ game, slug }: { game: GameHubData; slug: str
     return <GameTabEmptyState variant="prices" />;
   }
 
+  // Nothing to show yet: placeholders for the heading and the table, so no heading appears ahead of its data.
+  if (prices.length === 0) {
+    return (
+      <div aria-busy="true" aria-label="Loading prices">
+        <Skeleton className="h-4 w-40 mb-4" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="section-title-bar">
@@ -180,7 +192,7 @@ export default function PricesTab({ game, slug }: { game: GameHubData; slug: str
         <p className="text-xs text-amber-400 mb-3 px-1">{error}</p>
       )}
 
-      <div className={`w-full rounded-none overflow-hidden ${styles.contentCard} !p-0`}>
+      <div className={`w-full overflow-hidden ${styles.contentCard} p-0!`}>
         {/* Header */}
         <div className="hidden md:grid grid-cols-[3fr_2fr_3fr_4fr] gap-4 p-3 bg-[#2453A4] border-b border-[#183973] text-xs font-bold text-white uppercase tracking-wider">
           <div>Store</div>
@@ -290,7 +302,7 @@ export default function PricesTab({ game, slug }: { game: GameHubData; slug: str
                   </div>
                   
                   {/* Price Block */}
-                  <div className="flex flex-col items-end min-w-[70px] md:min-w-[90px]">
+                  <div className="flex flex-col items-end min-w-17.5 md:min-w-22.5">
                     <span className="md:hidden text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider font-bold mb-0.5">Current Price</span>
                     <div className="flex items-center gap-2">
                       {/* Show discount next to price on mobile only (it's in the badge stack on desktop) */}

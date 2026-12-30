@@ -3,14 +3,15 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
-import { ArrowRight, Bookmark, Check, Edit2, ExternalLink, Gamepad2, Heart, Mail, MessageSquare, Plus, Star } from 'lucide-react';
-import { fetchBookmarks, fetchUserComments, fetchUserList, fetchUserLists, fetchUserReviews, fetchUserSummary } from '@/lib/api';
+import {
+  ActivityTimeline, CARD, CommentCard, FeedList, gameReviewsHref, RatingCard, SectionHeading, StatTile, useFeed,
+} from '@/components/profile/ProfileSections';
+import { ArrowRight, Bookmark, Check, Edit2, ExternalLink, Gamepad2, Heart, Mail, MessageSquare, Newspaper, Pencil, Plus, Star, ThumbsUp } from 'lucide-react';
+import { fetchBookmarks, fetchUserList, fetchUserLists, fetchUserPosts, fetchUserReviews, fetchUserSummary } from '@/lib/api';
 import { articlePath } from '@/lib/articlePath';
 import { cn } from '@/lib/utils';
-import type { SystemListType, User } from '@/types';
+import type { SystemListType, User, UserPostItem, UserReviewItem } from '@/types';
 
-/** White on the grey light background, raised surface on the dark one. */
-const CARD = 'rounded-2xl border border-border bg-white dark:bg-bg-surface';
 const ACTION =
   'inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors';
 
@@ -26,10 +27,11 @@ type ShelfType = SystemListType | 'RATED';
 
 /** One row: five covers, three on phones. The list page has the rest. */
 const SHELF_SIZE = 5;
+/** Comments and ratings shown in full below the shelf. */
+const PREVIEW_SIZE = 3;
+const FEED_SIZE = 10;
 const STAFF_ROLES = ['ADMIN', 'EDITOR', 'AUTHOR'];
 const SHELF_LINK = 'mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline';
-const STAT_TILE =
-  'flex items-center gap-3 rounded-xl p-3 text-left bg-black/[0.04] dark:bg-white/[0.04] hover:bg-accent/15 hover:ring-1 hover:ring-accent/50 transition-colors';
 
 interface ShelfGame {
   key: string;
@@ -64,10 +66,11 @@ function GameShelf({ username, type, onSelect }: { username: string; type: Shelf
   const shelf = SHELVES.find((s) => s.type === type)!;
 
   return (
-    <section className={cn(CARD, 'p-4 md:p-5')}>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-[18px] font-bold text-text-primary">Game shelf</h2>
-        <div className="grid w-full grid-cols-4 gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/[0.05] sm:flex sm:w-auto sm:rounded-full">
+    <section>
+      <SectionHeading Icon={Gamepad2} title="Game Shelf" />
+      <div className={cn(CARD, 'p-4 md:p-5')}>
+      <div className="flex justify-center sm:justify-start mb-4">
+        <div className="grid w-full grid-cols-4 gap-1 p-1 rounded-2xl bg-black/5 dark:bg-white/5 sm:flex sm:w-auto sm:rounded-full">
           {SHELVES.map(({ type: value, label, Icon }) => (
             <button
               key={value}
@@ -76,7 +79,7 @@ function GameShelf({ username, type, onSelect }: { username: string; type: Shelf
               onClick={() => onSelect(value)}
               className={cn(
                 ACTION,
-                'h-8 px-3 min-w-0 max-sm:h-[52px] max-sm:px-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:rounded-xl max-sm:text-[11px]',
+                'h-8 px-3 min-w-0 max-sm:h-13 max-sm:px-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:rounded-xl max-sm:text-[11px]',
                 type === value ? 'bg-accent text-white' : 'text-text-muted hover:text-accent hover:bg-accent/10'
               )}
             >
@@ -93,7 +96,7 @@ function GameShelf({ username, type, onSelect }: { username: string; type: Shelf
 
       {loading ? (
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-          {Array.from({ length: SHELF_SIZE }).map((_, i) => <div key={i} className={cn('aspect-[2/3] rounded-xl shimmer', i >= 3 && 'max-sm:hidden')} />)}
+          {Array.from({ length: SHELF_SIZE }).map((_, i) => <div key={i} className={cn('aspect-2/3 rounded-xl shimmer', i >= 3 && 'max-sm:hidden')} />)}
         </div>
       ) : rated && ratings?.success === false ? (
         <p className="py-10 text-center text-[14px] text-text-muted">Couldn&apos;t load your ratings. Please refresh.</p>
@@ -109,8 +112,8 @@ function GameShelf({ username, type, onSelect }: { username: string; type: Shelf
         <>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
             {games.map((game, i) => (
-              <Link key={game.key} href={`/games/${game.slug}`} title={game.title} className={cn('group min-w-0', i >= 3 && 'max-sm:hidden')}>
-                <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-black/5 dark:bg-white/[0.05] grid place-items-center transition-transform group-hover:-translate-y-1 group-hover:shadow-lg">
+              <Link key={game.key} href={rated ? gameReviewsHref(game.slug) : `/games/${game.slug}`} title={game.title} className={cn('group min-w-0', i >= 3 && 'max-sm:hidden')}>
+                <div className="relative aspect-2/3 overflow-hidden rounded-xl border border-border bg-black/5 dark:bg-white/5 grid place-items-center transition-transform group-hover:-translate-y-1 group-hover:shadow-lg">
                   {game.coverImageUrl ? (
                     <img src={game.coverImageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
                   ) : (
@@ -131,45 +134,39 @@ function GameShelf({ username, type, onSelect }: { username: string; type: Shelf
           </Link>
         </>
       )}
-    </section>
-  );
-}
-
-function Feed({ title, href, empty, loaded, children }: { title: string; href: string; empty: string; loaded: boolean; children: React.ReactNode[] }) {
-  return (
-    <section className={cn(CARD, 'p-3')}>
-      <div className="flex items-center justify-between gap-3 px-2 pt-1 pb-2">
-        <h2 className="text-[16px] font-bold text-text-primary">{title}</h2>
-        <Link href={href} className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline">
-          See all <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
       </div>
-      {children.length > 0 ? children : <p className="px-2 pb-2 text-[13px] text-text-muted">{loaded ? empty : 'Loading…'}</p>}
     </section>
   );
 }
 
-const FEED_ROW = 'flex gap-3 p-2 rounded-xl hover:bg-accent/10 dark:hover:bg-white/[0.04] transition-colors';
+const FEED_ROW = 'flex gap-3 p-2 rounded-xl hover:bg-accent/10 dark:hover:bg-white/4 transition-colors';
 
 interface Props {
   profile: User;
   onEdit: () => void;
   onViewPublic: () => void;
+  /** Shown in the top-right corner of the player card. */
+  headerAction?: React.ReactNode;
   /** Extra cards under the shelf. */
   children?: React.ReactNode;
 }
 
 /** The signed-in user's home tab: player card, game shelf and recent activity. */
-export default function ProfileOverview({ profile, onEdit, onViewPublic, children }: Props) {
+export default function ProfileOverview({ profile, onEdit, onViewPublic, headerAction, children }: Props) {
   const { data: summary } = useSWR(['profile-summary', profile.username], () =>
     fetchUserSummary(profile.username).then((r) => r.data ?? null)
   );
   const { data: lists } = useSWR('user-lists', () => fetchUserLists().then((r) => r.data ?? []));
   const { data: bookmarks } = useSWR('bookmarks', () => fetchBookmarks().then((r) => r.data || []));
-  const { data: comments } = useSWR('user-comments', () => fetchUserComments().then((r) => r.data || []));
+  // The same feeds the public page shows, so both list the same things.
+  const posts = useFeed<UserPostItem>(`profile-posts:${profile.username}`, (page) =>
+    fetchUserPosts(profile.username, page, FEED_SIZE)
+  );
+  const reviews = useFeed<UserReviewItem>(`profile-reviews:${profile.username}`, (page) =>
+    fetchUserReviews(profile.username, page, FEED_SIZE)
+  );
 
   const saved = (bookmarks ?? []).filter((b) => b.article).slice(0, 3);
-  const recent = (comments ?? []).filter((c) => c.article).slice(0, 3);
   const [shelfType, setShelfType] = useState<ShelfType>('FAVORITES');
   const shelfRef = useRef<HTMLDivElement>(null);
   const showShelf = (type: ShelfType) => {
@@ -181,22 +178,17 @@ export default function ProfileOverview({ profile, onEdit, onViewPublic, childre
     ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
     : null;
 
-  const stats = [
-    { label: 'Games played', value: lists?.find((l) => l.systemType === 'PLAYED')?.itemCount, Icon: Gamepad2, shelf: 'PLAYED' as const },
-    { label: 'Ratings', value: summary?.reviewsCount, Icon: Star, shelf: 'RATED' as const },
-    { label: 'Comments', value: summary?.commentsCount, Icon: MessageSquare, href: '/settings/comments' },
-    { label: 'Saved articles', value: bookmarks?.length, Icon: Bookmark, href: '/settings/bookmarks' },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Player card */}
       <section className={cn(CARD, 'relative overflow-hidden p-5 md:p-7')}>
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#3b82f6] via-[#22d3ee] to-[#62e3a5]" aria-hidden />
+        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-info via-[#22d3ee] to-[#62e3a5]" aria-hidden />
         <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#22d3ee]/15 blur-3xl pointer-events-none" aria-hidden />
 
+        {headerAction && <div className="relative z-10 flex justify-center mb-4 sm:absolute sm:top-5 sm:right-5 sm:mb-0">{headerAction}</div>}
+
         <div className="relative flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-          <div className="p-[3px] rounded-full bg-gradient-to-br from-[#3b82f6] via-[#22d3ee] to-[#62e3a5] shrink-0">
+          <div className="p-0.75 rounded-full bg-linear-to-br from-info via-[#22d3ee] to-[#62e3a5] shrink-0">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden bg-white dark:bg-bg-surface">
               {profile.avatarUrl ? (
                 <img src={profile.avatarUrl} alt="" className="w-full h-full object-cover" />
@@ -208,9 +200,9 @@ export default function ProfileOverview({ profile, onEdit, onViewPublic, childre
             </div>
           </div>
 
-          <div className="flex-1 min-w-0">
+          <div className={cn('flex-1 min-w-0', headerAction && 'sm:pr-48')}>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h1 className="text-[26px] md:text-[34px] font-black font-display leading-tight text-text-primary break-words">{profile.displayName}</h1>
+              <h1 className="text-[26px] md:text-[34px] font-black font-display leading-tight text-text-primary wrap-break-word">{profile.displayName}</h1>
               {STAFF_ROLES.includes(profile.role) && (
                 <span className="rounded-full bg-accent/15 text-accent text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5">{profile.role}</span>
               )}
@@ -232,61 +224,66 @@ export default function ProfileOverview({ profile, onEdit, onViewPublic, childre
               <button type="button" onClick={onViewPublic} className={cn(ACTION, 'border border-border text-text-primary hover:border-accent hover:text-accent hover:bg-accent/10')}>
                 <ExternalLink className="w-4 h-4" /> Public view
               </button>
+              {STAFF_ROLES.includes(profile.role) && (
+                <Link href={`/authors/${profile.username}`} className={cn(ACTION, 'border border-border text-text-primary hover:border-accent hover:text-accent hover:bg-accent/10')}>
+                  <Newspaper className="w-4 h-4" /> Author page
+                </Link>
+              )}
             </div>
           </div>
         </div>
 
         <div className="relative grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-          {stats.map(({ label, value, Icon, href, shelf }) => {
-            const tile = (
-              <>
-              <span className="w-10 h-10 shrink-0 rounded-lg grid place-items-center bg-accent/15 text-accent">
-                <Icon className="w-5 h-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[22px] font-black leading-none text-text-primary">{value ?? '–'}</span>
-                <span className="block text-[12px] text-text-muted mt-1 leading-tight">{label}</span>
-              </span>
-              </>
-            );
-            // Game stats open the shelf below; the others have their own tab.
-            return href ? (
-              <Link key={label} href={href} className={STAT_TILE}>{tile}</Link>
-            ) : (
-              <button key={label} type="button" onClick={() => showShelf(shelf!)} className={STAT_TILE}>{tile}</button>
-            );
-          })}
+          <StatTile label="Reviews" value={summary?.writtenReviewsCount} Icon={Pencil} href="/settings/ratings" />
+          <StatTile label="Ratings" value={summary?.reviewsCount} Icon={Star} onClick={() => showShelf('RATED')} />
+          <StatTile label="Comments" value={summary?.commentsCount} Icon={MessageSquare} href="/settings/comments" />
+          <StatTile label="Likes received" value={summary?.likesCount} Icon={ThumbsUp} />
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
-        <div className="space-y-6 min-w-0">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_370px] items-start">
+        <div className="space-y-10 min-w-0">
           <div ref={shelfRef}>
             <GameShelf username={profile.username} type={shelfType} onSelect={setShelfType} />
           </div>
           {children}
+          <section>
+            <SectionHeading Icon={MessageSquare} title="Latest Comments" count={posts.total} href="/settings/comments" />
+            <FeedList
+              feed={{ ...posts, items: posts.items.slice(0, PREVIEW_SIZE) }}
+              empty="No comments yet."
+              render={(post) => <CommentCard key={post.id} post={post} displayName={profile.displayName} />}
+            />
+          </section>
+          <section>
+            <SectionHeading Icon={Star} title="Latest Ratings" count={reviews.total} href="/settings/ratings" />
+            <FeedList
+              feed={{ ...reviews, items: reviews.items.slice(0, PREVIEW_SIZE) }}
+              empty="No ratings yet."
+              render={(review) => <RatingCard key={review.id} review={review} />}
+            />
+          </section>
         </div>
 
-        <div className="space-y-6 min-w-0">
-          <Feed title="Saved for later" href="/settings/bookmarks" empty="No saved articles yet." loaded={!!bookmarks}>
-            {saved.map((b) => (
-              <Link key={b.id} href={articlePath(b.article!)} className={FEED_ROW}>
-                <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/10 dark:bg-white/[0.06]">
-                  {b.article!.featuredImageUrl && <img src={b.article!.featuredImageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />}
-                </div>
-                <p className="self-center text-[14px] text-text-primary line-clamp-2">{b.article!.title}</p>
-              </Link>
-            ))}
-          </Feed>
-
-          <Feed title="Recent comments" href="/settings/comments" empty="No comments yet." loaded={!!comments}>
-            {recent.map((c) => (
-              <Link key={c.id} href={articlePath(c.article!)} className={cn(FEED_ROW, 'flex-col gap-1')}>
-                <p className="text-[14px] text-text-primary line-clamp-2">{c.gifUrl && c.body.trim() === '[GIF]' ? 'GIF' : c.body}</p>
-                <p className="text-[12px] text-text-muted truncate">on {c.article!.title}</p>
-              </Link>
-            ))}
-          </Feed>
+        <div className="space-y-10 min-w-0">
+          <ActivityTimeline posts={posts} reviews={reviews} joinedAt={profile.createdAt} href="/settings/activity" />
+          <section>
+            <SectionHeading Icon={Bookmark} title="Saved" href="/settings/bookmarks" />
+            <div className={cn(CARD, 'p-3')}>
+              {saved.length === 0 ? (
+                <p className="p-2 text-[13px] text-text-muted">{bookmarks ? 'No saved articles yet.' : 'Loading…'}</p>
+              ) : (
+                saved.map((b) => (
+                  <Link key={b.id} href={articlePath(b.article!)} className={FEED_ROW}>
+                    <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-black/10 dark:bg-white/6">
+                      {b.article!.featuredImageUrl && <img src={b.article!.featuredImageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                    </div>
+                    <p className="self-center text-[14px] text-text-primary line-clamp-2">{b.article!.title}</p>
+                  </Link>
+                ))
+              )}
+            </div>
+          </section>
         </div>
       </div>
     </div>

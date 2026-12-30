@@ -242,7 +242,7 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
               <Share2 className="w-4 h-4" />
             </button>
             {mobileMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 z-50 flex items-center gap-2 p-2 rounded-xl bg-bg-surface border border-border shadow-xl">
+              <div className="dropdown-panel absolute right-0 top-full mt-2 z-50 flex items-center gap-2 p-2 rounded-xl bg-bg-surface border border-border shadow-xl">
                 {iconButtons.map(({ label, tooltip, bg, icon: Icon, href }) => (
                   <a
                     key={label}

@@ -46,7 +46,7 @@ export default function HomePostCard({ article, isCompact, showBadge = false, sh
       className={`group flex ${mobileHorizontal ? 'flex-row sm:flex-col items-start sm:h-full gap-3 sm:gap-0' : 'flex-col h-full'} ${showBackground ? 'bg-white dark:bg-[#333333]' : 'bg-transparent'} relative overflow-hidden`}
     >
       {/* Top Image Area */}
-      <div className={`block ${mobileHorizontal ? 'w-[45%] sm:w-full sm:my-0' : 'w-full'} ${imageClassName || 'aspect-[16/9]'} relative overflow-hidden bg-[var(--deep,#0d0d1a)] shrink-0`} style={{ flexBasis: mobileHorizontal ? 'auto' : undefined }}>
+      <div className={`block ${mobileHorizontal ? 'w-[45%] sm:w-full sm:my-0' : 'w-full'} ${imageClassName || 'aspect-video'} relative overflow-hidden rounded-[10px] bg-(--deep,#0d0d1a) shrink-0`} style={{ flexBasis: mobileHorizontal ? 'auto' : undefined }}>
         {article.featuredImageUrl ? (
           <Image quality={100} 
             src={article.featuredImageUrl} 

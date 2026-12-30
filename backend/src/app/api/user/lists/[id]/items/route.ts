@@ -21,6 +21,10 @@ const addItemSchema = z
     message: "Either articleId or gameId is required",
   });
 
+const removeSchema = z.object({
+  itemIds: z.array(z.string().min(1)).min(1).max(500),
+});
+
 const reorderSchema = z.object({
   order: z.array(z.string().min(1)).min(1),
 });
@@ -153,6 +157,39 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return NextResponse.json(successResponse({ reordered: true }));
   } catch (err) {
     captureError(err, { route: "PATCH /api/user/lists/[id]/items" });
+    return NextResponse.json(errorResponse("Internal server error"), { status: 500 });
+  }
+}
+
+/** Removes several items at once. Ids that aren't in this list are ignored. */
+export async function DELETE(request: Request, { params }: RouteParams) {
+  try {
+    const csrf = csrfProtection(request);
+    if (csrf) return csrf;
+
+    const rateLimitResponse = await rateLimit(request, "WRITE");
+    if (rateLimitResponse) return rateLimitResponse;
+
+    const { session, error } = await requireAuth();
+    if (error) return error;
+
+    const { id } = await params;
+
+    const { data, error: validationError } = await validateBody(request, removeSchema);
+    if (validationError) return validationError;
+
+    const list = await withRetry(() => prisma.readingList.findUnique({ where: { id } }));
+    if (!list || list.userId !== session!.user.id) {
+      return NextResponse.json(errorResponse("List not found"), { status: 404 });
+    }
+
+    const { count } = await withRetry(() =>
+      prisma.readingListItem.deleteMany({ where: { listId: id, id: { in: data.itemIds } } })
+    );
+
+    return NextResponse.json(successResponse({ removed: count }, "Items removed"));
+  } catch (err) {
+    captureError(err, { route: "DELETE /api/user/lists/[id]/items" });
     return NextResponse.json(errorResponse("Internal server error"), { status: 500 });
   }
 }

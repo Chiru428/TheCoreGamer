@@ -5,8 +5,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, Gamepad2, ChevronDown } from 'lucide-react';
-import { useProfileModalStore } from '@/store/profileModalStore';
+import { Search, ChevronDown, Filter } from 'lucide-react';
 import type { SearchMethodParams } from 'algoliasearch/lite';
 import {
  algoliaSearchClient,
@@ -18,48 +17,37 @@ import {
  ARTICLES_TOP_RATED,
  GAMES_INDEX,
  TAGS_INDEX,
- USERS_INDEX,
- VIDEOS_INDEX,
 } from '@/lib/algolia';
-import { CONTENT_TYPE_COLORS, CONTENT_TYPE_LABELS } from '@/lib/constants';
-import { contentTypePath } from '@/lib/seo';
-import { cn, formatDate, getInitials, getGuideTypeColor } from '@/lib/utils';
-import ScoreBadge from '@/components/review/ScoreBadge';
+import { CONTENT_TYPE_LABELS } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+import StoryRow from '@/components/ui/StoryRow';
 import Pagination from '@/components/ui/Pagination';
 import type {
  AlgoliaArticleHit,
  AlgoliaGameHit,
  AlgoliaTagHit,
- AlgoliaUserHit,
- AlgoliaVideoHit,
 } from '@/types';
 
 // -- Constants -----------------------------------------------------------------
 
-type TabKey = 'articles' | 'games' | 'tags' | 'users' | 'videos';
+type TabKey = 'articles' | 'games' | 'tags';
 
 const TABS: { key: TabKey; label: string }[] = [
  { key: 'articles', label: 'Articles' },
  { key: 'games', label: 'Games' },
  { key: 'tags', label: 'Topics' },
- { key: 'users', label: 'Authors' },
- { key: 'videos', label: 'Videos' },
 ];
 
 const TAB_INDEX: Record<TabKey, string> = {
  articles: ARTICLES_INDEX,
  games: GAMES_INDEX,
  tags: TAGS_INDEX,
- users: USERS_INDEX,
- videos: VIDEOS_INDEX,
 };
 
 const TAB_FACETS: Record<TabKey, string[]> = {
  articles: ['contentType', 'platforms', 'genres'],
  games: ['platforms', 'genres'],
  tags: [],
- users: [],
- videos: [],
 };
 
 const SORT_OPTIONS: { key: string; label: string; index: string }[] = [
@@ -96,10 +84,6 @@ interface Props {
 
 function activeIndexFor(tab: TabKey, sort: string): string {
  return tab === 'articles' ? (SORT_INDEX[sort] ?? ARTICLES_INDEX) : TAB_INDEX[tab];
-}
-
-function videoId(objectID: string): string {
- return objectID.replace(/^video_/, '');
 }
 
 // -- FilterDropdown ------------------------------------------------------------
@@ -141,14 +125,14 @@ function FilterDropdown({
     <button
      type="button"
      onClick={() => setOpen(v => !v)}
-     className="w-full flex items-center gap-2 px-3 py-2 bg-bg-elevated border border-border rounded-lg text-sm hover:border-accent/50 transition-colors"
+     className="w-full flex items-center gap-2 px-3 py-2 bg-bg-elevated border border-border rounded-lg text-sm hover:border-(--brand-green) transition-colors"
     >
      <span className="flex-1 text-left text-text-primary truncate">{selectedLabel}</span>
      <ChevronDown className={cn('w-4 h-4 text-text-muted shrink-0 transition-transform duration-200', open && 'rotate-180')} />
     </button>
 
     {open && (
-     <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-bg-surface border border-border rounded-xl shadow-2xl overflow-hidden py-1">
+     <div className="dropdown-panel absolute top-full left-0 right-0 mt-1 z-50 bg-bg-surface border border-border rounded-xl shadow-2xl overflow-hidden py-1">
       {options.map(opt => (
        <button
         key={opt.key}
@@ -157,19 +141,66 @@ function FilterDropdown({
         className={cn(
          'w-full flex items-center justify-between px-3 py-2 text-sm transition-colors',
          opt.active
-          ? 'bg-accent/10 text-accent font-medium'
+          ? 'bg-(--brand-green)/10 text-(--brand-green) font-medium'
           : 'text-text-muted hover:bg-bg-elevated hover:text-text-primary'
         )}
        >
         <span>{opt.label}</span>
         {opt.count !== undefined && (
-         <span className={cn('text-xs ml-2', opt.active ? 'text-accent/70' : 'text-text-dim')}>{opt.count}</span>
+         <span className={cn('text-xs ml-2', opt.active ? 'text-(--brand-green)' : 'text-text-dim')}>{opt.count}</span>
         )}
        </button>
       ))}
      </div>
     )}
    </div>
+  </div>
+ );
+}
+
+// -- FacetSection --------------------------------------------------------------
+
+/** One collapsible group of single-choice filter options. */
+function FacetSection({
+ title,
+ counts,
+ fallback,
+ selected,
+ onSelect,
+}: {
+ title: string;
+ counts?: Record<string, number>;
+ fallback: readonly string[];
+ selected: string;
+ onSelect: (value: string | null) => void;
+}) {
+ const [open, setOpen] = useState(Boolean(selected));
+ const options: [string, number | undefined][] = counts
+  ? Object.entries(counts).sort((a, b) => b[1] - a[1])
+  : fallback.map(value => [value, undefined]);
+ // Keep the chosen option listed even when nothing matches it, so it can be unticked.
+ if (selected && !options.some(([value]) => value === selected)) options.unshift([selected, undefined]);
+ if (options.length === 0) return null;
+
+ return (
+  <div className="border-b border-border py-3 last:border-b-0">
+   <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} className="group w-full flex items-center justify-between py-1">
+    <h3 className="text-[14px] font-bold tracking-wide text-text-primary group-hover:text-(--brand-green) transition-colors">{title}</h3>
+    <ChevronDown className={cn('w-5 h-5 text-text-muted transition-transform', open && 'rotate-180')} />
+   </button>
+   {open && (
+    <div className="mt-2 flex max-h-80 flex-col gap-2 overflow-y-auto no-scrollbar py-1">
+     {options.map(([value, count]) => (
+      <label key={value} className="group flex cursor-pointer items-center justify-between gap-3 px-1">
+       <span className="flex items-center gap-3">
+        <input type="checkbox" className="w-4 h-4 shrink-0 accent-(--brand-green)" checked={selected === value} onChange={() => onSelect(selected === value ? null : value)} />
+        <span className="text-[13px] font-medium text-text-primary group-hover:text-(--brand-green) transition-colors">{value}</span>
+       </span>
+       {count !== undefined && <span className="rounded-md bg-border px-1.5 py-0.5 font-mono text-[12px] text-text-muted">{count}</span>}
+      </label>
+     ))}
+    </div>
+   )}
   </div>
  );
 }
@@ -182,7 +213,8 @@ export default function SearchPageClient({ initialParams }: Props) {
  const searchParams = useSearchParams();
  const { data: session } = useSession();
 
- const tab = (searchParams.get('tab') as TabKey) || 'articles';
+ const tabParam = searchParams.get('tab');
+ const tab: TabKey = TABS.some(t => t.key === tabParam) ? (tabParam as TabKey) : 'articles';
  const contentType = searchParams.get('contentType') || '';
  const platform = searchParams.get('platform') || '';
  const genre = searchParams.get('genre') || '';
@@ -194,8 +226,9 @@ export default function SearchPageClient({ initialParams }: Props) {
  const [debouncedQuery, setDebouncedQuery] = useState(query);
  const [results, setResults] = useState<ResultsState | null>(null);
  const [isLoading, setIsLoading] = useState(false);
+ const [filtersOpen, setFiltersOpen] = useState(false);
  const [tabCounts, setTabCounts] = useState<Record<TabKey, number>>({
-  articles: 0, games: 0, tags: 0, users: 0, videos: 0,
+  articles: 0, games: 0, tags: 0,
  });
 
  const userToken = getAlgoliaUserToken(session?.user?.id);
@@ -240,7 +273,7 @@ export default function SearchPageClient({ initialParams }: Props) {
   }
   if (!debouncedQuery.trim()) {
    setResults(null);
-   setTabCounts({ articles: 0, games: 0, tags: 0, users: 0, videos: 0 });
+   setTabCounts({ articles: 0, games: 0, tags: 0 });
    return;
   }
 
@@ -340,7 +373,7 @@ export default function SearchPageClient({ initialParams }: Props) {
    .catch(() => {
     if (cancelled) return;
     setResults({ hits: [], nbHits: 0, nbPages: 0 });
-    setTabCounts({ articles: 0, games: 0, tags: 0, users: 0, videos: 0 });
+    setTabCounts({ articles: 0, games: 0, tags: 0 });
    })
    .finally(() => {
     if (!cancelled) setIsLoading(false);
@@ -373,23 +406,32 @@ export default function SearchPageClient({ initialParams }: Props) {
   updateParams({ contentType: null, platform: null, genre: null, sort: null });
  }
 
+ const filterCount = [contentType, platform, genre].filter(Boolean).length;
+
  // -- Render ----------------------------------------------------------------
 
  return (
-  <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 py-8">
+  <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-10">
    {/* -- Header + search input ------------------------------------- */}
-   <div className="mb-6">
-    <h1 className="text-3xl font-bold text-text-primary mb-4">
-     {hasQuery ? `Results for "${debouncedQuery}"` : 'Search'}
+   <div className="relative rounded-2xl border border-border bg-white dark:bg-(--bg2) mb-6 p-5 md:p-8">
+    <div className="absolute inset-x-0 top-0 h-0.75 rounded-t-2xl bg-linear-to-r from-[#00866B] to-[#22d3ee] dark:from-[#00e5a0]" aria-hidden />
+    <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.14em]">
+     <Link href="/" className="text-[#ff3d5a] hover:underline">Home</Link>
+     <span className="text-text-muted">/</span>
+     <span className="text-text-primary">Search</span>
+    </nav>
+    <h1 className="text-[28px] md:text-[40px] font-extrabold leading-tight text-text-primary wrap-break-word" style={{ fontFamily: "'Gibson', sans-serif" }}>
+     {hasQuery ? `Results for “${debouncedQuery.trim()}”` : 'Search'}
     </h1>
-    <div className="relative w-full group mt-4">
-     <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-7 h-7 text-text-muted transition-colors group-focus-within:text-accent" />
+    <div className="relative mt-4 w-full group">
+     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted transition-colors group-focus-within:text-(--brand-green)" />
      <input
       type="text"
       value={query}
       onChange={e => setQuery(e.target.value)}
       placeholder="Search articles, reviews, games, and more..."
-      className="w-full pl-10 sm:pl-12 pr-4 py-4 sm:py-5 bg-transparent border-0 border-b-[3px] border-border text-xl sm:text-2xl font-medium text-text-primary outline-none focus:border-accent focus:ring-0 transition-colors placeholder:text-text-muted/50"
+      aria-label="Search"
+      className="w-full rounded-full border border-border bg-bg-primary py-3.5 pl-12 pr-5 text-[17px] text-text-primary outline-none focus:border-(--brand-green) focus:ring-0 transition-colors placeholder:text-text-muted/60"
      />
     </div>
    </div>
@@ -401,10 +443,16 @@ export default function SearchPageClient({ initialParams }: Props) {
       key={t.key}
       type="button"
       onClick={() => updateParams({ tab: t.key === 'articles' ? null : t.key })}
-      className={cn('genre-tag', tab === t.key && 'active')}
+      aria-pressed={tab === t.key}
+      className={cn(
+       'rounded-full border px-4 py-1.5 text-[14px] font-bold transition-colors',
+       tab === t.key
+        ? 'border-(--brand-green) bg-(--brand-green)/10 text-(--brand-green)'
+        : 'border-border text-text-primary hover:border-(--brand-green)'
+      )}
      >
       {t.label}
-      {results && <span className="ml-1.5 text-text-muted">{tabCounts[t.key]}</span>}
+      {results && <span className="ml-2 text-[12px] font-medium text-text-muted">{tabCounts[t.key]}</span>}
      </button>
     ))}
    </div>
@@ -419,93 +467,80 @@ export default function SearchPageClient({ initialParams }: Props) {
 
    {/* -- Body: filter sidebar + results ---------------------------- */}
    {hasQuery && (
-    <div className="grid gap-8 grid-cols-1 lg:grid-cols-[260px_1fr]">
-     <aside className="space-y-6">
-      {tab === 'articles' && (
-       <FilterDropdown
-        label="Sort By"
-        selectedLabel={SORT_OPTIONS.find(o => o.key === sort)?.label ?? 'Most Relevant'}
-        options={SORT_OPTIONS.map(opt => ({
-         key: opt.key,
-         label: opt.label,
-         active: sort === opt.key,
-        }))}
-        onSelect={(key) => updateParams({ sort: key === 'relevant' ? null : key })}
-       />
-      )}
+    <div className={cn('grid gap-6 lg:gap-8 grid-cols-1 items-start', showPlatformGenre && 'lg:grid-cols-[280px_minmax(0,1fr)]')}>
+     {showPlatformGenre && (
+     <aside className="relative rounded-2xl border border-border bg-white dark:bg-(--bg2) px-4.5">
+      <div className="absolute inset-x-0 top-0 h-0.75 rounded-t-2xl bg-linear-to-r from-[#00866B] to-[#22d3ee] dark:from-[#00e5a0]" aria-hidden />
+      <button
+       type="button"
+       onClick={() => setFiltersOpen(v => !v)}
+       aria-expanded={filtersOpen}
+       className="w-full h-15 lg:h-auto lg:pt-5 lg:pb-2 flex items-center justify-between lg:pointer-events-none"
+      >
+       <span className="gibson-label flex items-center gap-2 text-[15px] font-extrabold uppercase tracking-[0.14em] text-[#00866B] dark:text-[#00e5a0]">
+        <Filter className="w-4 h-4" />
+        Filter
+        {filterCount > 0 && <span className="ml-1 w-2 h-2 rounded-full bg-(--brand-green)" />}
+       </span>
+       <ChevronDown className={cn('w-5 h-5 text-text-muted transition-transform lg:hidden', filtersOpen && 'rotate-180')} />
+      </button>
 
-      {tab === 'articles' && (
-       <FilterDropdown
-        label="Content Type"
-        selectedLabel={contentType ? (CONTENT_TYPE_LABELS[contentType] ?? 'All Types') : 'All Types'}
-        options={[
-         { key: '', label: 'All Types', active: !contentType },
-         ...Object.entries(CONTENT_TYPE_LABELS).map(([key, label]) => ({
-          key,
-          label,
-          count: results?.facets?.contentType?.[key],
-          active: contentType === key,
-         })),
-        ]}
-        onSelect={(key) => updateParams({ contentType: key || null })}
-       />
-      )}
-
-      {showPlatformGenre && (
-       <div>
-        <h3 className="text-sm font-semibold text-text-primary mb-2">Platform</h3>
-        <div className="flex flex-wrap gap-2">
-         {(results?.facets?.platforms
-          ? Object.entries(results.facets.platforms)
-          : PLATFORM_FALLBACK.map(p => [p, undefined] as const)
-         ).map(([p, count]) => (
-          <button
-           key={p}
-           type="button"
-           onClick={() => updateParams({ platform: platform === p ? null : p })}
-           className={cn('genre-tag', platform === p && 'active')}
-          >
-           {p}{count !== undefined && ` (${count})`}
-          </button>
-         ))}
+      <div className={cn('flex-col pb-4 lg:flex', filtersOpen ? 'flex' : 'hidden')}>
+       {tab === 'articles' && (
+        <div className="flex flex-col gap-3 border-b border-border py-3">
+         <FilterDropdown
+          label="Sort by"
+          selectedLabel={SORT_OPTIONS.find(o => o.key === sort)?.label ?? 'Most Relevant'}
+          options={SORT_OPTIONS.map(opt => ({ key: opt.key, label: opt.label, active: sort === opt.key }))}
+          onSelect={(key) => updateParams({ sort: key === 'relevant' ? null : key })}
+         />
+         <FilterDropdown
+          label="Type"
+          selectedLabel={contentType ? (CONTENT_TYPE_LABELS[contentType] ?? 'All Types') : 'All Types'}
+          options={[
+           { key: '', label: 'All Types', active: !contentType },
+           ...Object.entries(CONTENT_TYPE_LABELS).map(([key, label]) => ({
+            key,
+            label,
+            count: results?.facets?.contentType?.[key],
+            active: contentType === key,
+           })),
+          ]}
+          onSelect={(key) => updateParams({ contentType: key || null })}
+         />
         </div>
-       </div>
-      )}
+       )}
 
-      {showPlatformGenre && (
-       <div>
-        <h3 className="text-sm font-semibold text-text-primary mb-2">Genre</h3>
-        <div className="flex flex-wrap gap-2">
-         {(results?.facets?.genres
-          ? Object.entries(results.facets.genres)
-          : GENRE_FALLBACK.map(g => [g, undefined] as const)
-         ).map(([g, count]) => (
-          <button
-           key={g}
-           type="button"
-           onClick={() => updateParams({ genre: genre === g ? null : g })}
-           className={cn('genre-tag', genre === g && 'active')}
-          >
-           {g}{count !== undefined && ` (${count})`}
-          </button>
-         ))}
-        </div>
-       </div>
-      )}
+       <FacetSection
+        title="Platforms"
+        counts={results?.facets?.platforms}
+        fallback={PLATFORM_FALLBACK}
+        selected={platform}
+        onSelect={value => updateParams({ platform: value })}
+       />
+       <FacetSection
+        title="Genres"
+        counts={results?.facets?.genres}
+        fallback={GENRE_FALLBACK}
+        selected={genre}
+        onSelect={value => updateParams({ genre: value })}
+       />
 
-      {hasActiveFilters && (
-       <button type="button" onClick={clearAllFilters} className="text-sm text-accent hover:underline">
-        Clear all filters
-       </button>
-      )}
+       {hasActiveFilters && (
+        <button type="button" onClick={clearAllFilters} className="mt-3 self-start text-[13px] font-bold text-red-500 hover:underline">
+         Clear all filters
+        </button>
+       )}
+      </div>
      </aside>
+     )}
 
      {/* -- Results ------------------------------------------------ */}
-     <div>
+     <div className="min-w-0">
       {isLoading && (
        <div className="space-y-3">
         {Array.from({ length: 5 }).map((_, i) => (
-         <div key={i} className="shimmer h-24 card-sm" />
+         <div key={i} className="shimmer h-24 rounded-2xl" />
         ))}
        </div>
       )}
@@ -531,12 +566,6 @@ export default function SearchPageClient({ initialParams }: Props) {
         {tab === 'tags' && (
          <TagsResults hits={results.hits as AlgoliaTagHit[]} onHitClick={handleHitClick} />
         )}
-        {tab === 'users' && (
-         <UsersResults hits={results.hits as AlgoliaUserHit[]} onHitClick={handleHitClick} />
-        )}
-        {tab === 'videos' && (
-         <VideosResults hits={results.hits as AlgoliaVideoHit[]} onHitClick={handleHitClick} />
-        )}
 
         <Pagination
          currentPage={urlPage}
@@ -561,109 +590,36 @@ interface HitClickHandler {
 
 function ArticlesResults({ hits, onHitClick }: { hits: AlgoliaArticleHit[] } & HitClickHandler) {
  return (
-  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
-   {hits.map((hit, i) => {
-    const tc = CONTENT_TYPE_COLORS[hit.contentType] || { bg: 'var(--accent)', color: '#fff' };
-    const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
-    
-    return (
-     <Link
-      key={hit.objectID}
-      href={`/${contentTypePath(hit.contentType)}/${hit.slug}`}
-      onClick={() => onHitClick(hit.objectID, i)}
-      className="group flex flex-col h-full bg-transparent relative overflow-hidden"
-     >
-      {/* Top Image Area */}
-      <div className="block w-full aspect-[16/9] relative overflow-hidden bg-[var(--deep,#0d0d1a)] shrink-0">
-       {hit.featuredImageUrl ? (
-        <Image quality={100} 
-         src={hit.featuredImageUrl} 
-         alt={hit.title} 
-         fill 
-         className="object-cover transition-transform duration-1000 ease-out" 
-         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" 
-         unoptimized 
-        />
-       ) : (
-        <div className="w-full h-full flex items-center justify-center text-4xl">🎮</div>
-       )}
-       {hit.reviewScore != null && (
-        <div className="absolute bottom-2 right-2 z-10">
-         <ScoreBadge score={hit.reviewScore} />
-        </div>
-       )}
-       {/* Mobile Badge on Image */}
-       {hit.contentType === 'GUIDE' && hit.guideType ? (
-        <span 
-         className="absolute bottom-2 left-2 z-10 sm:hidden" 
-         style={{ padding: '1px 4px', borderRadius: '3px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', backgroundColor: getGuideTypeColor(hit.guideType), color: '#fff' }}
-        >
-         {hit.guideType}
-        </span>
-       ) : (
-        <span 
-         className="absolute bottom-2 left-2 z-10 sm:hidden" 
-         style={{ padding: '1px 4px', borderRadius: '3px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', backgroundColor: tc.bg, color: tc.color || '#fff' }}
-        >
-         {CONTENT_TYPE_LABELS[hit.contentType] || hit.contentType}
-        </span>
-       )}
-      </div>
-
-      {/* Content Area */}
-      <div className="flex-1 flex flex-col justify-start w-full pt-2 sm:pt-4">
-       {/* Meta info (Date + Badge) */}
-       <div className="flex flex-wrap items-center gap-1.5 text-[14px] text-text-muted font-medium mb-1.5 sm:mb-2">
-        <span>{formatDate(hit.publishedAtISO)}</span>
-        {hit.contentType === 'GUIDE' && hit.guideType ? (
-         <span 
-          className="hidden sm:inline-block text-[10px] sm:text-[13px]" 
-          style={{ marginLeft: '4px', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: getGuideTypeColor(hit.guideType) }}
-         >
-          {hit.guideType}
-         </span>
-        ) : (
-         <span 
-          className="hidden sm:inline-block text-[10px] sm:text-[13px]" 
-          style={{ marginLeft: '4px', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: tc.textColor || tc.bg }}
-         >
-          {CONTENT_TYPE_LABELS[hit.contentType] || hit.contentType}
-         </span>
-        )}
-       </div>
-       
-       {/* Title */}
-       <div className="mb-2">
-        <h3
-         className="post-card-title font-bold text-text-strong leading-snug transition-colors line-clamp-none sm:line-clamp-3 text-[16px] sm:text-[18px]"
-         style={{ fontFamily: "'Gibson', sans-serif" }}
-        >
-         <span className="hover-underline-animation" dangerouslySetInnerHTML={{ __html: titleHtml }} />
-        </h3>
-       </div>
-
-       {/* Excerpt */}
-       {hit.excerpt && (
-        <div className="hidden sm:block">
-         <p 
-          className="leading-normal line-clamp-3 mb-2 text-text-muted"
-          style={{ fontSize: '16px' }}
-         >
-          {hit.excerpt}
-         </p>
-        </div>
-       )}
-      </div>
-     </Link>
-    );
-   })}
+  <div>
+   {hits.map((hit, i) => (
+    // StoryRow is its own link; the wrapper only records which result was clicked.
+    <div key={hit.objectID} onClickCapture={() => onHitClick(hit.objectID, i)} className="[&>a]:pt-0">
+     <StoryRow
+      headingAs="h2"
+      showType
+      priority={i === 0}
+      titleHtml={hit._highlightResult?.title?.value}
+      article={{
+       slug: hit.slug,
+       title: hit.title,
+       contentType: hit.contentType,
+       guideType: hit.guideType,
+       excerpt: hit.excerpt,
+       featuredImageUrl: hit.featuredImageUrl,
+       publishedAt: hit.publishedAtISO,
+       author: { displayName: hit.authorName },
+       gameReview: { reviewScore: hit.reviewScore },
+      }}
+     />
+    </div>
+   ))}
   </div>
  );
 }
 
 function GamesResults({ hits, onHitClick }: { hits: AlgoliaGameHit[] } & HitClickHandler) {
  return (
-  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-6 md:gap-x-8">
+  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-6">
    {hits.map((hit, i) => {
     const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
     return (
@@ -673,7 +629,7 @@ function GamesResults({ hits, onHitClick }: { hits: AlgoliaGameHit[] } & HitClic
       onClick={() => onHitClick(hit.objectID, i)}
       className="group block"
      >
-      <div className="relative overflow-hidden aspect-[2/3] w-full rounded-none border border-[var(--text)]">
+      <div className="relative overflow-hidden aspect-2/3 w-full rounded-xl border border-border">
        {hit.coverImageUrl ? (
         <Image quality={100} src={hit.coverImageUrl} alt={hit.title} fill className="object-cover " sizes="(max-width: 640px) 50vw, 20vw" unoptimized />
        ) : (
@@ -690,7 +646,7 @@ function GamesResults({ hits, onHitClick }: { hits: AlgoliaGameHit[] } & HitClic
          <span className="hover-underline-animation" dangerouslySetInnerHTML={{ __html: titleHtml }} />
        </p>
        {hit.publisher && (
-        <p className="line-clamp-1" style={{ fontSize: '14px', fontWeight: 500, color: '#fff' }}>
+        <p className="line-clamp-1" style={{ fontSize: '14px', fontWeight: 500, color: 'var(--muted)' }}>
          {hit.publisher}
         </p>
        )}
@@ -710,94 +666,11 @@ function TagsResults({ hits, onHitClick }: { hits: AlgoliaTagHit[] } & HitClickH
      key={hit.objectID}
      href={`/tags/${hit.slug}`}
      onClick={() => onHitClick(hit.objectID, i)}
-     className="genre-tag"
+     className="rounded-full border border-border px-4 py-1.5 text-[14px] font-bold text-text-primary hover:border-(--brand-green) hover:text-(--brand-green) transition-colors"
     >
      #{hit.name} <span className="text-text-muted">{hit.articleCount}</span>
     </Link>
    ))}
-  </div>
- );
-}
-
-function UsersResults({ hits, onHitClick }: { hits: AlgoliaUserHit[] } & HitClickHandler) {
- const openProfile = useProfileModalStore((s) => s.openProfile);
-
- return (
-  <div className="space-y-3">
-   {hits.map((hit, i) => {
-    const content = (
-     <>
-      <div className="relative w-12 h-12 shrink-0 rounded-full overflow-hidden bg-bg-elevated flex items-center justify-center">
-       {hit.avatarUrl ? (
-        <Image quality={100} src={hit.avatarUrl} alt={hit.displayName} fill className="object-cover" sizes="48px" unoptimized />
-       ) : (
-        <span className="text-sm font-bold text-text-muted">{getInitials(hit.displayName)}</span>
-       )}
-      </div>
-      <div className="flex-1 min-w-0">
-       <div className="flex items-center gap-2">
-        <p className="font-bold text-text-strong">{hit.displayName}</p>
-        {hit.isStaff && (
-         <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-accent text-white">Staff</span>
-        )}
-       </div>
-       {hit.bio && <p className="text-sm text-text-muted line-clamp-1">{hit.bio}</p>}
-      </div>
-      <span className="text-xs text-text-muted shrink-0">{hit.articleCount} articles</span>
-     </>
-    );
-
-    return (
-     <button
-      key={hit.objectID}
-      type="button"
-      onClick={() => {
-       onHitClick(hit.objectID, i);
-       openProfile(hit.username);
-      }}
-      className="card-sm flex items-center gap-3 p-3 w-full text-left"
-     >
-      {content}
-     </button>
-    );
-   })}
-  </div>
- );
-}
-
-function VideosResults({ hits, onHitClick }: { hits: AlgoliaVideoHit[] } & HitClickHandler) {
- return (
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-   {hits.map((hit, i) => {
-    const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
-    return (
-     <Link
-      key={hit.objectID}
-      href={`/videos/${videoId(hit.objectID)}`}
-      onClick={() => onHitClick(hit.objectID, i)}
-      className="card-sm flex flex-col group"
-     >
-      <div className="relative w-full aspect-video overflow-hidden bg-bg-elevated">
-       {hit.thumbnailUrl ? (
-        <Image quality={100} src={hit.thumbnailUrl} alt={hit.title} fill className="object-cover" sizes="(max-width: 640px) 100vw, 50vw" unoptimized />
-       ) : (
-        <div className="w-full h-full flex items-center justify-center">
-         <Gamepad2 className="w-8 h-8 opacity-30" />
-        </div>
-       )}
-      </div>
-      <div className="p-2.5">
-       <p
-        className="text-sm font-bold text-text-strong truncate transition-colors"
-        style={{ fontFamily: '"Gibson", sans-serif' }}
-       >
-         <span className="hover-underline-animation" dangerouslySetInnerHTML={{ __html: titleHtml }} />
-       </p>
-       {hit.gameName && <p className="text-xs text-text-muted mt-1">{hit.gameName}</p>}
-      </div>
-     </Link>
-    );
-   })}
   </div>
  );
 }

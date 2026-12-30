@@ -115,7 +115,7 @@ export default function ShareButtons({ title, url }: ShareButtonsProps) {
         </button>
 
         {mobileMenuOpen && (
-          <div className="absolute left-0 top-full mt-2 z-50 flex items-center gap-2 p-2 rounded-xl bg-bg-surface border border-border shadow-xl">
+          <div className="dropdown-panel absolute left-0 top-full mt-2 z-50 flex items-center gap-2 p-2 rounded-xl bg-bg-surface border border-border shadow-xl">
             {buttons.map(({ label, bg, icon: Icon, href }) => (
               <a
                 key={label}

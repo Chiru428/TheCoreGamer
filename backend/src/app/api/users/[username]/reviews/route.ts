@@ -10,8 +10,8 @@ export const runtime = "nodejs";
 
 /**
  * GET /api/users/[username]/reviews
- * Paginated list of a user's game ratings/reviews, for the "Reviews" tab of
- * the profile modal, and the owner's profile shelf and "Rated games" page.
+ * Paginated list of a user's game ratings/reviews, for the public profile page,
+ * and the owner's profile shelf and "Rated games" page.
  */
 export async function GET(
   request: NextRequest,
@@ -26,7 +26,7 @@ export async function GET(
     const user = await withRetry(() =>
       prisma.user.findUnique({
         where: { username },
-        select: { id: true, profileVisibility: true },
+        select: { id: true, profileVisibility: true, role: true },
       })
     );
 
@@ -35,7 +35,7 @@ export async function GET(
     }
 
     // A private profile's ratings are visible to its owner only.
-    if (user.profileVisibility === "PRIVATE") {
+    if (user.profileVisibility === "PRIVATE" && !["AUTHOR", "EDITOR", "ADMIN"].includes(user.role)) {
       const { session } = await requireAuth();
       if (session?.user?.id !== user.id) {
         return NextResponse.json(errorResponse("User not found"), { status: 404 });

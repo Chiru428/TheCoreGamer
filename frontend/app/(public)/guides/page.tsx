@@ -40,7 +40,7 @@ export default async function GuidesPage() {
 
       {/* Sticky bottom ad */}
       {adsEnabled && (
-        <div className="hidden md:flex justify-center md:sticky md:top-[var(--sticky-offset)] mt-4">
+        <div className="hidden md:flex justify-center md:sticky md:top-(--sticky-offset) mt-4">
           <AdSlot slot="ADS-06" />
         </div>
       )}
@@ -52,21 +52,20 @@ export default async function GuidesPage() {
       {/* -- TOP AD SLOT -- */}
       {adsEnabled && (
         <div className="hidden sm:flex w-full bg-[#D0D0D0] dark:bg-[#0A0A10] py-5 justify-center border-b border-black/5 dark:border-white/5">
-          <div className="w-full max-w-[970px] min-h-[250px] flex items-center justify-center">
+          <div className="w-full max-w-242.5 min-h-62.5 flex items-center justify-center">
             <AdSlot slot="ADS-01" className="w-full" />
           </div>
         </div>
       )}
 
-      <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
-        <Suspense fallback={<ContentTypeHeading title="GUIDES" />}>
-          <GuidesHeading />
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
+        <Suspense fallback={<ContentTypeHeading title="GUIDES" description="Walkthroughs, mod guides, tips and how-tos to help you get more out of the games you play." />}>
+          <GuidesHeading>
+            <CategorySearch contentType="GUIDE" placeholder="Search guides..." compact />
+          </GuidesHeading>
         </Suspense>
-        <div className="mb-4 md:mb-8 flex flex-wrap items-center justify-between gap-4">
-          <CategorySearch contentType="GUIDE" placeholder="Search guides..." />
-        </div>
 
-        <Suspense fallback={<ArticleListFallback articles={articles} sidebarChildren={sidebar} emptyText="No guides yet. Check back soon!" />}>
+        <Suspense fallback={<ArticleListFallback articles={articles} sidebarChildren={sidebar} emptyText="No guides yet. Check back soon!" leadTitle="Latest guides" leadLayout="trio" />}>
           <GuidesListClient
             initialGuides={articles}
             totalPages={mainRes.pagination?.totalPages || 1}

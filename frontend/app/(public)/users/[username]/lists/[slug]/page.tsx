@@ -4,11 +4,12 @@ import { Globe } from 'lucide-react';
 import { fetchPublicUserList } from '@/lib/api';
 import { SITE_NAME } from '@/lib/constants';
 import PostCard from '@/components/blog/PostCard';
-import ReadingListGameCard from '@/components/public/lists/ReadingListGameCard';
+import GameListGrid from '@/components/public/lists/GameListGrid';
 import ListAuthorLink from '@/components/public/lists/ListAuthorLink';
 import ShareButtons from '@/components/ui/ShareButtons';
 
-export const revalidate = 300;
+// Never cached here, so a list stops showing as soon as its owner goes private.
+export const dynamic = 'force-dynamic';
 
 interface Props {
   params: Promise<{ username: string; slug: string }>;
@@ -16,24 +17,24 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username, slug } = await params;
-  const res = await fetchPublicUserList(username, slug);
+  const res = await fetchPublicUserList(username, slug, 0);
   if (!res.data) return {};
 
   const { name, description, author } = res.data;
   const ownerName = author?.displayName || username;
-  const title = `${name} — a list by ${ownerName} | ${SITE_NAME}`;
+  const title = `${name} — a list by ${ownerName}`;
   const desc = description || `A curated collection by ${ownerName} on ${SITE_NAME}.`;
 
   return {
     title,
     description: desc,
-    openGraph: { title, description: desc },
+    openGraph: { title: `${title} | ${SITE_NAME}`, description: desc },
   };
 }
 
 export default async function ReadingListPage({ params }: Props) {
   const { username, slug } = await params;
-  const res = await fetchPublicUserList(username, slug);
+  const res = await fetchPublicUserList(username, slug, 0);
   if (!res.data || !res.success) notFound();
 
   const list = res.data;
@@ -51,7 +52,7 @@ export default async function ReadingListPage({ params }: Props) {
             <Globe className="w-3 h-3" /> Public List
           </span>
           <span className="text-sm" style={{ color: 'var(--muted)' }}>
-            {items.length} {items.length === 1 ? 'item' : 'items'}
+            {items.length} {list.systemType ? 'game' : 'article'}{items.length === 1 ? '' : 's'}
           </span>
         </div>
 
@@ -76,13 +77,11 @@ export default async function ReadingListPage({ params }: Props) {
 
       {items.length === 0 ? (
         <p className="text-center py-12 text-sm" style={{ color: 'var(--muted)' }}>This list is empty.</p>
+      ) : list.systemType ? (
+        <GameListGrid items={items} />
       ) : (
         <div className="flex flex-col gap-1">
-          {items.map((item) => {
-            if (item.article) return <PostCard key={item.id} article={item.article} variant="small" />;
-            if (item.game) return <ReadingListGameCard key={item.id} game={item.game} />;
-            return null;
-          })}
+          {items.map((item) => item.article && <PostCard key={item.id} article={item.article} variant="small" />)}
         </div>
       )}
     </div>

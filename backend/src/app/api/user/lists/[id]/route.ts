@@ -6,6 +6,7 @@ import { validateBody } from "@/middleware/validateBody";
 import { csrfProtection } from "@/middleware/csrfProtection";
 import { rateLimit } from "@/middleware/rateLimit";
 import { z } from "zod";
+import { cacheDelete } from "@/lib/redis";
 import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse, serializeArticle } from "@/types";
 
@@ -26,6 +27,16 @@ const GAME_SELECT = {
   platforms: true,
   genres: true,
 } as const;
+
+/** Drops the cached public copy of a list, so a change (above all to private) shows at once. */
+async function clearPublicCopy(userId: string, slug: string) {
+  try {
+    const owner = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } });
+    if (owner) await cacheDelete(`list:${owner.username}:${slug}`);
+  } catch {
+    /* The cached copy expires on its own. */
+  }
+}
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -121,6 +132,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
       })
     );
 
+    await clearPublicCopy(existing.userId, existing.slug);
+
     return NextResponse.json(successResponse(list, "List updated"));
   } catch (err) {
     captureError(err, { route: "PUT /api/user/lists/[id]" });
@@ -151,6 +164,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     }
 
     await withRetry(() => prisma.readingList.delete({ where: { id } }));
+    await clearPublicCopy(existing.userId, existing.slug);
 
     return NextResponse.json(successResponse({ deleted: true }, "List deleted"));
   } catch (err) {

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { mutate } from 'swr';
@@ -10,7 +11,6 @@ import { useAuthStore } from '@/store/authStore';
 import Badge from '@/components/ui/Badge';
 import UserHoverCard from '@/components/ui/UserHoverCard';
 import { renderCommentBody } from './renderCommentBody';
-import { useProfileModalStore } from '@/store/profileModalStore';
 import type { Comment } from '@/types';
 import { Role } from '@/types';
 
@@ -35,7 +35,6 @@ interface CommentItemProps {
 
 export default function CommentItem({ comment, onReply, depth, replyToId, renderReplyForm, cacheKey }: CommentItemProps) {
   const { isAuthenticated, user } = useAuthStore();
-  const openProfile = useProfileModalStore((s) => s.openProfile);
   const netScore = comment.upvotes - comment.downvotes;
   const isHidden = netScore < -5;
   const [showHidden, setShowHidden] = useState(false);
@@ -225,13 +224,13 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
                 alt={`${comment.author?.username || comment.authorName} profile photo`}
                 className={cn(
                   "rounded-full object-cover mt-0.5",
-                  depth === 0 ? "w-[30px] h-[30px] sm:w-10 sm:h-10" : "w-6 h-6 sm:w-8 sm:h-8"
+                  depth === 0 ? "w-7.5 h-7.5 sm:w-10 sm:h-10" : "w-6 h-6 sm:w-8 sm:h-8"
                 )}
               />
             ) : (
               <div className={cn(
                 "rounded-full flex items-center justify-center font-bold bg-accent text-white dark:text-black mt-0.5 shadow-lg shadow-accent/20",
-                depth === 0 ? "w-[30px] h-[30px] sm:w-10 sm:h-10 text-sm" : "w-6 h-6 sm:w-8 sm:h-8 text-[10px]"
+                depth === 0 ? "w-7.5 h-7.5 sm:w-10 sm:h-10 text-sm" : "w-6 h-6 sm:w-8 sm:h-8 text-[10px]"
               )}>
                 {getInitials(comment.author?.username || comment.authorName || '?')}
               </div>
@@ -240,7 +239,7 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
             const username = comment.author.username;
             return (
               <UserHoverCard username={username}>
-                <button type="button" onClick={() => openProfile(username)} className="block">{avatar}</button>
+                <Link href={`/users/${username}`} className="block">{avatar}</Link>
               </UserHoverCard>
             );
           })()}
@@ -256,13 +255,12 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
             )}
             {comment.author?.username ? (
               <UserHoverCard username={comment.author.username}>
-                <button
-                  type="button"
-                  onClick={() => openProfile(comment.author!.username)}
+                <Link
+                  href={`/users/${comment.author.username}`}
                   className="font-bold text-[13px] text-text-primary hover:underline"
                 >
                   @{comment.author.username}
-                </button>
+                </Link>
               </UserHoverCard>
             ) : (
               <span className="font-bold text-[13px] text-text-primary">
@@ -292,7 +290,7 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
             <div className="mb-2">
               <div
                 className={cn(
-                  "text-[14px] text-text-primary whitespace-pre-wrap break-words",
+                  "text-[14px] text-text-primary whitespace-pre-wrap wrap-break-word",
                   isLong && !isExpanded && "line-clamp-5"
                 )}
               >
@@ -373,7 +371,7 @@ export default function CommentItem({ comment, onReply, depth, replyToId, render
                 <MoreVertical className="w-4 h-4" />
               </button>
               {showMobileMenu && (
-                <div className="absolute right-0 bottom-full mb-1 z-50 min-w-[140px] rounded-xl border border-border bg-bg-surface shadow-2xl shadow-black/30 overflow-hidden py-1">
+                <div className="dropdown-panel absolute right-0 bottom-full mb-1 z-50 min-w-35 rounded-xl border border-border bg-bg-surface shadow-2xl shadow-black/30 overflow-hidden py-1">
                   <button
                     onClick={() => { handleReport(); setShowMobileMenu(false); }}
                     className={cn(

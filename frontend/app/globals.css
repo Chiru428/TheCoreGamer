@@ -2770,14 +2770,14 @@ blockquote.callout-danger {
 
 .so-highlight {
   background: transparent;
-  color: var(--accent);
+  color: var(--brand-green);
   font-weight: 700;
 }
 
 /* Algolia highlightPreTag/highlightPostTag — used by SearchPageClient and CategorySearch */
 .search-highlight {
   background: transparent;
-  color: var(--accent);
+  color: var(--brand-green);
   font-weight: 700;
 }
 
@@ -4197,4 +4197,15 @@ input.dark-autofill-override:-webkit-autofill:focus {
   -webkit-text-fill-color: #ffffff !important;
   -webkit-box-shadow: 0 0 0px 1000px #1e40af inset !important;
   transition: none !important;
+}
+
+/* Shared look for dropdown menus, matching the filter boxes: rounded card with a gradient top line.
+   The line is a background layer so menus don't need overflow:hidden. */
+.dropdown-panel {
+  background: linear-gradient(90deg, var(--brand-green), #22d3ee) top / 100% 3px no-repeat, var(--bg2) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+}
+[data-theme="light"] .dropdown-panel {
+  background: linear-gradient(90deg, var(--brand-green), #22d3ee) top / 100% 3px no-repeat, #fff !important;
 }

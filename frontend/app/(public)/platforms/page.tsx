@@ -2,7 +2,7 @@ import React from 'react';
 import { fetchPlatforms } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
-import PageHeader from '@/components/ui/PageHeader';
+import ContentTypeHeading from '@/components/ui/ContentTypeHeading';
 
 export const revalidate = 1800;
 export const metadata = buildMeta({ title: 'Gaming Platforms', description: 'Browse games by platform', url: '/platforms' });
@@ -76,8 +76,8 @@ export default async function PlatformsDirectoryPage() {
 
   return (
     <>
-      <PageHeader title="Gaming Platforms" description="Explore the best games, news, and reviews for your favorite platform" />
-      <div className="w-full max-w-[1440px] mx-auto px-4 md:px-6 pb-12">
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-12">
+        <ContentTypeHeading title="PLATFORMS" description="Pick your platform to find its top games, upcoming releases and latest coverage." />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {PLATFORMS.map((platform) => {
             const dbMatch = dbPlatforms.find(p => p.platform.toLowerCase() === platform.slug || p.platform.toLowerCase().includes(platform.name.toLowerCase()));
@@ -87,13 +87,13 @@ export default async function PlatformsDirectoryPage() {
               <Link 
                 key={platform.slug} 
                 href={`/platforms/${platform.slug}`}
-                className="block relative rounded-sm rounded-br-[24px] overflow-hidden group border border-border bg-bg-surface transition-transform hover:-translate-y-1"
+                className="block relative rounded-sm rounded-br-3xl overflow-hidden group border border-border bg-bg-surface transition-transform hover:-translate-y-1"
               >
                 <div 
                   className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity"
                   style={{ background: `linear-gradient(135deg, ${platform.color} 0%, transparent 100%)` }}
                 />
-                <div className="relative p-8 flex flex-col h-full min-h-[160px] justify-between">
+                <div className="relative p-8 flex flex-col h-full min-h-40 justify-between">
                   <div className="flex justify-between items-start">
                     <h2 className="text-2xl font-bold text-text" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
                       {platform.name}

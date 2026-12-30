@@ -15,6 +15,7 @@ export async function GET() {
       where: { authorId: session!.user.id },
       orderBy: { createdAt: "desc" },
       include: {
+        _count: { select: { other_Comment: { where: { status: "APPROVED" } } } },
         Article: {
           select: { title: true, slug: true, contentType: true },
         },
@@ -22,9 +23,10 @@ export async function GET() {
     });
 
     const normalizedComments = comments.map((c) => {
-      const { Article, ...rest } = c as any;
+      const { Article, _count, ...rest } = c as any;
       return {
         ...rest,
+        repliesCount: _count?.other_Comment ?? 0,
         article: Article || null,
       };
     });

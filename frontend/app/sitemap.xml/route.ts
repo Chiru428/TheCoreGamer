@@ -6,15 +6,14 @@ import {
   fetchAllPublicSeries,
   fetchPosts,
   fetchGames, 
-  fetchTags, 
-  fetchVideos 
+  fetchTags
 } from '@/lib/api';
 
 const staticPages = [
   '', '/articles', '/reviews', '/guides', '/games',
   '/news', '/deals', '/opinions', '/lists', '/about', '/contact',
   '/advertise', '/privacy', '/terms', '/dmca', '/affiliate-disclosure', '/search',
-  '/review-policy', '/corrections', '/videos',
+  '/review-policy', '/corrections',
   '/platforms', '/genres', '/series',
   '/platforms/ps5', '/platforms/xbox-series-x', '/platforms/nintendo-switch',
   '/platforms/pc', '/platforms/ios', '/platforms/android'
@@ -62,13 +61,12 @@ export async function GET() {
   // 3. Dynamic Content
   try {
     // Fetch all content in parallel to keep generation fast
-    const [seriesRes, postsRes, gamesRes, tagsRes, videosRes] = await Promise.allSettled([
+    const [seriesRes, postsRes, gamesRes, tagsRes] = await Promise.allSettled([
       fetchAllPublicSeries(3600),
       fetchPosts({ limit: 5000, revalidate: 3600 }), // Get up to 5000 posts
       // 'card' = slim projection (~330 KB instead of ~8.6 MB, which also exceeded Next's 2 MB fetch-cache limit)
       fetchGames({ fields: 'card', limit: 5000, revalidate: 3600 }),
-      fetchTags(3600),
-      fetchVideos({ revalidate: 3600 }) 
+      fetchTags(3600)
     ]);
 
     // Series
@@ -125,17 +123,6 @@ export async function GET() {
       });
     }
 
-    // Videos
-    if (videosRes.status === 'fulfilled' && videosRes.value.success && videosRes.value.data) {
-      videosRes.value.data.forEach((v: any) => {
-        allUrls.push({
-          url: `${SITE_URL}/videos/${v.id}`,
-          lastModified: new Date(v.createdAt || Date.now()).toISOString(),
-          changeFrequency: 'monthly',
-          priority: '0.6',
-        });
-      });
-    }
 
   } catch (e) {
     console.error("Error generating dynamic sitemap urls:", e);

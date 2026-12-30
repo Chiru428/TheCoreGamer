@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import type { SearchMethodParams } from 'algoliasearch/lite';
 import { algoliaSearchClient, GAMES_INDEX } from '@/lib/algolia';
 import type { AlgoliaGameHit } from '@/types';
+import { GAME_FILTER_KEYS, releasedUpTo } from '@/lib/games-order';
 
 export interface FacetCount {
   value: string;
@@ -32,7 +33,7 @@ export function useAlgoliaGames({ searchParams }: UseAlgoliaGamesProps) {
       if (!algoliaSearchClient) return;
       
       const query = searchParams.get('search') || '';
-      const sort = searchParams.get('sort') || 'newest';
+      const sort = searchParams.get('sort') || 'latest';
       
       const facetFilters: string[][] = [];
       
@@ -58,11 +59,12 @@ export function useAlgoliaGames({ searchParams }: UseAlgoliaGamesProps) {
       applyFacetFilter('status', 'releaseStatus');
       applyFacetFilter('collection', 'collectionName');
 
-      const numericFilters: string[] = [];
-      // Intentionally not filtering by date here to decouple sorting and filtering.
+      // Only the untouched default view leaves out unreleased games; searching or filtering covers them all.
+      const releasedOnly = sort === 'latest' && !query && !GAME_FILTER_KEYS.some(key => searchParams.get(key));
+      const numericFilters = releasedOnly ? [`releaseDate <= ${Date.parse(releasedUpTo()) / 1000}`] : [];
 
       let indexToSearch = GAMES_INDEX;
-      if (sort === 'newest') indexToSearch = 'games_releaseDate_desc';
+      if (sort === 'latest' || sort === 'newest') indexToSearch = 'games_releaseDate_desc';
       else if (sort === 'top-rated') indexToSearch = 'games_totalRating_desc';
       else if (sort === 'popular') indexToSearch = 'games_totalRatingCount_desc';
       else if (sort === 'alphabetical') indexToSearch = 'games_title_asc';
@@ -82,7 +84,11 @@ export function useAlgoliaGames({ searchParams }: UseAlgoliaGamesProps) {
         else setIsLoading(true);
 
         const res = await algoliaSearchClient.search({
-          requests: [request],
+          // The filter options must still offer unreleased games (e.g. "Coming Soon"), so when the list
+          // is limited to released ones, ask for the options separately without that limit.
+          requests: releasedOnly
+            ? [request, { indexName: indexToSearch, hitsPerPage: 0, facets: ['*'] }]
+            : [request],
         } as SearchMethodParams);
 
         const result = res.results[0] as {
@@ -92,6 +98,8 @@ export function useAlgoliaGames({ searchParams }: UseAlgoliaGamesProps) {
           nbHits?: number;
         };
 
+        const facetSource = (releasedOnly ? (res.results[1] as typeof result) : result)?.facets;
+
         const newHits = result?.hits ?? [];
         setHits(prev => (isAppend ? [...prev, ...newHits] : newHits));
         setTotalPages(result?.nbPages ?? 1);
@@ -99,9 +107,9 @@ export function useAlgoliaGames({ searchParams }: UseAlgoliaGamesProps) {
         setPage(targetPage);
 
         // Format facets for easy UI consumption
-        if (result?.facets) {
+        if (facetSource) {
           const formattedFacets: FacetData = {};
-          for (const [facetName, facetValues] of Object.entries(result.facets)) {
+          for (const [facetName, facetValues] of Object.entries(facetSource)) {
             formattedFacets[facetName] = Object.entries(facetValues)
               .map(([value, count]) => ({ value, count }))
               .sort((a, b) => b.count - a.count); // Sort by count descending

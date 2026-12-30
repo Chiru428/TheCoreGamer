@@ -259,7 +259,7 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
                 <div className={styles.detailLabel}>Genres</div>
                 <div className={`${styles.detailValue} flex flex-wrap gap-1.5 mt-1.5`}>
                   {game.genres.map((g) => (
-                    <Link key={g} href={`/games?genres=${encodeURIComponent(g)}`} className="px-2 py-0.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all">
+                    <Link key={g} href={`/games?genres=${encodeURIComponent(g)}`} className="px-3 py-1 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full border border-black/10 dark:border-white/10 hover:border-(--brand-green) hover:text-(--brand-green) transition-all">
                       {g}
                     </Link>
                   ))}
@@ -277,7 +277,7 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
                 <div className={styles.detailLabel}>Themes</div>
                 <div className={`${styles.detailValue} flex flex-wrap gap-1.5 mt-1.5`}>
                   {game.themes.split(/,\s*(?![^()]*\))/).map((t) => t.trim()).filter(Boolean).map((t) => (
-                    <Link key={t} href={`/games?themes=${encodeURIComponent(t)}`} className="px-2 py-0.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all">
+                    <Link key={t} href={`/games?themes=${encodeURIComponent(t)}`} className="px-3 py-1 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full border border-black/10 dark:border-white/10 hover:border-(--brand-green) hover:text-(--brand-green) transition-all">
                       {t}
                     </Link>
                   ))}
@@ -289,7 +289,7 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
                 <div className={styles.detailLabel}>Game Modes</div>
                 <div className={`${styles.detailValue} flex flex-wrap gap-1.5 mt-1.5`}>
                   {game.gameModes!.map((m) => (
-                    <Link key={m} href={`/games?gameModes=${encodeURIComponent(m)}`} className="px-2 py-0.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all">
+                    <Link key={m} href={`/games?gameModes=${encodeURIComponent(m)}`} className="px-3 py-1 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full border border-black/10 dark:border-white/10 hover:border-(--brand-green) hover:text-(--brand-green) transition-all">
                       {m}
                     </Link>
                   ))}
@@ -301,7 +301,7 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
                 <div className={styles.detailLabel}>Player Perspectives</div>
                 <div className={`${styles.detailValue} flex flex-wrap gap-1.5 mt-1.5`}>
                   {game.playerPerspectives!.map((p) => (
-                    <Link key={p} href={`/games?perspectives=${encodeURIComponent(p)}`} className="px-2 py-0.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all">
+                    <Link key={p} href={`/games?perspectives=${encodeURIComponent(p)}`} className="px-3 py-1 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full border border-black/10 dark:border-white/10 hover:border-(--brand-green) hover:text-(--brand-green) transition-all">
                       {p}
                     </Link>
                   ))}

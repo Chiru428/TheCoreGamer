@@ -3,15 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { withRetry } from "@/lib/withRetry";
 import { rateLimit } from "@/middleware/rateLimit";
 import { captureError } from "@/lib/sentry";
+import { requireAuth } from "@/middleware/requireRole";
 import { parsePagination, buildPaginationMeta, successResponse, errorResponse } from "@/types";
 
 export const runtime = "nodejs";
 
 /**
  * GET /api/users/[username]/posts
- * Paginated list of a user's approved comments, for the "Posts" tab of the
- * profile modal — separate from the heavy GET /api/users/[username] payload
- * since this needs a real total count and "load more" support.
+ * Paginated list of a user's approved comments, for the public profile page at
+ * /users/[username].
  */
 export async function GET(
   request: NextRequest,
@@ -26,12 +26,20 @@ export async function GET(
     const user = await withRetry(() =>
       prisma.user.findUnique({
         where: { username },
-        select: { id: true, profileVisibility: true },
+        select: { id: true, profileVisibility: true, role: true },
       })
     );
 
-    if (!user || user.profileVisibility === "PRIVATE") {
+    if (!user) {
       return NextResponse.json(errorResponse("User not found"), { status: 404 });
+    }
+
+    // A private profile's comments are listed for its owner only.
+    if (user.profileVisibility === "PRIVATE" && !["AUTHOR", "EDITOR", "ADMIN"].includes(user.role)) {
+      const { session } = await requireAuth();
+      if (session?.user?.id !== user.id) {
+        return NextResponse.json(errorResponse("User not found"), { status: 404 });
+      }
     }
 
     const { page, limit, skip } = parsePagination(request.nextUrl.searchParams);
@@ -49,6 +57,8 @@ export async function GET(
             body: true,
             gifUrl: true,
             createdAt: true,
+            upvotes: true,
+            _count: { select: { other_Comment: { where: { status: "APPROVED" } } } },
             Article: { select: { title: true, slug: true, contentType: true, featuredImageUrl: true } },
           },
         })
@@ -61,6 +71,8 @@ export async function GET(
       body: c.body,
       gifUrl: c.gifUrl,
       createdAt: c.createdAt,
+      upvotes: c.upvotes,
+      repliesCount: c._count.other_Comment,
       articleTitle: c.Article.title,
       articleSlug: c.Article.slug,
       articleContentType: c.Article.contentType,

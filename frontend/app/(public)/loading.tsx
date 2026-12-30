@@ -5,8 +5,8 @@ const adsEnabled = ADS_LIVE;
 function SectionHeadSkeleton({ className = "mb-4" }: { className?: string }) {
   return (
     <div className={`flex flex-col items-start ${className}`}>
-      <div className="w-[60px] h-[6px] bg-border mb-2 rounded" />
-      <div className="shimmer h-[30px] w-[180px] rounded" />
+      <div className="w-15 h-1.5 bg-border mb-2 rounded" />
+      <div className="shimmer h-7.5 w-45 rounded" />
     </div>
   );
 }
@@ -14,17 +14,17 @@ function SectionHeadSkeleton({ className = "mb-4" }: { className?: string }) {
 function SeeMoreBtnSkeleton({ className = "" }: { className?: string }) {
   return (
     <div className={`mt-7 flex justify-center sm:justify-start ${className}`}>
-      <div className="shimmer h-[33px] w-full sm:w-[160px] rounded-full" />
+      <div className="shimmer h-8.25 w-full sm:w-40 rounded-full" />
     </div>
   );
 }
 
 function AdSlotSkeleton({ id }: { id: string }) {
   return (
-    <div className="w-full flex items-center justify-center py-5 bg-[var(--bg2)] border-y border-[var(--border)] relative overflow-hidden">
-      <div className="w-full max-w-[970px] min-h-[250px] flex flex-col items-center justify-center">
-         <div className="w-[100px] h-[12px] bg-gray-800/30 rounded mb-4" />
-         <div className="w-full max-w-[728px] h-[90px] shimmer rounded border border-border/50" />
+    <div className="w-full flex items-center justify-center py-5 bg-(--bg2) border-y border-(--border) relative overflow-hidden">
+      <div className="w-full max-w-242.5 min-h-62.5 flex flex-col items-center justify-center">
+         <div className="w-25 h-3 bg-gray-800/30 rounded mb-4" />
+         <div className="w-full max-w-182 h-22.5 shimmer rounded border border-border/50" />
       </div>
     </div>
   );
@@ -34,7 +34,7 @@ function AdSlotSkeleton({ id }: { id: string }) {
 function PostCardSkeleton({ big = false, compact = false, horizontalMobile = false }) {
   return (
     <div className={`flex h-full ${horizontalMobile ? 'flex-row sm:flex-col items-start gap-3 sm:gap-0' : 'flex-col'}`}>
-      <div className={`${horizontalMobile ? 'w-[45%] sm:w-full' : 'w-full'} aspect-[16/9] shrink-0 shimmer`} />
+      <div className={`${horizontalMobile ? 'w-[45%] sm:w-full' : 'w-full'} aspect-video shrink-0 shimmer`} />
       <div className={`flex-1 flex flex-col w-full ${horizontalMobile ? 'pt-0 sm:pt-4' : 'pt-4'}`}>
         <div className={`w-full mb-2.5 ${big ? 'h-6' : 'h-5'} shimmer rounded`} />
         <div className={`w-3/4 mb-4 ${big ? 'h-6' : 'h-5'} shimmer rounded`} />
@@ -52,93 +52,65 @@ function PostCardSkeleton({ big = false, compact = false, horizontalMobile = fal
 /* -- Exactly Hero Section ----------------------------- */
 function HeroSkeleton() {
   return (
-    <div className="w-full" style={{ background: 'var(--bg)' }}>
-      {/* Desktop */}
-      <div className="hidden md:grid w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-8" style={{ gridTemplateColumns: '1fr 300px', gap: '30px' }}>
-        
-        {/* Left Col (Main + 3 sub) */}
-        <div className="flex flex-col gap-5">
-          <div className="w-full aspect-[16/9] shimmer rounded-sm" />
-          <div className="flex gap-5 justify-between h-[280px]">
-             {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="w-[293px] shrink-0 h-full">
-                  <PostCardSkeleton />
-                </div>
-             ))}
-          </div>
-        </div>
+    <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-4 lg:pt-8 flex flex-col gap-5">
+      <div className="contents lg:grid lg:gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="shimmer rounded-2xl aspect-4/3 sm:aspect-video lg:aspect-auto lg:min-h-110 xl:min-h-126.5" />
 
-        {/* Right Col (Top Stories) */}
-        <div className="relative h-[900px]">
-          <div className="flex items-center w-full gap-4 mb-6">
-            <div className="flex-1 h-[2px] bg-[var(--border)]"></div>
-            <div className="h-[20px] w-[140px] shimmer rounded"></div>
-            <div className="flex-1 h-[2px] bg-[var(--border)]"></div>
-          </div>
-          <div className="flex flex-col flex-1">
-             {Array.from({ length: 8 }).map((_, i) => (
-               <div key={i} className="flex items-center gap-4 mb-7">
-                 <div className="flex-1 flex flex-col gap-2">
-                   <div className="h-4 w-full shimmer rounded" />
-                   <div className="h-4 w-3/4 shimmer rounded" />
-                 </div>
-                 <div className="w-[114px] h-[64px] shrink-0 shimmer rounded-sm" />
-               </div>
-             ))}
-          </div>
+        {/* Top Stories */}
+        <div className="order-last lg:order-0 rounded-2xl border border-(--border) p-4.5">
+          <div className="shimmer h-4.5 w-32.5 rounded mb-4" />
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 py-2.5">
+              <div className="flex-1 flex flex-col gap-2">
+                <div className="h-3 w-1/4 shimmer rounded" />
+                <div className="h-4 w-full shimmer rounded" />
+              </div>
+              <div className="w-22 h-13.5 shrink-0 shimmer rounded-lg" />
+            </div>
+          ))}
         </div>
-
       </div>
 
-      {/* Mobile */}
-      <div className="md:hidden">
-        <div className="w-full aspect-[16/9] shimmer rounded-none" />
-        <div className="px-4 pt-5 flex flex-col gap-5">
-          <PostCardSkeleton big />
-          <div className="grid grid-cols-2 gap-4">
-             <PostCardSkeleton />
-             <PostCardSkeleton />
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <PostCardSkeleton key={i} />
+        ))}
       </div>
     </div>
   );
 }
 
-/* -- Exactly NewsWithTrending ------------------------ */
-function NewsWithTrendingSkeleton({ sidebarTitle }: { sidebarTitle: string }) {
+/* -- Exactly HomeReviews ----------------------------- */
+function HomeReviewsSkeleton({ featuredLast = false }: { featuredLast?: boolean }) {
   return (
-    <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
-      {/* Left Col */}
-      <div className="flex-1 min-w-0">
-        <div className="mb-6">
-           <PostCardSkeleton big />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-5">
-           {Array.from({ length: 4 }).map((_, i) => (
-             <PostCardSkeleton key={i} horizontalMobile />
-           ))}
-        </div>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <div className={`shimmer rounded-2xl min-h-80 lg:min-h-120 ${featuredLast ? 'lg:order-last' : ''}`} />
+      <div className="grid grid-cols-2 content-start gap-3.5 sm:gap-5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <PostCardSkeleton key={i} />
+        ))}
       </div>
-      
-      {/* Right Col */}
-      <aside className="w-full lg:w-[320px] xl:w-[360px] shrink-0">
-        <div className="flex items-center gap-3 mb-6">
-           <div className="h-[30px] w-[160px] shimmer rounded" />
-           <div className="flex-1 h-[2px] bg-border" />
-        </div>
-        <div className="flex flex-col">
-           {Array.from({ length: 6 }).map((_, i) => (
-             <div key={i} className="flex items-start gap-3 py-4 border-b border-border last:border-0">
-               <div className="w-8 font-bold text-2xl text-border shimmer-text">{(i+1).toString().padStart(2, '0')}</div>
-               <div className="flex-1 flex flex-col gap-2 pt-1">
-                 <div className="h-[18px] w-full shimmer rounded" />
-                 <div className="h-[18px] w-4/5 shimmer rounded" />
-               </div>
-             </div>
-           ))}
-        </div>
-      </aside>
+    </div>
+  );
+}
+
+/* -- Exactly LatestNews ------------------------------ */
+function LatestNewsSkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 sm:gap-5 py-4 sm:py-5">
+            <div className="shimmer aspect-video w-39 sm:w-67.5 xl:w-[320px] shrink-0 rounded-[10px]" />
+            <div className="flex-1 flex flex-col gap-2.5">
+              <div className="h-3 w-1/4 shimmer rounded" />
+              <div className="h-5 w-full shimmer rounded" />
+              <div className="h-5 w-2/3 shimmer rounded" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="shimmer self-start h-105 rounded-2xl" />
     </div>
   );
 }
@@ -154,71 +126,44 @@ function ReviewsGridSkeleton({ count = 6 }) {
   );
 }
 
-/* -- Exactly Games Overlay Section ------------------- */
-function GamesOverlaySkeleton() {
+/* -- Exactly NewReleases ----------------------------- */
+function NewReleasesSkeleton() {
   return (
     <section className="mb-10 md:mb-14">
-      <div className="relative z-10">
-         <SectionHeadSkeleton className="mb-6" />
-         <div className="mb-6">
-           {/* Tab Bar */}
-           <div className="flex gap-6 mb-8 overflow-hidden">
-             {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-4 w-[100px] shimmer rounded-sm" />
-             ))}
-           </div>
-           {/* 5 Cards */}
-           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-5">
-             {Array.from({ length: 5 }).map((_, i) => (
-               <div key={i} className={`block overflow-hidden ${i === 4 ? 'hidden md:block' : ''}`}>
-                 <div className="w-full aspect-[2/3] shimmer rounded-none border border-[rgba(255,255,255,0.08)]" />
-                 <div className="pt-[10px] flex flex-col gap-1.5">
-                   <div className="h-[16px] md:h-[18px] w-full shimmer rounded" />
-                   <div className="h-[14px] w-2/3 shimmer rounded hidden md:block" />
-                 </div>
-               </div>
-             ))}
-           </div>
-         </div>
-         <SeeMoreBtnSkeleton />
+      <SectionHeadSkeleton />
+      <div className="grid grid-cols-3 gap-x-3.5 gap-y-5 lg:grid-cols-6 lg:gap-x-5">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i}>
+            <div className="shimmer aspect-2/3 w-full rounded-xl mb-2.5" />
+            <div className="shimmer h-4 w-full rounded" />
+          </div>
+        ))}
       </div>
+      <SeeMoreBtnSkeleton />
     </section>
   );
 }
 
-/* -- Exactly Discovery Tabs Section ------------------- */
-function DiscoveryTabsSkeleton() {
+/* -- Exactly Core Picks ------------------------------ */
+function CorePicksSkeleton() {
   return (
-    <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mb-0">
-      
-      {/* Left Col (845px max) */}
-      <div className="w-full" style={{ maxWidth: '845px' }}>
-         <SectionHeadSkeleton />
-         <div className="w-full overflow-hidden mb-5 border-b border-border">
-           <div className="flex">
-             {Array.from({ length: 5 }).map((_, i) => (
-               <div key={i} className="mr-7 pb-2.5 h-4 w-[80px] shimmer rounded-sm" />
-             ))}
-           </div>
-         </div>
-         <div className="flex flex-col mt-4">
-           <div className="mb-4">
-             <PostCardSkeleton big />
-           </div>
-           <div className="grid grid-cols-2 gap-4 lg:gap-5 mt-4">
-             {Array.from({ length: 6 }).map((_, i) => (
-               <PostCardSkeleton key={i} horizontalMobile />
-             ))}
-           </div>
-         </div>
+    <section className="mb-10 md:mb-14">
+      <SectionHeadSkeleton />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 sm:gap-5 py-4 sm:py-5">
+              <div className="shimmer aspect-video w-39 sm:w-67.5 xl:w-[320px] shrink-0 rounded-[10px]" />
+              <div className="flex-1 flex flex-col gap-2.5">
+                <div className="h-3 w-1/4 shimmer rounded" />
+                <div className="h-5 w-full shimmer rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="shimmer self-start h-87.5 rounded-2xl" />
       </div>
-
-      {/* Right Col (Poll) */}
-      <div className="flex-1 w-full min-w-0 mt-2 lg:mt-[145px]">
-         <div className="w-full h-[350px] shimmer rounded-xl border border-border" />
-      </div>
-      
-    </div>
+    </section>
   );
 }
 
@@ -242,19 +187,19 @@ export default function HomepageLoading() {
         </div>
       )}
 
-      <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-10 md:pt-14 pb-0">
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-10 md:pt-14 pb-0">
         
         {/* LATEST NEWS */}
         <section className="mb-14 md:mb-20">
            <SectionHeadSkeleton />
-           <NewsWithTrendingSkeleton sidebarTitle="Trending News" />
+           <LatestNewsSkeleton />
            <SeeMoreBtnSkeleton />
         </section>
 
         {/* REVIEWS */}
         <section className="mb-10 md:mb-14">
            <SectionHeadSkeleton />
-           <ReviewsGridSkeleton count={6} />
+           <HomeReviewsSkeleton />
            <SeeMoreBtnSkeleton />
         </section>
 
@@ -265,13 +210,8 @@ export default function HomepageLoading() {
           </div>
         )}
 
-        {/* POLL */}
-        <section className="mb-14 md:mb-20 flex justify-center w-full">
-           <div className="w-full max-w-[800px] h-[350px] shimmer rounded-xl border border-border" />
-        </section>
-
-        {/* GAMES */}
-        <GamesOverlaySkeleton />
+        {/* NEW RELEASES */}
+        <NewReleasesSkeleton />
 
         {/* DEALS */}
         <section className="mb-10 md:mb-14">
@@ -283,13 +223,13 @@ export default function HomepageLoading() {
         {/* GUIDES */}
         <section className="mb-14 md:mb-20">
            <SectionHeadSkeleton />
-           <NewsWithTrendingSkeleton sidebarTitle="Popular Guides" />
+           <HomeReviewsSkeleton featuredLast />
            <SeeMoreBtnSkeleton />
         </section>
 
         {/* DISCOVERY */}
         <section className="mb-14 md:mb-20">
-           <DiscoveryTabsSkeleton />
+           <CorePicksSkeleton />
         </section>
 
       </div>

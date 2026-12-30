@@ -21,6 +21,9 @@ const emptyValues: PollFormValues = {
   expiresAt: '',
 };
 
+/** Stays in view while the form scrolls inside the modal. */
+const FOOTER = 'sticky -bottom-4 z-10 -mx-5 -mb-4 flex items-center gap-3 border-t border-border bg-bg-surface px-5 py-3';
+
 interface PollFormModalProps {
   /** null = create a new poll, otherwise edit the poll with this id */
   pollId: string | null;
@@ -32,7 +35,7 @@ interface PollFormModalProps {
 
 export default function PollFormModal({ pollId, isOpen, onClose, onMutate }: PollFormModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={pollId ? 'Edit Poll' : 'New Poll'} size="xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={pollId ? 'Edit Poll' : 'New Poll'} size="2xl" bodyClassName="px-5 pt-5">
       {pollId
         ? <EditPollForm pollId={pollId} onClose={onClose} onMutate={onMutate} />
         : <CreatePollForm onClose={onClose} onMutate={onMutate} />}
@@ -81,11 +84,11 @@ function CreatePollForm({ onClose, onMutate }: { onClose: () => void; onMutate: 
   return (
     <div className="space-y-5">
       <PollForm values={values} onChange={setValues} />
-      <div className="flex items-center gap-3 pt-2 border-t border-border">
+      <div className={cn(FOOTER, 'justify-end')}>
+        <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button onClick={handleSubmit} disabled={saving} icon={saving ? <Spinner className="w-4 h-4 animate-spin" /> : undefined}>
           {saving ? 'Creating…' : 'Create Poll'}
         </Button>
-        <Button variant="secondary" onClick={onClose}>Cancel</Button>
       </div>
     </div>
   );
@@ -111,7 +114,7 @@ function EditPollForm({ pollId, onClose, onMutate }: { pollId: string; onClose: 
         question: poll.question,
         options: poll.Options.map((o: any) => ({ text: o.text, allowCustomInput: o.allowCustomInput || false })),
         allowMultiple: poll.allowMultiple,
-        homepageSlot: (poll.homepageSlot as 1 | 2 | null) ?? null,
+        homepageSlot: poll.homepageSlot === 2 ? 2 : null,
         articleId: poll.articleId ?? '',
         expiresAt: poll.expiresAt ? poll.expiresAt.slice(0, 16) : '',
       });
@@ -269,7 +272,7 @@ function EditPollForm({ pollId, onClose, onMutate }: { pollId: string; onClose: 
       <PollForm values={values} onChange={setValues} locked />
 
       {/* Action buttons */}
-      <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
+      <div className={cn(FOOTER, 'flex-wrap')}>
         <Button onClick={handleSave} disabled={saving} icon={saving ? <Spinner className="w-4 h-4 animate-spin" /> : undefined}>
           Save Changes
         </Button>

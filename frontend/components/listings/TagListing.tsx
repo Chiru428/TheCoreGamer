@@ -37,13 +37,13 @@ export default async function TagListing({ slug, page }: { slug: string; page: n
       {/* -- TOP AD SLOT -- */}
       {adsEnabled && (
       <div className="hidden sm:flex w-full bg-[#D0D0D0] dark:bg-[#0A0A10] py-5 justify-center border-b border-black/5 dark:border-white/5">
-        <div className="w-full max-w-[970px] min-h-[250px] flex items-center justify-center">
+        <div className="w-full max-w-242.5 min-h-62.5 flex items-center justify-center">
           <AdSlot slot="ADS-01" className="w-full" />
         </div>
       </div>
       )}
       
-      <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
         <ContentTypeHeading 
           title={currentTag?.name ?? slug}
           description={currentTag?.description ?? `Articles tagged with "${currentTag?.name ?? slug}"`}
@@ -51,10 +51,10 @@ export default async function TagListing({ slug, page }: { slug: string; page: n
         />
 
         {/* Two-column layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] xl:grid-cols-[900px_1fr] gap-6 md:gap-8 items-start min-h-screen">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 md:gap-8 items-start min-h-screen">
           
           {/* -- Main list ----------------------------------- */}
-          <div className="lg:border-r-2 lg:border-border lg:pr-8">
+          <div className="min-w-0">
             {articles.length === 0 ? (
               <div className="text-center py-20 text-text-muted">No articles found for this tag.</div>
             ) : (
@@ -67,7 +67,7 @@ export default async function TagListing({ slug, page }: { slug: string; page: n
                         article={a}
                         showBadge={true}
                         hideMetaBadgeOnMobile={true}
-                        titleClassName="!text-[16px] leading-tight"
+                        titleClassName="text-[16px]! leading-tight"
                         showExcerptOnMobile={false}
                         showExcerpt={false}
                         showBackground={false}
@@ -78,7 +78,7 @@ export default async function TagListing({ slug, page }: { slug: string; page: n
                     </div>
                     {/* Desktop View: List card */}
                     <div className="hidden sm:block">
-                      <SharedListCard article={a} priority={i === 0} isLast={i === articles.length - 1} />
+                      <SharedListCard showType article={a} priority={i === 0} />
                     </div>
                   </div>
                 ))}
@@ -101,7 +101,7 @@ export default async function TagListing({ slug, page }: { slug: string; page: n
 
             {/* Sticky Bottom Ad in Sidebar */}
             {adsEnabled && (
-            <div className="hidden md:flex justify-center md:sticky md:top-[var(--sticky-offset)] mt-4">
+            <div className="hidden md:flex justify-center md:sticky md:top-(--sticky-offset) mt-4">
               <AdSlot slot="ADS-06" />
             </div>
             )}

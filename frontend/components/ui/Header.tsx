@@ -50,7 +50,7 @@ function MobileNavItem({ link, index, setMobileMenuOpen, pathname, isActive, get
       <Link
         href={link.href}
         onClick={() => setMobileMenuOpen(false)}
-        className={`hud-nav-item flex items-center gap-[12px] px-[10px] py-[11px] text-[18px] font-bold transition-colors ${active ? 'is-active' : ''}`}
+        className={`hud-nav-item flex items-center gap-3 px-2.5 py-2.75 text-[18px] font-bold transition-colors ${active ? 'is-active' : ''}`}
         style={{ color: active ? 'var(--accent)' : 'var(--text-primary)' }}
       >
         <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: active ? 'var(--accent)' : 'var(--icon-color)' }}>
@@ -65,16 +65,16 @@ function MobileNavItem({ link, index, setMobileMenuOpen, pathname, isActive, get
     <div className="flex flex-col">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`hud-nav-item flex items-center justify-between px-[10px] py-[11px] text-[18px] font-bold transition-colors w-full ${active ? 'is-active' : ''}`}
+        className={`hud-nav-item flex items-center justify-between px-2.5 py-2.75 text-[18px] font-bold transition-colors w-full ${active ? 'is-active' : ''}`}
         style={{ color: active ? 'var(--accent)' : 'var(--text-primary)' }}
       >
-        <div className="flex items-center gap-[12px]">
+        <div className="flex items-center gap-3">
           <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: active ? 'var(--accent)' : 'var(--icon-color)' }}>
             {getNavIcon(titleCaseLabel)}
           </div>
           {titleCaseLabel}
         </div>
-        <ChevronDown className={`w-[16px] h-[16px] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} style={{ color: 'var(--text-secondary)' }} />
+        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} style={{ color: 'var(--text-secondary)' }} />
       </button>
       
       <AnimatePresence>
@@ -85,7 +85,7 @@ function MobileNavItem({ link, index, setMobileMenuOpen, pathname, isActive, get
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="flex flex-col gap-1 pl-[52px] pr-4 py-2">
+            <div className="flex flex-col gap-1 pl-13 pr-4 py-2">
               {link.children.map((child: any) => {
                 const childActive = pathname === child.href;
                 return (
@@ -257,27 +257,27 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
 
   const getNavIcon = (label: string) => {
     switch (label) {
-      case 'Home': return <Home className="w-[20px] h-[20px]" />;
-      case 'Games': return <Gamepad2 className="w-[20px] h-[20px]" />;
-      case 'Articles': return <FileText className="w-[20px] h-[20px]" />;
-      case 'Guides': return <Compass className="w-[20px] h-[20px]" />;
-      case 'Reviews': return <Award className="w-[20px] h-[20px]" />;
-      case 'News': return <Newspaper className="w-[20px] h-[20px]" />;
-      case 'Opinions': return <Lightbulb className="w-[20px] h-[20px]" />;
-      case 'Features': return <Star className="w-[20px] h-[20px]" />;
-      case 'Lists': return <List className="w-[20px] h-[20px]" />;
-      case 'Mod Guides': return <Puzzle className="w-[20px] h-[20px]" />;
-      case 'Walkthroughs': return <Map className="w-[20px] h-[20px]" />;
-      case 'Videos': return <Play className="w-[20px] h-[20px]" />;
-      case 'Deals': return <Tag className="w-[20px] h-[20px]" />;
-      case 'Hardware': return <Cpu className="w-[20px] h-[20px]" />;
-      case 'Gaming': return <Mouse className="w-[20px] h-[20px]" />;
-      case 'Mobile': return <Smartphone className="w-[20px] h-[20px]" />;
-      case 'Roundups': return <Hash className="w-[20px] h-[20px]" />;
-      case 'Interviews': return <Mic className="w-[20px] h-[20px]" />;
-      case 'How To': return <CheckSquare className="w-[20px] h-[20px]" />;
-      case 'Discussions': return <MessageSquare className="w-[20px] h-[20px]" />;
-      default: return <Zap className="w-[20px] h-[20px]" />;
+      case 'Home': return <Home className="w-5 h-5" />;
+      case 'Games': return <Gamepad2 className="w-5 h-5" />;
+      case 'Articles': return <FileText className="w-5 h-5" />;
+      case 'Guides': return <Compass className="w-5 h-5" />;
+      case 'Reviews': return <Award className="w-5 h-5" />;
+      case 'News': return <Newspaper className="w-5 h-5" />;
+      case 'Opinions': return <Lightbulb className="w-5 h-5" />;
+      case 'Features': return <Star className="w-5 h-5" />;
+      case 'Lists': return <List className="w-5 h-5" />;
+      case 'Mod Guides': return <Puzzle className="w-5 h-5" />;
+      case 'Walkthroughs': return <Map className="w-5 h-5" />;
+      case 'Videos': return <Play className="w-5 h-5" />;
+      case 'Deals': return <Tag className="w-5 h-5" />;
+      case 'Hardware': return <Cpu className="w-5 h-5" />;
+      case 'Gaming': return <Mouse className="w-5 h-5" />;
+      case 'Mobile': return <Smartphone className="w-5 h-5" />;
+      case 'Roundups': return <Hash className="w-5 h-5" />;
+      case 'Interviews': return <Mic className="w-5 h-5" />;
+      case 'How To': return <CheckSquare className="w-5 h-5" />;
+      case 'Discussions': return <MessageSquare className="w-5 h-5" />;
+      default: return <Zap className="w-5 h-5" />;
     }
   };
 
@@ -319,7 +319,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
             className="w-full overflow-hidden border-b border-white/10"
             style={{ background: 'rgba(0,0,0,0.25)' }}
           >
-            <div ref={tickerRef} className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 h-[24px] md:h-[26px] flex items-center gap-2.5 overflow-x-auto no-scrollbar text-[12px] md:text-[13px]">
+            <div ref={tickerRef} className="w-full max-w-7xl mx-auto px-4 lg:px-0 h-6 md:h-6.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar text-[12px] md:text-[13px]">
               {tickerArticles.map((a, i) => (
                 <span key={a.id} className="flex items-center gap-2.5 shrink-0">
                   {i > 0 && <span className="opacity-25" style={{ color: 'var(--nav-link)' }}>|</span>}
@@ -338,10 +338,10 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
       </AnimatePresence>
 
       {/* Row 2 — logo + nav + search + theme + account, merged into a single row */}
-      <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 h-[46px] md:h-[64px] flex items-center gap-4 lg:gap-6">
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 h-11.5 md:h-16 flex items-center gap-4 lg:gap-6">
         <Link href="/" className="flex shrink-0 items-center" aria-label="TheCoreGamer Home">
           <div className="flex items-center">
-            <img src="/logo_white.svg?v=2" alt="TheCoreGamer Logo" className="h-5 md:h-[24px] w-auto object-contain" />
+            <img src="/logo_white.svg?v=2" alt="TheCoreGamer Logo" className="h-5 md:h-6 w-auto object-contain" />
           </div>
         </Link>
 
@@ -445,7 +445,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
 
               {accountMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-max min-w-[200px] py-2 rounded-xl overflow-hidden z-50 bg-[var(--bg2)] border border-black/10 dark:border-white/10 shadow-2xl"
+                  className="dropdown-panel absolute right-0 top-full mt-2 w-max min-w-50 py-2 rounded-xl overflow-hidden z-50 bg-(--bg2) border border-black/10 dark:border-white/10 shadow-2xl"
                   style={{ boxShadow: '0 16px 32px rgba(0,0,0,0.5)' }}
                   role="menu"
                 >
@@ -520,7 +520,7 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[9998] bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-9998 bg-black/60 backdrop-blur-sm"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
@@ -529,10 +529,10 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
             <motion.button
               initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.2 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed top-[18px] right-[18px] z-[9999] p-2 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors border border-white/10"
+              className="fixed top-4.5 right-4.5 z-9999 p-2 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors border border-white/10"
               aria-label="Close sidebar"
             >
-              <X className="w-[24px] h-[24px]" />
+              <X className="w-6 h-6" />
             </motion.button>
 
             {/* Drawer */}
@@ -588,21 +588,21 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
               `}</style>
 
               {/* header */}
-              <div className="flex flex-col px-5 pt-7 pb-5 border-b border-[color:var(--divider)] shrink-0">
-                <div className="flex items-center gap-[14px]">
+              <div className="flex flex-col px-5 pt-7 pb-5 border-b border-(--divider) shrink-0">
+                <div className="flex items-center gap-3.5">
                   {authLoading ? (
                     <div className="flex items-center gap-2 animate-pulse" aria-hidden="true">
-                      <div className="w-[46px] h-[46px] rounded-full shrink-0" style={{ background: 'var(--divider)' }} />
+                      <div className="w-11.5 h-11.5 rounded-full shrink-0" style={{ background: 'var(--divider)' }} />
                       <div className="w-20 h-3 rounded" style={{ background: 'var(--divider)' }} />
                     </div>
                   ) : isAuthenticated && user ? (
                     <>
                       {user.avatarUrl ? (
-                        <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0">
+                        <div className="w-13.5 h-13.5 rounded-full overflow-hidden shrink-0">
                           <img src={user.avatarUrl} alt={user.displayName} className="w-full h-full object-cover" />
                         </div>
                       ) : (
-                        <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0 flex items-center justify-center text-[22px] font-bold text-[#1A0A03]" style={{ background: 'var(--accent)', fontFamily: 'var(--font-display)' }}>
+                        <div className="w-13.5 h-13.5 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-[22px] font-bold text-[#1A0A03]" style={{ background: 'var(--accent)', fontFamily: 'var(--font-display)' }}>
                           {getInitials(user.displayName)[0]}
                         </div>
                       )}
@@ -610,21 +610,21 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
                     </>
                   ) : (
                     <>
-                      <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0 flex items-center justify-center text-[22px] font-bold" style={{ background: 'var(--divider)', color: 'var(--text-muted)', fontFamily: 'var(--font-display)' }}>
+                      <div className="w-13.5 h-13.5 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-[22px] font-bold" style={{ background: 'var(--divider)', color: 'var(--text-muted)', fontFamily: 'var(--font-display)' }}>
                         G
                       </div>
                       <div className="flex flex-col">
                         <div className="text-[20px] font-bold tracking-[0.2px] mb-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>Guest</div>
-                        <HeaderPill href={loginHref(pathname)} icon={UserCircle} accent underlineOnHover onClick={() => setMobileMenuOpen(false)} className="text-[10.5px] px-2 py-0.5 h-[26px]">Sign in / Create account</HeaderPill>
+                        <HeaderPill href={loginHref(pathname)} icon={UserCircle} accent underlineOnHover onClick={() => setMobileMenuOpen(false)} className="text-[10.5px] px-2 py-0.5 h-6.5">Sign in / Create account</HeaderPill>
                       </div>
                     </>
                   )}
                 </div>
 
-                <div className="flex items-center gap-6 mt-[18px]">
-                  <div className="relative flex items-center p-[4px] rounded-full shrink-0" style={{ background: 'var(--divider)' }}>
+                <div className="flex items-center gap-6 mt-4.5">
+                  <div className="relative flex items-center p-1 rounded-full shrink-0" style={{ background: 'var(--divider)' }}>
                     <div 
-                      className="absolute inset-y-[4px] w-12 rounded-full shadow-sm transition-transform duration-300 ease-out"
+                      className="absolute inset-y-1 w-12 rounded-full shadow-sm transition-transform duration-300 ease-out"
                       style={{ 
                         background: 'var(--surface)',
                         transform: theme === 'dark' ? 'translateX(100%)' : 'translateX(0)' 
@@ -632,19 +632,19 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
                     />
                     <button 
                       onClick={() => setTheme('light')} 
-                      className="relative z-10 w-12 h-[30px] flex items-center justify-center transition-colors duration-200"
+                      className="relative z-10 w-12 h-7.5 flex items-center justify-center transition-colors duration-200"
                       style={{ color: theme === 'light' ? 'var(--text-primary)' : 'var(--text-muted)' }}
                       aria-label="Light mode"
                     >
-                      <Sun className="w-[16px] h-[16px]" />
+                      <Sun className="w-4 h-4" />
                     </button>
                     <button 
                       onClick={() => setTheme('dark')} 
-                      className="relative z-10 w-12 h-[30px] flex items-center justify-center transition-colors duration-200"
+                      className="relative z-10 w-12 h-7.5 flex items-center justify-center transition-colors duration-200"
                       style={{ color: theme === 'dark' ? 'var(--text-primary)' : 'var(--text-muted)' }}
                       aria-label="Dark mode"
                     >
-                      <Moon className="w-[16px] h-[16px]" />
+                      <Moon className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -655,24 +655,24 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
               </div>
 
               {/* nav */}
-              <nav className="flex-1 overflow-y-auto px-[14px] pt-[18px] pb-4 flex flex-col">
+              <nav className="flex-1 overflow-y-auto px-3.5 pt-4.5 pb-4 flex flex-col">
                 {isAuthenticated && user && (
                   <>
-                    <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="hud-nav-item flex items-center gap-[12px] px-[10px] py-[11px] text-[18px] font-bold transition-colors" style={{ color: 'var(--text-primary)' }}>
+                    <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="hud-nav-item flex items-center gap-3 px-2.5 py-2.75 text-[18px] font-bold transition-colors" style={{ color: 'var(--text-primary)' }}>
                       <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: 'var(--icon-color)' }}>
-                        <UserCircle className="w-[20px] h-[20px]" />
+                        <UserCircle className="w-5 h-5" />
                       </div>
                       My account
                     </Link>
                     {STAFF_ROLES.includes(user.role) && (
-                      <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="hud-nav-item flex items-center gap-[12px] px-[10px] py-[11px] text-[18px] font-bold transition-colors" style={{ color: 'var(--text-primary)' }}>
+                      <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="hud-nav-item flex items-center gap-3 px-2.5 py-2.75 text-[18px] font-bold transition-colors" style={{ color: 'var(--text-primary)' }}>
                         <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: 'var(--icon-color)' }}>
-                          <Shield className="w-[20px] h-[20px]" />
+                          <Shield className="w-5 h-5" />
                         </div>
                         Admin panel
                       </Link>
                     )}
-                    <div className="h-[1px] mx-2 my-4 shrink-0" style={{ background: 'var(--divider)' }}></div>
+                    <div className="h-px mx-2 my-4 shrink-0" style={{ background: 'var(--divider)' }}></div>
                   </>
                 )}
                 
@@ -698,11 +698,11 @@ export default function Header({ tickerArticles = [], navLinks }: { tickerArticl
               </nav>
 
               {/* footer */}
-              <div className="px-[18px] pt-[16px] pb-[20px] shrink-0 border-t border-[color:var(--divider)] mt-auto">
+              <div className="px-4.5 pt-4 pb-5 shrink-0 border-t border-(--divider) mt-auto">
                 {isAuthenticated && user && (
-                  <button onClick={async () => { setMobileMenuOpen(false); const callbackUrl = pathAfterSignOut(); clearSession(); await signOut({ callbackUrl }); }} className="flex items-center gap-[12px] px-[10px] py-[11px] w-full text-[18px] font-bold border transition-colors" style={{ border: '1px solid var(--danger-dim)', background: 'var(--danger-dim)', color: 'var(--danger)' }}>
+                  <button onClick={async () => { setMobileMenuOpen(false); const callbackUrl = pathAfterSignOut(); clearSession(); await signOut({ callbackUrl }); }} className="flex items-center gap-3 px-2.5 py-2.75 w-full text-[18px] font-bold border transition-colors" style={{ border: '1px solid var(--danger-dim)', background: 'var(--danger-dim)', color: 'var(--danger)' }}>
                     <div className="shrink-0 flex items-center justify-center transition-colors" style={{ color: 'var(--icon-color)' }}>
-                      <LogOut className="w-[20px] h-[20px]" />
+                      <LogOut className="w-5 h-5" />
                     </div>
                     Sign out
                   </button>

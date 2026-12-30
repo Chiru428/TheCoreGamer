@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import type { GameHubData } from '@/types';
+import { useScrollToHash } from '@/hooks/useScrollToHash';
 import OverviewTab from './OverviewTab';
 import ReviewsTab from './ReviewsTab';
 import ArticlesTab from './ArticlesTab';
@@ -35,19 +36,21 @@ function GameHubTabsView({
 }: { game: GameHubData; slug: string; active: TabId; selectTab: (tab: TabId) => void }) {
   return (
     <>
+      {/* #reviews target. Separate from the bar, which is sticky and so can't be scrolled to. */}
+      <div id="reviews" style={{ scrollMarginTop: 'var(--sticky-offset, 90px)' }} />
       <nav 
         className="w-full bg-[#2453A4] sticky z-30 shadow-lg" 
         style={{ top: 'var(--sticky-offset, 90px)' }}
         aria-label="Game sections"
       >
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-8 h-[50px] flex overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 h-12.5 flex overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               role="tab"
               type="button"
               aria-selected={active === tab.id}
-              className={`flex items-center px-4 md:px-5 h-full font-bold text-[13px] uppercase tracking-wide border-b-4 transition-colors flex-shrink-0 ${
+              className={`flex items-center px-4 md:px-5 h-full font-bold text-[13px] uppercase tracking-wide border-b-4 transition-colors shrink-0 ${
                 active === tab.id 
                   ? 'text-white border-white' 
                   : 'text-white/70 border-transparent hover:text-white hover:border-white/50'
@@ -94,6 +97,8 @@ export default function GameHubTabs({ game, slug }: { game: GameHubData; slug: s
       setActive('overview');
     }
   }, [searchParams]);
+
+  useScrollToHash('reviews');
 
   const selectTab = (tab: TabId) => {
     setActive(tab);

@@ -20,6 +20,8 @@ const NAV = [
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  // The profile tab is as wide as the public profile page; the other tabs are narrower.
+  const wide = pathname === '/settings/profile';
   const hasRole = useAuthStore((s) => s.hasRole);
 
   const nav = hasRole([Role.AUTHOR, Role.EDITOR, Role.ADMIN])
@@ -38,7 +40,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   return (
     <div
-      className="w-full max-w-265 mx-auto px-4 py-4 md:py-8"
+      className={cn('w-full mx-auto px-4 py-4 md:py-8', wide ? 'max-w-300' : 'max-w-265')}
       style={{
         '--color-accent': '#1D84F5',
         '--accent': '#1D84F5',
@@ -97,7 +99,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         </nav>
 
         {/* Content */}
-        <div className="w-full min-w-0 max-w-265 mx-auto md:px-4 md:py-8">
+        <div className={cn('w-full min-w-0 mx-auto md:py-8', !wide && 'max-w-265 md:px-4')}>
           {children}
         </div>
 

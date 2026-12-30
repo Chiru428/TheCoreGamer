@@ -19,8 +19,8 @@ export default function Skeleton({ className, variant = 'text', ...props }: Skel
 
 export function PostCardSkeleton() {
   return (
-    <div className="flex items-start sm:items-stretch py-4 sm:py-0 sm:h-[130px] overflow-hidden">
-      <Skeleton className="relative w-[140px] min-w-[140px] aspect-video sm:aspect-auto sm:h-full sm:w-[231px] sm:min-w-[231px] overflow-hidden flex-shrink-0 rounded-none" />
+    <div className="flex items-start sm:items-stretch py-4 sm:py-0 sm:h-32.5 overflow-hidden">
+      <Skeleton className="relative w-35 min-w-35 aspect-video sm:aspect-auto sm:h-full sm:w-57.75 sm:min-w-57.75 overflow-hidden shrink-0 rounded-none" />
       <div className="flex flex-col flex-1 pt-0 sm:pt-3 px-3.5 pb-3.5">
         <div className="mb-2 flex items-center gap-1.5 shrink-0">
           <Skeleton className="h-3 w-16 rounded-md" />
@@ -40,11 +40,11 @@ export function PostCardSkeleton() {
 
 export function PageHeaderSkeleton() {
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-0 md:px-6 xl:px-0 mt-0 md:mt-10 mb-6 md:mb-8 h-[120px] md:h-auto">
+    <div className="w-full max-w-7xl mx-auto px-0 md:px-6 xl:px-0 mt-0 md:mt-10 mb-6 md:mb-8 h-30 md:h-auto">
       <div className="w-full h-full bg-[#111111] px-6 md:px-8 py-0 md:py-10 flex flex-col justify-center items-center">
-        <Skeleton className="h-[12px] w-16 mb-2 rounded" style={{ background: 'rgba(255,255,255,0.08)' }} />
-        <Skeleton className="h-[36px] md:h-[48px] w-3/4 max-w-md mx-auto mb-3 rounded-lg" style={{ background: 'rgba(255,255,255,0.08)' }} />
-        <Skeleton className="hidden md:block h-[20px] w-2/3 max-w-sm mx-auto rounded-md" style={{ background: 'rgba(255,255,255,0.06)' }} />
+        <Skeleton className="h-3 w-16 mb-2 rounded" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        <Skeleton className="h-9 md:h-12 w-3/4 max-w-md mx-auto mb-3 rounded-lg" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        <Skeleton className="hidden md:block h-5 w-2/3 max-w-sm mx-auto rounded-md" style={{ background: 'rgba(255,255,255,0.06)' }} />
       </div>
     </div>
   );
@@ -52,10 +52,10 @@ export function PageHeaderSkeleton() {
 
 export function ContentTypeHeadingSkeleton() {
   return (
-    <div className="w-full max-w-[1280px] mx-auto px-0 lg:mt-10 mb-6 md:mb-8 h-[100px] lg:h-auto">
-      <div className="w-full h-full bg-[#111111] px-6 lg:px-8 py-0 lg:py-10 flex flex-col justify-center">
-        <Skeleton className="h-[12px] w-16 mb-2 rounded" style={{ background: 'rgba(255,255,255,0.08)' }} />
-        <Skeleton className="h-[36px] md:h-[48px] w-48 rounded-lg" style={{ background: 'rgba(255,255,255,0.08)' }} />
+    <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 mt-6 md:mt-10 mb-6 md:mb-8">
+      <div className="w-full rounded-2xl border border-(--border) bg-(--bg2) px-5 md:px-8 py-6 md:py-8 flex flex-col justify-center">
+        <Skeleton className="h-3 w-16 mb-2 rounded" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        <Skeleton className="h-9 md:h-12 w-48 rounded-lg" style={{ background: 'rgba(255,255,255,0.08)' }} />
       </div>
     </div>
   );
@@ -77,29 +77,12 @@ function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number })
 
 export function RowCardSkeleton() {
   return (
-    <div className="flex flex-col sm:flex-row w-full bg-transparent relative overflow-hidden pb-3 sm:pb-4 mb-6 sm:mb-8 border-b border-[var(--border)] h-auto sm:min-h-[135px] lg:min-h-[180px]">
-      {/* Thumbnail */}
-      <Skeleton 
-        className="shrink-0 w-full sm:w-[240px] lg:w-[320px] aspect-[16/9]"
-        style={{
-          borderTopLeftRadius: '4px',
-          borderBottomLeftRadius: '4px',
-          borderTopRightRadius: '0px',
-          borderBottomRightRadius: '30px',
-        }}
-      />
-      
-      {/* Content */}
-      <div className="flex flex-col min-w-0 flex-1 p-4 sm:p-4 lg:py-3 lg:px-5 justify-start">
-        <Skeleton className="h-4 w-32 mb-2 rounded-md" /> {/* Meta info */}
-        <div className="space-y-2 mb-3 mt-1.5 sm:mt-2">
-          <Skeleton className="h-6 sm:h-7 w-3/4 rounded-md" /> {/* Title Line 1 */}
-          <Skeleton className="h-6 sm:h-7 w-1/2 rounded-md" /> {/* Title Line 2 */}
-        </div>
-        {/* Excerpt block instead of lines */}
-        <div className="mt-1 lg:mt-1.5 mb-[8px]">
-          <Skeleton className="h-14 sm:h-16 w-full rounded-md" /> 
-        </div>
+    <div className="flex items-center gap-3 sm:gap-5 py-4 sm:py-5">
+      <Skeleton className="aspect-video w-39 sm:w-67.5 xl:w-[320px] shrink-0 rounded-[10px]" />
+      <div className="flex-1 min-w-0 space-y-2.5">
+        <Skeleton className="h-3 w-1/4 rounded-md" />
+        <Skeleton className="h-5 w-full rounded-md" />
+        <Skeleton className="h-5 w-2/3 rounded-md" />
       </div>
     </div>
   );
@@ -111,19 +94,19 @@ export function SidebarPanelSkeleton({ title }: { title: string }) {
     <div className="hidden lg:flex w-full flex-col gap-4">
       {/* Header with accent lines */}
       <div className="flex items-center gap-3 mb-1">
-        <div className="flex-1 h-[2px] bg-border" />
+        <div className="flex-1 h-0.5 bg-border" />
         <Skeleton className="h-5 w-32 rounded" />
-        <div className="flex-1 h-[2px] bg-border" />
+        <div className="flex-1 h-0.5 bg-border" />
       </div>
 
-      <Skeleton className="w-full h-[450px] rounded-xl" />
+      <Skeleton className="w-full h-112.5 rounded-xl" />
     </div>
   );
 }
 
 export function FilterBoxSkeleton() {
   return (
-    <Skeleton className="w-full h-[60px] md:h-[300px] rounded-xl" />
+    <Skeleton className="w-full h-15 md:h-75 rounded-2xl" />
   );
 }
 
@@ -140,9 +123,9 @@ export function ReviewDetailSkeleton() {
         <div className="absolute inset-0 shimmer opacity-40" />
         <div className="relative h-full flex flex-col items-center justify-center text-center px-5 pb-16 pt-10">
           <Skeleton className="h-3 w-16 mb-5" />
-          <Skeleton className="h-9 sm:h-12 w-4/5 max-w-[760px] mb-3" />
-          <Skeleton className="h-9 sm:h-12 w-3/5 max-w-[560px]" />
-          <Skeleton className="h-5 w-4/5 max-w-[620px] mt-6" />
+          <Skeleton className="h-9 sm:h-12 w-4/5 max-w-190 mb-3" />
+          <Skeleton className="h-9 sm:h-12 w-3/5 max-w-140" />
+          <Skeleton className="h-5 w-4/5 max-w-155 mt-6" />
           <div className="flex gap-3 mt-7">
             <Skeleton className="h-9 w-24 rounded-full" />
             <Skeleton className="h-9 w-24 rounded-full" />
@@ -157,29 +140,29 @@ export function ReviewDetailSkeleton() {
       </section>
 
       {/* Article — single centred column (mirrors the page: no sidebar) */}
-      <div className="relative z-10 bg-[var(--bg)]">
+      <div className="relative z-10 bg-(--bg)">
         {/* 1132px outer column = 1100px of content + 16px padding each side: images use 1100px, text is held to 910px */}
-        <div className="relative max-w-[1132px] mx-auto px-4 pt-8 pb-10">
+        <div className="relative max-w-283 mx-auto px-4 pt-8 pb-10">
           {/* Left action bar — 3 square icon buttons, placed outside the image frame, xl+ only */}
           <div
-            className="hidden xl:flex flex-col absolute top-8 w-[44px]"
+            className="hidden xl:flex flex-col absolute top-8 w-11"
             style={{ left: -60 }}
           >
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
           </div>
 
           {/* Article body — text at 910px, images at the full 1100px */}
           <div className="space-y-5">
-            <div className="max-w-[910px] mx-auto space-y-5">
+            <div className="max-w-227.5 mx-auto space-y-5">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-[92%]" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-4/5" />
             </div>
             <Skeleton className="w-full aspect-video rounded-none" />
-            <div className="max-w-[910px] mx-auto space-y-5">
+            <div className="max-w-227.5 mx-auto space-y-5">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-[88%]" />
               <Skeleton className="h-4 w-full" />
@@ -193,13 +176,13 @@ export function ReviewDetailSkeleton() {
           </div>
 
           {/* Everything after the body stays in the 910px reading column */}
-          <div className="max-w-[910px] mx-auto">
+          <div className="max-w-227.5 mx-auto">
 
           {/* Game card (mirrors components/review/ReviewInfoCard.tsx): cover panel with the hexagon
               score, title and user stars on the left; divided sections on the right */}
           <div className="my-6 grid md:grid-cols-[340px_1fr] overflow-hidden border border-border bg-bg-surface">
             {/* Same layout on every size: info laid over the cover; 2:3 on phones, taller panel from md up */}
-            <div className="relative aspect-[3/4] md:aspect-auto md:min-h-[400px]">
+            <div className="relative aspect-3/4 md:aspect-auto md:min-h-100">
               <Skeleton className="absolute inset-0 rounded-none" />
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-5 pb-5">
                 <div className="flex items-center gap-3.5">
@@ -297,19 +280,19 @@ export function ReviewDetailSkeleton() {
 
 export function DetailSkeleton() {
   return (
-    <article className="max-w-[1280px] mx-auto px-4 lg:px-0 pt-0 pb-6 md:py-6 relative">
+    <article className="max-w-7xl mx-auto px-4 lg:px-0 pt-0 pb-6 md:py-6 relative">
       {/* Full-width featured image */}
       <div className="w-full">
         <Skeleton className="w-full aspect-video rounded-none border-0" />
       </div>
 
-      <div className="max-w-[945.6px] lg:pl-[68px] relative">
+      <div className="max-w-[945.6px] lg:pl-17 relative">
         {/* Sticky left action bar — 3 square icon buttons */}
-        <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-[1000px] w-[44px] pt-4">
+        <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-250 w-11 pt-4">
           <div className="sticky top-24 flex flex-col items-center">
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
-            <Skeleton className="h-[44px] w-[44px] rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
+            <Skeleton className="h-11 w-11 rounded-none" />
           </div>
         </div>
 
@@ -384,7 +367,7 @@ export function DetailSkeleton() {
               {/* Right Sidebar */}
               <aside className="w-full lg:flex-1 flex-col hidden lg:flex">
                 <div className="sticky top-24 w-full">
-                  <Skeleton className="w-full h-[250px] rounded-none" />
+                  <Skeleton className="w-full h-62.5 rounded-none" />
                 </div>
                 <div className="mt-6 space-y-3">
                   <Skeleton className="h-5 w-36 mb-4" />
@@ -475,9 +458,9 @@ export function AdminDashboardSkeleton() {
               </div>
             </div>
           </div>
-          {/* Matches: flex-1 flex flex-col justify-end min-h-[200px] */}
-          <div className="flex-1 flex flex-col justify-end min-h-[200px]">
-            <Skeleton className="w-full h-[180px] rounded-xl" />
+          {/* Matches: flex-1 flex flex-col justify-end min-h-50 */}
+          <div className="flex-1 flex flex-col justify-end min-h-50">
+            <Skeleton className="w-full h-45 rounded-xl" />
           </div>
         </div>
 
@@ -487,11 +470,11 @@ export function AdminDashboardSkeleton() {
             <Skeleton className="h-5 w-5 rounded" />
             <Skeleton className="h-6 w-36" />
           </div>
-          <div className="flex-1 space-y-4 min-h-[200px]">
+          <div className="flex-1 space-y-4 min-h-50">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-bg-elevated/30 border border-white/5">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="h-9 w-9 rounded-full flex-shrink-0" />
+                  <Skeleton className="h-9 w-9 rounded-full shrink-0" />
                   <div className="space-y-1.5">
                     <Skeleton className="h-4 w-28" />
                     <Skeleton className="h-3 w-12" />
@@ -649,7 +632,7 @@ const GAME_HUB_TAB_COUNT = 7; // Overview, Reviews, Articles, Media, DLC & Editi
 function GameRatingBoxSkeleton() {
   return (
     <div
-      className="bg-[#183973] w-full max-w-[420px] mx-auto md:mx-0 md:w-[420px] shadow-sm"
+      className="bg-[#183973] w-full max-w-105 mx-auto md:mx-0 md:w-105 shadow-sm"
       aria-hidden
     >
       {/* Score tiles */}
@@ -688,7 +671,7 @@ function GameHeroSkeleton() {
   return (
     <section className="relative w-full flex flex-col">
       {/* Backdrop Image — desktop only */}
-      <div className="relative w-full md:h-[440px] xl:h-[470px] overflow-hidden hidden md:block">
+      <div className="relative w-full md:h-110 xl:h-117.5 overflow-hidden hidden md:block">
         <div className="absolute inset-0 shimmer" />
         <div className="absolute inset-0 bg-black/20" />
       </div>
@@ -698,36 +681,36 @@ function GameHeroSkeleton() {
         {/* MOBILE layout */}
         <div className="md:hidden pt-6 pb-6 flex flex-col">
           <div className="flex justify-center px-6">
-            <div className="w-[300px] bg-[#1c3e8a] p-2 border-2 border-white/40 shadow-xl">
-              <div className="w-full aspect-[2/3] shimmer" />
+            <div className="w-75 bg-[#1c3e8a] p-2 border-2 border-white/40 shadow-xl">
+              <div className="w-full aspect-2/3 shimmer" />
             </div>
           </div>
-          <div className="mt-5 flex flex-col gap-3 w-[300px] mx-auto">
+          <div className="mt-5 flex flex-col gap-3 w-75 mx-auto">
             <div className="shimmer rounded h-[37.5px] w-4/5 mx-auto" />
             <div className="flex flex-col items-center gap-3 w-full">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="flex flex-col items-center gap-0.5 w-full">
-                  <div className="shimmer rounded h-[18px] w-20" />
+                  <div className="shimmer rounded h-4.5 w-20" />
                   <div className="shimmer rounded h-6 w-3/4" />
                 </div>
               ))}
             </div>
           </div>
           {/* Rating box — full width, outside the 300px column (same as the real hero) */}
-          <div className="mt-6 px-4 w-full max-w-[560px] mx-auto">
+          <div className="mt-6 px-4 w-full max-w-140 mx-auto">
             <GameRatingBoxSkeleton />
           </div>
         </div>
 
         {/* DESKTOP layout — on xl+ the cover and rating box float above the bar */}
-        <div className="max-w-[1280px] mx-auto pr-4 lg:pr-8 relative min-h-[140px] hidden md:flex md:flex-col md:items-start xl:flex-row xl:items-center xl:min-h-[240px] justify-between pb-4 pt-4 pl-4 md:pl-[280px] lg:pl-[300px]">
+        <div className="max-w-7xl mx-auto pr-4 lg:pr-8 relative min-h-35 hidden md:flex md:flex-col md:items-start xl:flex-row xl:items-center xl:min-h-60 justify-between pb-4 pt-4 pl-4 md:pl-70 lg:pl-75">
           {/* Absolute Cover Art */}
-          <div className="absolute bottom-[-50px] left-4 lg:left-8 w-[260px] bg-[#2453A4] p-3 pb-[50px] z-20">
-            <div className="w-full aspect-[2/3] relative border-4 border-white shimmer" />
+          <div className="absolute -bottom-12.5 left-4 lg:left-8 w-65 bg-[#2453A4] p-3 pb-12.5 z-20">
+            <div className="w-full aspect-2/3 relative border-4 border-white shimmer" />
           </div>
 
           {/* Left Metadata */}
-          <div className="flex flex-col gap-2 z-10 py-4 flex-1 min-w-0 w-full xl:w-auto pr-4 md:pr-8 xl:pr-[460px]">
+          <div className="flex flex-col gap-2 z-10 py-4 flex-1 min-w-0 w-full xl:w-auto pr-4 md:pr-8 xl:pr-115">
             <div className="shimmer rounded" style={{ height: 44, width: '60%' }} />
             <div className="flex flex-col gap-2">
               <div className="shimmer rounded" style={{ height: 24, width: '70%' }} />
@@ -750,7 +733,7 @@ function GameHeroSkeleton() {
 function GameHubTabBarSkeleton() {
   return (
     <nav className="w-full bg-[#2453A4] sticky z-30 shadow-lg" style={{ top: 'var(--sticky-offset, 90px)' }} aria-hidden>
-      <div className="max-w-[1280px] mx-auto px-4 lg:px-8 h-[50px] flex overflow-hidden whitespace-nowrap">
+      <div className="max-w-7xl mx-auto px-4 lg:px-8 h-12.5 flex overflow-hidden whitespace-nowrap">
         {Array.from({ length: GAME_HUB_TAB_COUNT }).map((_, i) => (
           <div key={i} className="flex items-center px-4 md:px-5 h-full border-b-4 border-transparent shrink-0">
             <div className="shimmer rounded" style={{ height: 12, width: 60 }} />

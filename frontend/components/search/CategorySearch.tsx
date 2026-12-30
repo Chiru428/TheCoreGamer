@@ -25,13 +25,15 @@ interface CategorySearchProps {
   contentType?: string;
   placeholder?: string;
   indexName?: 'articles' | 'games';
+  /** A smaller, rounded field for use inside a card. */
+  compact?: boolean;
 }
 
 type Hit = AlgoliaArticleHit | AlgoliaGameHit;
 
 // -- Component ----------------------------------------------------------------
 
-export default function CategorySearch({ contentType, placeholder, indexName = 'articles' }: CategorySearchProps) {
+export default function CategorySearch({ contentType, placeholder, indexName = 'articles', compact = false }: CategorySearchProps) {
   const { data: session } = useSession();
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
@@ -107,57 +109,64 @@ export default function CategorySearch({ contentType, placeholder, indexName = '
 
   return (
     <div ref={containerRef} className="relative w-full group">
-      <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 text-text-muted transition-colors group-focus-within:text-accent" />
+      <Search className={`absolute top-1/2 -translate-y-1/2 text-text-muted transition-colors group-focus-within:text-(--brand-green) ${compact ? 'left-4 w-4 h-4' : 'left-0 w-6 h-6 sm:w-7 sm:h-7'}`} />
       <input
         type="text"
         value={query}
         onChange={e => setQuery(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-4 sm:py-5 bg-transparent border-0 border-b-[3px] border-border text-xl sm:text-2xl font-medium text-text-primary outline-none focus:border-accent focus:ring-0 transition-colors placeholder:text-text-muted/50"
+        aria-label={placeholder}
+        className={
+          compact
+            ? 'w-full rounded-full border border-border bg-bg-primary py-2.5 pl-11 pr-11 text-[15px] text-text-primary outline-none focus:border-(--brand-green) transition-colors placeholder:text-text-muted/60'
+            : 'w-full pl-10 sm:pl-12 pr-10 sm:pr-12 py-4 sm:py-5 bg-transparent border-0 border-b-[3px] border-border text-xl sm:text-2xl font-medium text-text-primary outline-none focus:border-accent focus:ring-0 transition-colors placeholder:text-text-muted/50'
+        }
       />
       {isLoading && (
-        <Loader2 className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 text-text-muted animate-spin" />
+        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 text-text-muted animate-spin" />
       )}
 
       {hits.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-2 z-50 card-sm overflow-hidden">
+        <div className="dropdown-panel absolute left-0 right-0 top-full mt-2 z-50 card-sm overflow-hidden">
           {indexName === 'games' ? (
-            <div className="flex gap-3 overflow-x-auto px-3 py-3">
+            <div className="max-h-100 overflow-y-auto no-scrollbar pt-1.5">
               {hits.map(hit => {
                 const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
-                const image = (hit as AlgoliaGameHit).coverImageUrl;
-                const score = (hit as AlgoliaGameHit).editorialScore;
+                const game = hit as AlgoliaGameHit;
+                // releaseDate is indexed in seconds.
+                const year = game.releaseDate ? new Date(Number(game.releaseDate) * 1000).getUTCFullYear() : null;
                 return (
                   <Link
                     key={hit.objectID}
                     href={`/games/${hit.slug}`}
                     onClick={handleSelect}
-                    className="flex flex-col shrink-0 w-27.5 group/card"
+                    className="group/row flex items-center gap-3 px-3 py-2 hover:bg-bg-elevated transition-colors"
                   >
-                    <div className="relative w-27.5 aspect-2/3 overflow-hidden rounded-none bg-bg-elevated">
-                      {image ? (
-                        <Image src={image} alt={hit.title} fill className="object-cover" sizes="110px" unoptimized />
+                    <div className="relative w-12 aspect-2/3 shrink-0 overflow-hidden rounded-md border border-border bg-bg-elevated">
+                      {game.coverImageUrl ? (
+                        <Image src={game.coverImageUrl} alt="" fill className="object-cover" sizes="48px" unoptimized />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Gamepad2 className="w-6 h-6 opacity-30" />
-                        </div>
-                      )}
-                      {score != null && (
-                        <div className="absolute bottom-1 right-1">
-                          <ScoreBadge score={score} size="sm" />
+                          <Gamepad2 className="w-4 h-4 opacity-30" />
                         </div>
                       )}
                     </div>
-                    <p
-                      className="mt-2 text-sm font-semibold text-text-strong text-center group-hover/card:text-accent transition-colors"
-                      dangerouslySetInnerHTML={{ __html: titleHtml }}
-                    />
+                    <div className="flex-1 min-w-0 text-left">
+                      <p
+                        className="font-semibold text-[15px] leading-snug text-text-strong line-clamp-2"
+                        dangerouslySetInnerHTML={{ __html: titleHtml }}
+                      />
+                      <p className="mt-0.5 text-[13px] text-text-muted truncate">
+                        {[year, game.publisher].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                    {game.editorialScore != null && <ScoreBadge score={game.editorialScore} size="sm" className="shrink-0" />}
                   </Link>
                 );
               })}
             </div>
           ) : (
-            <div className="max-h-100 overflow-y-auto">
+            <div className="max-h-100 overflow-y-auto no-scrollbar pt-1.5">
               {hits.map(hit => {
                 const titleHtml = hit._highlightResult?.title?.value ?? hit.title;
                 const href = `/${contentTypePath((hit as AlgoliaArticleHit).contentType ?? contentType)}/${hit.slug}`;
@@ -199,7 +208,7 @@ export default function CategorySearch({ contentType, placeholder, indexName = '
           <Link
             href={seeAllHref}
             onClick={handleSelect}
-            className="block px-3 py-2 text-sm font-medium text-accent text-center border-t border-border hover:bg-bg-elevated transition-colors"
+            className="block px-3 py-2 text-sm font-semibold text-(--brand-green) text-center border-t border-border hover:bg-bg-elevated transition-colors"
           >
             See all results for &ldquo;{query}&rdquo; →
           </Link>

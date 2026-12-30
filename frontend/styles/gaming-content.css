@@ -538,13 +538,27 @@
   margin: 1.5rem 0;
   border: 2px solid var(--gc-border);
   border-radius: 4px;
-  overflow: hidden;
+  /* Never clip: a table wider than the text column scrolls sideways. */
+  overflow-x: auto;
 }
 
 .gaming-content table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
+}
+
+/* On wider screens, long file names and paths wrap so every column fits. */
+@media (min-width: 769px) {
+  .gaming-content .table-wrapper code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The column holding them gets the most room, so they break less often. */
+  .gaming-content .table-wrapper td:has(code) {
+    width: 55%;
+  }
 }
 
 /* ── MOBILE: horizontal scroll for wide tables ───────────────── */

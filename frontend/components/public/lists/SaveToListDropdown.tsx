@@ -150,7 +150,7 @@ export default function SaveToListDropdown({ articleId }: SaveToListDropdownProp
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-2 w-64 rounded-xl overflow-hidden z-50 text-left"
+          className="dropdown-panel absolute right-0 top-full mt-2 w-64 rounded-xl overflow-hidden z-50 text-left"
           style={{ background: 'var(--bg3)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
           role="menu"
         >

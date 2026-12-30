@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { gameReviewsHref } from '@/components/profile/ProfileSections';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { ChevronLeft, Gamepad2, Star } from 'lucide-react';
@@ -48,7 +49,7 @@ export default function RatedGamesPage() {
 
       {ratingsLoading || !data ? (
         <div className={GRID}>
-          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[2/3] rounded-xl shimmer" />)}
+          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-2/3 rounded-xl shimmer" />)}
         </div>
       ) : !data.success ? (
         <p className="py-16 text-center text-text-muted">Couldn&apos;t load your ratings. Please refresh.</p>
@@ -63,8 +64,8 @@ export default function RatedGamesPage() {
         <>
           <div className={GRID}>
             {ratings.map((r) => (
-              <Link key={r.id} href={`/games/${r.gameSlug}`} className="group block min-w-0">
-                <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-black/5 dark:bg-white/[0.05] grid place-items-center">
+              <Link key={r.id} href={gameReviewsHref(r.gameSlug)} className="group block min-w-0">
+                <div className="relative aspect-2/3 overflow-hidden rounded-xl border border-border bg-black/5 dark:bg-white/5 grid place-items-center">
                   {r.gameCoverImageUrl ? (
                     <img src={r.gameCoverImageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
                   ) : (

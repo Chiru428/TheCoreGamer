@@ -36,7 +36,7 @@ export default async function ReviewsListingPage() {
 
       {/* Sticky Bottom Ad in Sidebar */}
       {adsEnabled && (
-      <div className="hidden md:flex justify-center md:sticky md:top-[var(--sticky-offset)] mt-4">
+      <div className="hidden md:flex justify-center md:sticky md:top-(--sticky-offset) mt-4">
         <AdSlot slot="ADS-06" />
       </div>
       )}
@@ -48,21 +48,18 @@ export default async function ReviewsListingPage() {
       {/* -- TOP AD SLOT -- */}
       {adsEnabled && (
       <div className="hidden sm:flex w-full bg-[#D0D0D0] dark:bg-[#0A0A10] py-5 justify-center border-b border-black/5 dark:border-white/5">
-        <div className="w-full max-w-[970px] min-h-[250px] flex items-center justify-center">
+        <div className="w-full max-w-242.5 min-h-62.5 flex items-center justify-center">
           <AdSlot slot="ADS-01" className="w-full" />
         </div>
       </div>
       )}
 
-      <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
-        <ContentTypeHeading title="REVIEWS" />
-        <div className="mb-4 md:mb-8 flex flex-wrap items-center justify-between gap-4">
-          <CategorySearch contentType="REVIEW" placeholder="Search game reviews..." />
-        </div>
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-8">
+        <ContentTypeHeading title="REVIEWS" description="Scored reviews of new and popular games: what works, what doesn't and whether they're worth your time.">
+          <CategorySearch contentType="REVIEW" placeholder="Search game reviews..." compact />
+        </ContentTypeHeading>
 
-
-
-      <Suspense fallback={<ArticleListFallback articles={articles} sidebarChildren={sidebar} emptyText="No reviews yet. Check back soon!" />}>
+      <Suspense fallback={<ArticleListFallback articles={articles} sidebarChildren={sidebar} emptyText="No reviews yet. Check back soon!" leadTitle="Latest reviews" />}>
         <ReviewsListClient
           initialReviews={articles}
           totalPages={mainRes.pagination?.totalPages || 1}

@@ -1,12 +1,12 @@
-import Skeleton, { PageHeaderSkeleton, FilterBoxSkeleton } from '@/components/ui/Skeleton';
+import Skeleton, { ContentTypeHeadingSkeleton, FilterBoxSkeleton } from '@/components/ui/Skeleton';
 
 export default function GamesLoading() {
   return (
     <>
-      <PageHeaderSkeleton />
-      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 pb-12">
+      <ContentTypeHeadingSkeleton />
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-6 pb-12">
         <div className="flex flex-col md:flex-row gap-8">
-          <aside className="hidden md:block w-[250px] shrink-0">
+          <aside className="hidden md:block w-62.5 shrink-0">
             <FilterBoxSkeleton />
           </aside>
           
@@ -16,7 +16,7 @@ export default function GamesLoading() {
               {Array.from({ length: 12 }).map((_, i) => (
                 <div key={i}>
                   {/* Cover image area */}
-                  <Skeleton className="aspect-[2/3] w-full rounded-none" />
+                  <Skeleton className="aspect-2/3 w-full rounded-xl" />
                   {/* Title */}
                   <div className="pt-3">
                     <Skeleton className="h-4 w-3/4 mb-1" />

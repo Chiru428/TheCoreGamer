@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cacheDelete, cacheDeletePattern } from "@/lib/redis";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/middleware/requireRole";
 import { validateBody } from "@/middleware/validateBody";
@@ -183,6 +184,13 @@ export async function PUT(request: Request) {
         passwordHash: true,
       },
     });
+
+    // Drop cached public copies, so a new name or privacy setting shows at once.
+    await Promise.all([
+      cacheDelete(`profile-summary:${current.username}`),
+      cacheDelete(`profile-summary:${updated.username}`),
+      cacheDeletePattern(`list:${current.username}:*`),
+    ]).catch(() => {});
 
     const { passwordHash, usernameChangedAt, ...publicUpdated } = updated;
     const cooldownEnds = usernameChangedAt

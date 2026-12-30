@@ -3,7 +3,6 @@ import Script from 'next/script';
 import { SessionProvider as NextAuthSessionProvider } from 'next-auth/react';
 import './globals.css';
 import ToastContainer from '@/components/ui/Toast';
-import UserProfileModal from '@/components/ui/UserProfileModal';
 import SessionProvider from '@/components/ui/SessionProvider';
 import WebVitals from '@/components/ui/WebVitals';
 import ServiceWorkerRegistration from '@/components/ui/ServiceWorkerRegistration';
@@ -79,7 +78,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </NextAuthSessionProvider>
         <ToastContainer />
-        <UserProfileModal />
         {/* B7 — Core Web Vitals reporting to GA4 */}
         <WebVitals />
         <ServiceWorkerRegistration />

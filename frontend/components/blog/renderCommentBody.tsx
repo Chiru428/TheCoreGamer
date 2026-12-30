@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useProfileModalStore } from '@/store/profileModalStore';
+import Link from 'next/link';
 
 // Order matters: bold (**) before italic (*) so "**x**" isn't first consumed as italic.
 const MARKDOWN_REGEX =
@@ -66,15 +66,14 @@ export function renderCommentBody(text: string): React.ReactNode[] {
       );
     } else if (mention !== undefined) {
       nodes.push(
-        <button
+        <Link
           key={key++}
-          type="button"
-          onClick={() => useProfileModalStore.getState().openProfile(mention)}
+          href={`/users/${mention}`}
           className="font-medium hover:underline"
           style={{ color: 'var(--accent)', background: 'var(--accent-dim)', borderRadius: '3px', padding: '0 2px' }}
         >
           @{mention}
-        </button>
+        </Link>
       );
     }
 

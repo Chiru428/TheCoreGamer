@@ -10,10 +10,12 @@ import AdSlot from '@/components/monetization/AdSlot';
 
 // Below-fold client components — dynamically imported so their JS is code-split
 // into separate chunks and doesn't block the initial hero render.
-const GameTabsSection          = dynamic(() => import('@/components/home/GameTabsSection'));
+const NewReleases              = dynamic(() => import('@/components/home/NewReleases'));
+const HomeReviews              = dynamic(() => import('@/components/home/HomeReviews'));
 const ReviewsGrid              = dynamic(() => import('@/components/home/ReviewsGrid'));
-const NewsWithTrending         = dynamic(() => import('@/components/home/NewsWithTrending'));
-const DiscoveryTabsSection     = dynamic(() => import('@/components/home/DiscoveryTabsSection'));
+const HomeGuides               = dynamic(() => import('@/components/home/HomeGuides'));
+const LatestNews               = dynamic(() => import('@/components/home/LatestNews'));
+const CorePicks                = dynamic(() => import('@/components/home/CorePicks'));
 const PollWidget               = dynamic(() => import('@/components/blog/PollWidget'));
 
 
@@ -28,21 +30,18 @@ export const metadata: Metadata = {
 };
 
 async function getData() {
- const [data, topRatedGamesRes, newReleaseGamesRes, comingSoonGamesRes] = await Promise.all([
+ const [data, newReleaseGamesRes] = await Promise.all([
   fetchHomepage(),
-  fetchGames({ fields: 'card', sort: 'top-rated', limit: 6 }),
   fetchGames({ fields: 'card', sort: 'newest', limit: 6, maxReleaseDate: new Date().toISOString() }),
-  fetchGames({ fields: 'card', sort: 'coming-soon', limit: 6 }),
  ]);
 
  throwIfBackendFailing(data, 'homepage'); // keep the last cached homepage if the backend is down
- const rawLatest = data.data?.latest ?? [];
  const featuredRaw = data.data?.featured ?? [];
 
  // Only use explicitly featured articles, and exclude any 'deal' articles
  const heroArticles: Article[] = featuredRaw
   .filter((a: Article) => a.contentType !== 'DEAL')
-  .slice(0, 4);
+  .slice(0, 5);
 
  // Remove hero articles from every content feed to avoid duplication
  const heroIds = new Set(heroArticles.map((a: Article) => a.id));
@@ -68,24 +67,18 @@ async function getData() {
   const hotDealIds = new Set(hotDeals.map(d => d.id));
   const mainDealArticles = dealArticles.filter(d => !hotDealIds.has(d.id));
 
-  const filteredLatest = rawLatest.filter((a: Article) => a.contentType !== 'NEWS' && a.contentType !== 'REVIEW');
 
   return {
    heroArticles,
-   latestArticles: dedup(filteredLatest),
    newsArticles: dedup(data.data?.news ?? []),
    reviewArticles: dedup(data.data?.reviews ?? []),
    guideArticles: dedup(data.data?.guides ?? []),
    dealArticles: mainDealArticles,
    hotDeals,
    listicleArticles: dedup(data.data?.listicles ?? []),
-  opinionArticles: dedup(data.data?.opinions ?? []),
   popularArticles: data.data?.popular ?? [],
-  homepagePollId: data.data?.homepagePollId ?? null,
   homepagePoll2Id: data.data?.homepagePoll2Id ?? null,
-  topRatedGames: topRatedGamesRes.data ?? [],
   newReleaseGames: newReleaseGamesRes.data ?? [],
-  comingSoonGames: comingSoonGamesRes.data ?? [],
  };
 }
 
@@ -93,8 +86,8 @@ async function getData() {
 function SectionHead({ title, className }: { title: string; className?: string }) {
  return (
   <div className={`flex flex-col items-start ${className ?? 'mb-4'}`}>
-   <div className="w-[60px] h-[6px] bg-gradient-to-r from-[#ff4b4b] to-[#ff9033] mb-2" />
-   <div className="section-title-bar font-bold text-[var(--text)] uppercase">
+   <div className="w-15 h-1.5 bg-linear-to-r from-[#ff4b4b] to-[#ff9033] mb-2" />
+   <div className="section-title-bar font-bold text-(--text) uppercase">
     {title}
    </div>
   </div>
@@ -121,7 +114,12 @@ function SeeMoreBtn({ href, label, className }: { href: string; label: string; c
 
 
 export default async function HomePage() {
- const { heroArticles, latestArticles, newsArticles, reviewArticles, guideArticles, dealArticles, hotDeals, listicleArticles, opinionArticles, popularArticles, homepagePollId, homepagePoll2Id, topRatedGames, newReleaseGames, comingSoonGames } = await getData();
+ const { heroArticles, newsArticles, reviewArticles, guideArticles, dealArticles, hotDeals, listicleArticles, popularArticles, homepagePoll2Id, newReleaseGames } = await getData();
+
+ // Top Stories skips what the hero and the Reviews section already show.
+ const shownReviews = reviewArticles.slice(0, 5);
+ const shownIds = new Set([...heroArticles, ...shownReviews].map((a: Article) => a.id));
+ const topStories = popularArticles.filter((a: Article) => !shownIds.has(a.id));
 
  return (
   <div className="home-page-root" style={{ background: 'var(--bg)', fontFamily: '"acumin-pro", sans-serif', fontSize: '15px' }}>
@@ -225,8 +223,8 @@ export default async function HomePage() {
 
    {/* -- TOP AD SLOT (KOTAKU STYLE) -- */}
    {adsEnabled && (
-   <div className="hidden sm:flex w-full justify-center border-b border-white/[0.06]" style={{ background: 'var(--bg2)' }}>
-     <div className="w-full max-w-[970px] min-h-[250px] flex items-center justify-center py-5">
+   <div className="hidden sm:flex w-full justify-center border-b border-white/6" style={{ background: 'var(--bg2)' }}>
+     <div className="w-full max-w-242.5 min-h-62.5 flex items-center justify-center py-5">
        <AdSlot slot="ADS-01" className="w-full" />
      </div>
    </div>
@@ -236,7 +234,7 @@ export default async function HomePage() {
 
    {/* ── HERO ZONE — Elden Ring blurred backdrop ───────────────────────── */}
    {heroArticles.length > 0 ? (
-    <HeroSection articles={heroArticles} popularArticles={popularArticles} />
+    <HeroSection articles={heroArticles} popularArticles={topStories} />
    ) : (
     <section className="flex flex-col items-center justify-center text-center" style={{ height: '320px', background: `linear-gradient(135deg, var(--hero-bg1) 0%, var(--hero-bg2) 50%, var(--bg) 100%)` }}>
      <h1 style={{ fontSize: '40px', fontWeight: 700, color: 'var(--text-strong)', marginBottom: '8px' }}>Welcome to {SITE_NAME}</h1>
@@ -250,24 +248,23 @@ export default async function HomePage() {
 
    {/* MOBILE ONLY: ADS-01 placed below Hero section (which includes Popular This Week) */}
    {adsEnabled && (
-   <div className="flex sm:hidden w-full bg-[var(--bg2)] py-5 justify-center border-y border-[var(--border)]">
-     <div className="w-full min-h-[250px] flex items-center justify-center px-4">
+   <div className="flex sm:hidden w-full bg-(--bg2) py-5 justify-center border-y border-(--border)">
+     <div className="w-full min-h-62.5 flex items-center justify-center px-4">
        <AdSlot slot="ADS-01" className="w-full" />
      </div>
    </div>
    )}
 
    {/* -- PAGE BODY -------------------------------------------- */}
-   <div className="w-full max-w-[1280px] mx-auto px-4 lg:px-0 pt-10 md:pt-14 pb-0">
+   <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-10 md:pt-14 pb-0">
 
     {/* TRENDING / NEWS */}
     {newsArticles.length > 0 && (
      <section className="mb-14 md:mb-20 last:mb-0">
       <SectionHead title="Latest News" />
-      <NewsWithTrending
-       newsArticles={newsArticles.slice(0, 5)}
-       trendingArticles={[...newsArticles].sort((a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0))}
-       actionButton={<SeeMoreBtn href="/news" label="News" className="!mt-0" />}
+      <LatestNews
+       articles={newsArticles}
+       actionButton={<SeeMoreBtn href="/news" label="News" className="mt-0!" />}
       />
      </section>
     )}
@@ -282,7 +279,7 @@ export default async function HomePage() {
 
       </div>
 
-      <ReviewsGrid articles={reviewArticles.slice(0, 6)} />
+      <HomeReviews articles={shownReviews} />
       <SeeMoreBtn href="/reviews" label="Reviews" />
      </section>
     )}
@@ -290,50 +287,25 @@ export default async function HomePage() {
     {/* AD SLOT BELOW REVIEWS */}
     {adsEnabled && (
     <div className="mb-10 md:mb-14 flex justify-center w-full">
-      <div className="hidden sm:flex w-full bg-[var(--bg2)] py-5 items-center justify-center border border-[var(--border)]">
-        <div className="w-full max-w-[970px] min-h-[250px] flex items-center justify-center px-4">
+      <div className="hidden sm:flex w-full bg-(--bg2) py-5 items-center justify-center border border-(--border)">
+        <div className="w-full max-w-242.5 min-h-62.5 flex items-center justify-center px-4">
           <AdSlot slot="ADS-02" className="w-full" />
         </div>
       </div>
-      <div className="flex sm:hidden w-[100vw] relative left-[50%] -translate-x-1/2 bg-[var(--bg2)] py-5 items-center justify-center border-y border-[var(--border)]">
-        <div className="w-full min-h-[250px] flex items-center justify-center px-4">
+      <div className="flex sm:hidden w-screen relative left-[50%] -translate-x-1/2 bg-(--bg2) py-5 items-center justify-center border-y border-(--border)">
+        <div className="w-full min-h-62.5 flex items-center justify-center px-4">
           <AdSlot slot="ADS-02" className="w-full" />
         </div>
       </div>
     </div>
     )}
 
-    {/* HOMEPAGE POLL */}
-    {homepagePollId && (
-     <section className="mb-14 md:mb-20 last:mb-0">
-      <div className="w-full max-w-[1280px] mx-auto">
-       <div className="flex justify-center w-full">
-         <div className="w-full max-w-[800px]">
-          <PollWidget pollId={homepagePollId} />
-         </div>
-       </div>
-      </div>
-     </section>
-    )}
-
-    {/* GAMES */}
-    {(newReleaseGames.length > 0 || topRatedGames.length > 0 || comingSoonGames.length > 0) && (
+    {/* NEW RELEASES */}
+    {newReleaseGames.length > 0 && (
      <section className="mb-10 md:mb-14 last:mb-0">
-
-      {/* Content wrapper */}
-      <div className="relative z-10">
-        <SectionHead title="Games" className="mb-6" />
-        
-        <div className="mb-6">
-          <GameTabsSection
-           newReleaseGames={newReleaseGames}
-           topRatedGames={topRatedGames}
-           comingSoonGames={comingSoonGames}
-          />
-        </div>
-        
-        <SeeMoreBtn href="/games" label="Games" />
-      </div>
+      <SectionHead title="New Releases" />
+      <NewReleases games={newReleaseGames} />
+      <SeeMoreBtn href="/games" label="Games" />
      </section>
     )}
 
@@ -356,67 +328,44 @@ export default async function HomePage() {
     })()}
 
     {/* GUIDES */}
-    {(() => {
-      if (guideArticles.length === 0) return null;
-      let popularGuides = popularArticles.filter(a => a.contentType === 'GUIDE');
-      
-      // If we have less than 6 popular guides, pad them with the most viewed latest guides
-      if (popularGuides.length < 6) {
-        const existingIds = new Set(popularGuides.map(g => g.id));
-        const extraGuides = [...guideArticles]
-          .filter(g => !existingIds.has(g.id))
-          .sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-        
-        popularGuides = [...popularGuides, ...extraGuides];
-      }
+    {guideArticles.length > 0 && (
+     <section className="mb-14 md:mb-20 last:mb-0">
+      <SectionHead title="Guides" />
+      <HomeGuides articles={guideArticles.slice(0, 5)} />
+      <SeeMoreBtn href="/guides" label="Guides" />
+     </section>
+    )}
 
-      return (
-       <section className="mb-14 md:mb-20 last:mb-0">
-        <SectionHead title="Guides" />
-        <NewsWithTrending
-         newsArticles={guideArticles.slice(0, 5)}
-         trendingArticles={popularGuides}
-         sidebarTitle="Popular Guides"
-         showBadge={true}
-         actionButton={<SeeMoreBtn href="/guides" label="Guides" className="!mt-0" />}
-        />
-       </section>
-      );
-    })()}
+    {/* CORE PICKS, with the poll beside it */}
+    {(listicleArticles.length > 0 || homepagePoll2Id) && (
+     <section className="mb-10 md:mb-14 last:mb-0">
+      <SectionHead title="Core Picks" />
 
-    {/* DISCOVERY — tabbed feed (845px) + Poll sidebar */}
-    <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mb-0">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+       <div className="min-w-0">
+        <CorePicks articles={listicleArticles.slice(0, 4)} />
+        {listicleArticles.length > 0 && <SeeMoreBtn href="/lists" label="Core Picks" />}
+       </div>
 
-     {/* Left: IGN-style tabbed section — capped at 845px */}
-     <div className="w-full" style={{ maxWidth: '845px' }}>
-      <DiscoveryTabsSection
-       latestArticles={latestArticles}
-       guideArticles={guideArticles}
-       listicleArticles={listicleArticles}
-       opinionArticles={opinionArticles}
-       dealArticles={dealArticles}
-       hotDeals={hotDeals}
-      />
-     </div>
-
-     {/* Right: Poll widget & Sticky Ad */}
-     {homepagePoll2Id && (
-      <div className="flex-1 w-full min-w-0 mt-2 lg:mt-[145px]">
-        <div className="mb-0 lg:mb-10">
-         <PollWidget pollId={homepagePoll2Id} />
-        </div>
-        
-        {adsEnabled && (
-         <div className="flex justify-center lg:sticky lg:top-[100px] mt-8 w-full">
-          <div className="w-full bg-[var(--bg2)] py-5 px-4 flex items-center justify-center border border-[var(--border)]">
-            <AdSlot slot="ADS-06" className="w-full flex justify-center" />
-          </div>
+       {homepagePoll2Id && (
+        <div className="min-w-0">
+         <div className="relative overflow-hidden rounded-2xl border border-border bg-(--bg2)">
+          <div className="absolute inset-x-0 top-0 h-0.75 bg-linear-to-r from-[#00866B] to-[#22d3ee] dark:from-[#00e5a0]" aria-hidden />
+          <PollWidget pollId={homepagePoll2Id} />
          </div>
-        )}
-      </div>
-     )}
 
-    </div>
+         {adsEnabled && (
+          <div className="flex justify-center lg:sticky lg:top-25 mt-8 w-full">
+           <div className="w-full bg-(--bg2) py-5 px-4 flex items-center justify-center border border-(--border)">
+            <AdSlot slot="ADS-06" className="w-full flex justify-center" />
+           </div>
+          </div>
+         )}
+        </div>
+       )}
+      </div>
+     </section>
+    )}
 
    </div>
 

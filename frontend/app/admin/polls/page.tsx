@@ -134,9 +134,9 @@ function PollRow({ poll, onMutate, onEdit }: { poll: Poll; onMutate: () => void;
       <td className="py-3 px-4 text-sm text-text-muted">{poll.Options.length} options</td>
       <td className="py-3 px-4">
         <div className="flex flex-col gap-1">
-          {poll.homepageSlot != null && (
+          {poll.homepageSlot === 2 && (
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#00e5a0]/15 text-[#00e5a0] w-fit">
-              <Home className="w-3 h-3" /> Slot {poll.homepageSlot} — {poll.homepageSlot === 1 ? 'Below News' : 'Below Mod Guides'}
+              <Home className="w-3 h-3" /> On Homepage
             </span>
           )}
           {poll.articleId && (
@@ -149,7 +149,7 @@ function PollRow({ poll, onMutate, onEdit }: { poll: Poll; onMutate: () => void;
                   href={`/${poll.Article.contentType === 'REVIEW' ? 'reviews' : poll.Article.contentType === 'MOD_GUIDE' ? 'mod-guides' : 'articles'}/${poll.Article.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-accent transition-colors max-w-[160px] truncate"
+                  className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-accent transition-colors max-w-40 truncate"
                   title={poll.Article.title}
                 >
                   <ExternalLink className="w-3 h-3 shrink-0" />
@@ -169,7 +169,7 @@ function PollRow({ poll, onMutate, onEdit }: { poll: Poll; onMutate: () => void;
                   href={`/${a.contentType === 'REVIEW' ? 'reviews' : a.contentType === 'MOD_GUIDE' ? 'mod-guides' : 'articles'}/${a.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-accent transition-colors max-w-[160px] truncate"
+                  className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-accent transition-colors max-w-40 truncate"
                   title={a.title}
                 >
                   <ExternalLink className="w-3 h-3 shrink-0" />
@@ -178,7 +178,7 @@ function PollRow({ poll, onMutate, onEdit }: { poll: Poll; onMutate: () => void;
               ))}
             </div>
           )}
-          {poll.homepageSlot == null && !poll.articleId && !poll.inlineArticles?.length && (
+          {poll.homepageSlot !== 2 && !poll.articleId && !poll.inlineArticles?.length && (
             <span className="text-xs text-text-muted">—</span>
           )}
         </div>

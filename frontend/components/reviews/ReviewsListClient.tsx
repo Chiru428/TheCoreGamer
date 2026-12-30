@@ -6,6 +6,8 @@ import { useMemo, Fragment } from 'react';
 import type { Article } from '@/types';
 import { useAlgoliaArticles } from '@/hooks/useAlgoliaArticles';
 import SharedListCard from '@/components/blog/SharedListCard';
+import TopStoryCards from '@/components/ui/TopStoryCards';
+import LatestHeading from '@/components/ui/LatestHeading';
 import ReviewFilters from '@/components/search/ReviewFilters';
 import Pagination from '@/components/ui/Pagination';
 import Skeleton, { FilterBoxSkeleton } from '@/components/ui/Skeleton';
@@ -74,8 +76,17 @@ export default function ReviewsListClient({ initialReviews, totalPages: initialT
   const activeTotalPages = (hasFilters || algoliaPage > 0) ? algoliaTotalPages : initialTotalPages;
   const activeCurrentPage = (hasFilters || algoliaPage > 0) ? algoliaPage + 1 : 1;
 
+  // The unfiltered first page leads with the two newest reviews; the list carries on from the third.
+  const hasTopCards = !hasFilters && algoliaPage === 0 && initialReviews.length >= 3;
+
   return (
     <div className="flex flex-col gap-4 md:gap-6">
+      {hasTopCards && (
+        <div className="mb-2 md:mb-4">
+          <TopStoryCards articles={initialReviews} />
+        </div>
+      )}
+
       {/* Top Header Row with Filter Pills */}
       <div className={`flex flex-col md:flex-row gap-8 md:items-center ${hasFilters ? 'mb-2' : 'hidden'}`}>
         
@@ -91,7 +102,7 @@ export default function ReviewsListClient({ initialReviews, totalPages: initialT
                   <button
                     key={`${f.key}-${f.value}-${i}`}
                     onClick={() => removeFilter(f.key, f.value)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-semibold text-text-primary bg-bg-elevated border border-border hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-colors group"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-semibold text-text-primary bg-bg-elevated border border-border hover:border-(--brand-green) hover:text-(--brand-green) transition-colors group"
                   >
                     {f.value}
                     <X className="w-3.5 h-3.5 opacity-70 group-hover:opacity-100" />
@@ -111,10 +122,11 @@ export default function ReviewsListClient({ initialReviews, totalPages: initialT
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] xl:grid-cols-[900px_1fr] gap-4 lg:gap-8 items-start content-start min-h-screen">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] gap-4 lg:gap-8 items-start content-start min-h-screen">
         
         {/* Main List */}
-        <div className="lg:border-r-2 lg:border-border lg:pr-8">
+        <div className="min-w-0">
+          {hasTopCards && <LatestHeading>Latest reviews</LatestHeading>}
           {isLoading && hits.length === 0 ? (
             <div className="flex flex-col gap-6">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -143,13 +155,19 @@ export default function ReviewsListClient({ initialReviews, totalPages: initialT
           ) : (
             <div className="flex flex-col">
               {displayReviews.map((r, index) => {
+                if (hasTopCards && index < 2) return null; // shown as cards above
                 // If it's an Algolia hit, we map it back to something SharedListCard can consume, 
                 // or modify SharedListCard to accept AlgoliaArticleHit.
                 // Since SharedListCard expects Article, we need to map Algolia hits.
                 const article = 'objectID' in r ? mapAlgoliaToArticle(r) : r;
                 return (
                   <Fragment key={article.id}>
-                    <SharedListCard article={article} priority={index === 0} isLast={index === displayReviews.length - 1} />
+                    <SharedListCard
+                      article={article}
+                      priority={!hasTopCards && index === 0}
+                      // On phones every fourth review in the list gets a full-width image.
+                      bigOnPhone={(index - (hasTopCards ? 2 : 0)) % 4 === 3}
+                    />
                   </Fragment>
                 );
               })}
@@ -167,7 +185,7 @@ export default function ReviewsListClient({ initialReviews, totalPages: initialT
         </div>
 
         {/* Sidebar */}
-        <aside className="order-first lg:order-none flex flex-col gap-4 pb-0 md:pb-8 md:gap-6 md:w-full self-stretch">
+        <aside className="order-first lg:order-0 flex flex-col gap-4 pb-0 md:pb-8 md:gap-6 md:w-full self-stretch">
           <div className="block">
             {isLoading && hits.length === 0 ? (
               <FilterBoxSkeleton />

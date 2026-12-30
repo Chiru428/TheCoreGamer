@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Trophy } from 'lucide-react';
 import { fetchAwardYears } from '@/lib/api';
 import { buildMeta } from '@/lib/seo';
-import PageHeader from '@/components/ui/PageHeader';
+import ContentTypeHeading from '@/components/ui/ContentTypeHeading';
 
 export const revalidate = 3600;
 
@@ -18,7 +18,7 @@ export default async function AwardsIndexPage() {
 
   if (years.length === 0) {
     return (
-      <div className="w-full max-w-[1440px] mx-auto px-4 md:px-6 py-24 flex flex-col items-center text-center">
+      <div className="w-full max-w-360 mx-auto px-4 md:px-6 py-24 flex flex-col items-center text-center">
         <Trophy className="w-16 h-16 text-text-muted mb-4" />
         <h1 className="text-2xl font-bold text-text mb-2">Awards Coming Soon</h1>
         <p className="text-text-muted">Game of the Year awards will appear here each December.</p>
@@ -28,11 +28,8 @@ export default async function AwardsIndexPage() {
 
   return (
     <>
-      <PageHeader
-        title="Game of the Year Awards"
-        description="Annual editorial picks and reader votes for the best games each year"
-      />
-      <div className="w-full max-w-[1440px] mx-auto px-4 md:px-6 pb-12">
+      <div className="w-full max-w-7xl mx-auto px-4 lg:px-0 pt-6 md:pt-10 pb-12">
+        <ContentTypeHeading title="AWARDS" description="Our Game of the Year picks and the reader vote winners, collected year by year." />
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {years.map((year, i) => (
             <Link

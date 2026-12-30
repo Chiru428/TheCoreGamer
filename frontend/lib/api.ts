@@ -9,7 +9,6 @@ import type {
   Poll,
   UserContentPreference,
   HomepageData,
-  VideoAsset,
   UserScreenshot,
   AuthorAnalytics,
   AnalyticsTrafficData,
@@ -352,13 +351,6 @@ export const resetPassword = (token: string, password: string) => apiMutate<null
 export const verifyEmail = (token: string) => apiMutate<null>('/api/auth/verify-email', 'POST', { token });
 
 // VIDEOS
-export async function fetchVideos(params?: { page?: number; gameId?: string; revalidate?: number }) {
-  const sp = new URLSearchParams();
-  if (params?.page && params.page > 1) sp.set('page', String(params.page));
-  if (params?.gameId) sp.set('gameId', params.gameId);
-  return apiFetch<VideoAsset[]>(`/api/videos${sp.toString() ? `?${sp}` : ''}`, { revalidate: params?.revalidate ?? 120 });
-}
-
 export const fetchVideoTranscript = (id: string) =>
   apiFetch<{ transcript: string | null }>(`/api/videos/${id}/transcript`, { cache: 'no-store' });
 
@@ -560,15 +552,15 @@ export const fetchHomepage = (revalidate = 300) =>
 export const fetchUserSummary = (username: string) =>
   apiFetch<UserProfileSummary>(`/api/users/${username}/summary`, { revalidate: 60 });
 
-// USER PROFILE MODAL — paginated "Posts" tab
+// PUBLIC PROFILE — a user's comments
 export const fetchUserPosts = (username: string, page = 1, limit = 10) =>
   apiFetch<UserPostItem[]>(`/api/users/${username}/posts?page=${page}&limit=${limit}`, { cache: 'no-store' });
 
-// USER PROFILE MODAL — paginated "Reviews" tab
+// PUBLIC PROFILE — a user's game ratings
 export const fetchUserReviews = (username: string, page = 1, limit = 10) =>
   apiFetch<UserReviewItem[]>(`/api/users/${username}/reviews?page=${page}&limit=${limit}`, { cache: 'no-store' });
 
-// USER PROFILE MODAL — paginated "Articles" tab (staff authors)
+// AUTHOR PAGE — a staff author's articles
 export const fetchAuthorArticles = (username: string, page = 1, limit = 10, contentType?: string | null) => {
   const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (contentType) qs.set('contentType', contentType);
@@ -780,11 +772,18 @@ export const deleteReadingList = (id: string) =>
 export const addItemToList = (id: string, data: { articleId?: string; gameId?: string }) =>
   apiMutate<{ id: string }>(`/api/user/lists/${id}/items`, 'POST', data);
 
-export const removeItemFromList =(id: string, itemId: string) =>
+export const removeItemFromList = (id: string, itemId: string) =>
   apiMutate<null>(`/api/user/lists/${id}/items/${itemId}`, 'DELETE');
+
+export const removeItemsFromList = (id: string, itemIds: string[]) =>
+  apiMutate<{ removed: number }>(`/api/user/lists/${id}/items`, 'DELETE', { itemIds });
 
 export const reorderListItems = (id: string, order: string[]) =>
   apiMutate<{ reordered: boolean }>(`/api/user/lists/${id}/items`, 'PATCH', { order });
+
+/** A user's public lists, for their profile page. */
+export const fetchPublicUserLists = (username: string) =>
+  apiFetch<ReadingList[]>(`/api/users/${username}/lists`, { cache: 'no-store' });
 
 export const fetchPublicUserList = (username: string, slug: string, revalidate = 300) =>
   apiFetch<ReadingList>(`/api/users/${username}/lists/${slug}`, { revalidate });

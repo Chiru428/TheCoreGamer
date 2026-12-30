@@ -32,6 +32,10 @@ jest.mock("@/middleware/rateLimit", () => ({
   rateLimit: jest.fn().mockResolvedValue(null),
 }));
 jest.mock("@/lib/sentry", () => ({ captureError: jest.fn() }));
+jest.mock("@/lib/redis", () => ({
+  cacheDelete: jest.fn().mockResolvedValue(undefined),
+  cacheDeletePattern: jest.fn().mockResolvedValue(undefined),
+}));
 
 import { PUT } from "@/app/api/user/profile/route";
 import { POST as UNLINK } from "@/app/api/user/unlink-provider/route";

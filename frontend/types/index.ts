@@ -188,14 +188,22 @@ export interface UserProfileSummary {
   profileVisibility: 'PUBLIC' | 'PRIVATE';
   bio: string | null;
   expertise: string[];
-  likesCount: number;
-  commentsCount: number;
-  reviewsCount: number;
+  /** The counts are left out for a private profile, except for its owner. */
+  likesCount?: number;
+  commentsCount?: number;
+  /** One line under a staff writer's name. */
+  headline?: string | null;
+  /** Likes on the published articles of a staff writer. */
+  articleLikesCount?: number;
+  /** Every game rating, with or without text. */
+  reviewsCount?: number;
+  writtenReviewsCount?: number;
+  joinedAt?: string;
   articlesCount: number;
   availableContentTypes?: ContentType[];
 }
 
-/** One row in the profile modal's paginated "Posts" tab. */
+/** One comment on the public profile page. */
 export interface UserPostItem {
   id: string;
   body: string;
@@ -205,9 +213,11 @@ export interface UserPostItem {
   articleSlug: string;
   articleContentType: string;
   articleFeaturedImageUrl: string | null;
+  upvotes: number;
+  repliesCount: number;
 }
 
-/** One row in the profile modal's paginated "Reviews" tab. */
+/** One game rating, optionally with written text. */
 export interface UserReviewItem {
   id: string;
   score: number;
@@ -218,7 +228,7 @@ export interface UserReviewItem {
   gameCoverImageUrl: string | null;
 }
 
-/** One row in the profile modal's paginated "Articles" tab (staff authors only). */
+/** One article on a staff author's page. */
 export interface AuthorArticleItem {
   id: string;
   slug: string;
@@ -586,6 +596,8 @@ export interface Comment {
   updatedAt: string;
   author: UserSummary | null;
   replies?: Comment[];
+  /** Approved replies; sent by the signed-in comments list only. */
+  repliesCount?: number;
   netScore?: number;
   article?: Article;
   gifUrl?: string | null;
@@ -1091,7 +1103,6 @@ export interface HomepageData {
   deals: Article[];
   listicles: Article[];
   opinions: Article[];
-  homepagePollId: string | null;
   homepagePoll2Id: string | null;
 }
 

@@ -19,6 +19,7 @@ const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { loginHref } from '@/lib/returnTo';
+import { useScrollToHash } from '@/hooks/useScrollToHash';
 import { cn } from '@/lib/utils';
 
 const schema = z.object({
@@ -245,7 +246,7 @@ function CommentForm({
         </div>
       )}
 
-      <div className="border-2 border-border rounded-xl overflow-visible bg-[var(--bg)] transition-shadow">
+      <div className="border-2 border-border rounded-xl overflow-visible bg-(--bg) transition-shadow">
         
         <div className="relative pt-3 pb-2 px-3">
           {editorEmpty && (
@@ -291,15 +292,15 @@ function CommentForm({
         )}
 
         {/* Format toolbar */}
-        <div className="flex items-center justify-between gap-2 px-2 py-2 border-t-2 border-border bg-[var(--bg2)] rounded-b-xl">
+        <div className="flex items-center justify-between gap-2 px-2 py-2 border-t-2 border-border bg-(--bg2) rounded-b-xl">
           <div className="flex items-center gap-0.5 flex-wrap">
             {/* GIF */}
             <div className="relative" ref={gifPickerRef}>
               <button type="button" onClick={() => setShowGifPicker(v => !v)} title="Add GIF" className="p-1.5 rounded hover:bg-bg-primary text-text-muted hover:text-text-primary transition-colors flex items-center justify-center">
-                <span className="flex items-center justify-center text-[7px] font-[800] tracking-tighter w-4 h-4" style={{ border: '2px solid currentColor', borderRadius: 4 }}>GIF</span>
+                <span className="flex items-center justify-center text-[7px] font-extrabold tracking-tighter w-4 h-4" style={{ border: '2px solid currentColor', borderRadius: 4 }}>GIF</span>
               </button>
               {showGifPicker && (
-                <div className="absolute top-full left-0 mt-1 z-50 w-64 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
+                <div className="dropdown-panel absolute top-full left-0 mt-1 z-50 w-64 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
                   <input
                     type="text"
                     value={gifQuery}
@@ -391,7 +392,7 @@ function CommentForm({
                 <LinkIcon className="w-4 h-4" strokeWidth={2.5} />
               </button>
               {showLinkPrompt && (
-                <div className="absolute top-full left-0 mt-1 z-50 w-64 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
+                <div className="dropdown-panel absolute top-full left-0 mt-1 z-50 w-64 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
                   <div className="flex gap-2">
                     <input
                       type="url"
@@ -434,7 +435,7 @@ function CommentForm({
                 <AtSign className="w-4 h-4" strokeWidth={2.5} />
               </button>
               {showMentionPrompt && (
-                <div className="absolute top-full right-0 mt-1 z-50 w-56 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
+                <div className="dropdown-panel absolute top-full right-0 mt-1 z-50 w-56 p-2 rounded-xl border border-border bg-bg-surface shadow-2xl">
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -461,7 +462,7 @@ function CommentForm({
             {isInline && (
               <Button type="button" variant="ghost" size="sm" onClick={() => { setReplyTo(null); reset({ body: '' }); setGifPreview(null); clearEditor(); }}>Cancel</Button>
             )}
-            <Button type="submit" size="sm" loading={isSubmitting} className="rounded-full !px-5 bg-white text-black hover:bg-gray-200 dark:bg-[#E4E6EB] dark:text-[#050505] dark:hover:bg-[#D8DADF] border-none font-bold">{isInline ? 'Reply' : 'Comment'}</Button>
+            <Button type="submit" size="sm" loading={isSubmitting} className="rounded-full px-5! bg-white text-black hover:bg-gray-200 dark:bg-[#E4E6EB] dark:text-[#050505] dark:hover:bg-[#D8DADF] border-none font-bold">{isInline ? 'Reply' : 'Comment'}</Button>
           </div>
         </div>
       </div>
@@ -522,6 +523,8 @@ export default function CommentSection({ articleId }: CommentSectionProps) {
   const comments = data || [];
   const topLevelComments = comments.filter(c => !c.parentId);
   const totalCount = countAllComments(topLevelComments);
+
+  useScrollToHash('comments', !isLoading);
 
   useEffect(() => {
     if (data !== undefined) {
@@ -1005,7 +1008,7 @@ export default function CommentSection({ articleId }: CommentSectionProps) {
   };
 
   return (
-    <section className="mt-8 pt-8 border-t-[3px] border-border" id="comments">
+    <section className="mt-8 pt-8 border-t-[3px] border-border scroll-mt-28" id="comments">
       <h3 className="text-lg font-bold text-text-primary mb-6 flex items-center">
         {isLoading ? (
           <span className="shimmer inline-block w-24 h-6 rounded" />

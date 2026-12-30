@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { AnimatePresence, motion } from 'framer-motion';
 import { fetchUserSummary } from '@/lib/api';
 import { cn, formatNumber, getInitials } from '@/lib/utils';
-import { useProfileModalStore } from '@/store/profileModalStore';
 import type { UserProfileSummary } from '@/types';
 
 const OPEN_DELAY = 400;
@@ -31,16 +31,21 @@ function HoverCardBody({ profile }: { profile: UserProfileSummary }) {
       )}
       <span className="font-bold text-text-primary hover:underline">{profile.displayName}</span>
       <span className="text-text-dim text-sm">@{profile.username}</span>
+      {/* A private member's counts aren't sent. */}
+      {profile.likesCount === undefined ? (
+        <span className="mt-2 text-text-dim text-xs">Private profile</span>
+      ) : (
       <div className="flex items-center gap-6 mt-2">
         <div className="flex flex-col items-center">
           <span className="font-bold text-text-primary">{formatNumber(profile.likesCount)}</span>
           <span className="text-text-dim text-xs">Likes</span>
         </div>
         <div className="flex flex-col items-center">
-          <span className="font-bold text-text-primary">{formatNumber(profile.commentsCount)}</span>
+          <span className="font-bold text-text-primary">{formatNumber(profile.commentsCount ?? 0)}</span>
           <span className="text-text-dim text-xs">Comments</span>
         </div>
       </div>
+      )}
     </>
   );
 }
@@ -52,7 +57,7 @@ export default function UserHoverCard({ username, children, className }: UserHov
   const triggerRef = useRef<HTMLSpanElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openProfile = useProfileModalStore((s) => s.openProfile);
+  const router = useRouter();
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -115,7 +120,7 @@ export default function UserHoverCard({ username, children, className }: UserHov
                     onClick={() => {
                       if (profile.profileVisibility === 'PRIVATE' && !profile.isStaff) return;
                       setOpen(false);
-                      openProfile(profile.username);
+                      router.push(`/users/${profile.username}`);
                     }}
                     className="flex flex-col items-center gap-1 text-center w-full"
                   >
