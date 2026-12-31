@@ -222,6 +222,7 @@ export interface UserReviewItem {
   id: string;
   score: number;
   body: string | null;
+  containsSpoilers?: boolean;
   createdAt: string;
   gameTitle: string;
   gameSlug: string;
@@ -966,6 +967,25 @@ export interface UserRating {
   updatedAt: string;
   user: UserSummary;
   myVote?: number | null;
+  platform?: string | null;
+  playStatus?: PlayStatus | null;
+  containsSpoilers?: boolean;
+  /** True once the viewer has reported this review */
+  myReport?: boolean;
+}
+
+export type PlayStatus = 'PLAYING' | 'FINISHED' | 'COMPLETED' | 'DROPPED';
+
+/** A community rating as moderators see it */
+export interface AdminRating {
+  id: string;
+  score: number;
+  body: string | null;
+  createdAt: string;
+  username: string;
+  gameTitle: string;
+  gameSlug: string;
+  reportCount: number;
 }
 
 export interface UserRatingAggregate {

@@ -11,6 +11,7 @@ import { CONTENT_TYPE_LABELS } from '@/lib/constants';
 import { cn, formatNumber, getInitials } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import type { Article, AuthorArticleItem, UserProfileSummary } from '@/types';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const ROLE_LABELS: Record<string, string> = { AUTHOR: 'Author', EDITOR: 'Editor', ADMIN: 'Admin' };
 
@@ -155,9 +156,11 @@ export default function AuthorProfile({ profile, articles, failed, page, totalPa
         </div>
 
         {articles.length === 0 ? (
-          <p className={cn(CARD, 'p-10 text-center text-[14px] text-text-muted')}>
-            {failed ? "Couldn't load the articles. Please refresh." : `No published articles yet${type ? ' of this type' : ''}.`}
-          </p>
+          failed ? (
+            <p className={cn(CARD, 'p-10 text-center text-[14px] text-text-muted')}>Couldn&apos;t load the articles. Please refresh.</p>
+          ) : (
+            <EmptyState scene="articles" title={`No published articles yet${type ? ' of this type' : ''}`} className="bg-white dark:bg-bg-surface" />
+          )
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-1 gap-4 sm:gap-0">

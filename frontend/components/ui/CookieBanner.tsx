@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X, ChevronRight, Shield, BarChart2, Megaphone } from 'lucide-react';
+import { X, Shield, BarChart2, Megaphone, type LucideIcon } from 'lucide-react';
+import PixelScene from '@/components/ui/empty/PixelScene';
 import { useUIStore } from '@/store/uiStore';
 
 interface ConsentPrefs {
@@ -43,11 +44,44 @@ function fireConsentEvent(prefs: ConsentPrefs) {
   window.dispatchEvent(new CustomEvent('consent-updated', { detail: prefs }));
 }
 
+type OptionalCategory = 'analytics' | 'advertising';
+
+const CATEGORIES: { id: 'necessary' | OptionalCategory; label: string; Icon: LucideIcon; description: string; detail: string }[] = [
+  {
+    id: 'necessary',
+    label: 'Necessary',
+    Icon: Shield,
+    description: 'Keeps you signed in, protects forms, and remembers your theme and this choice.',
+    detail: 'The site can’t work without these.',
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    Icon: BarChart2,
+    description: 'Shows us which pages are read and where people get stuck.',
+    detail: 'Google Analytics 4 (data kept 14 months) and Microsoft Clarity, which records clicks, scrolling and session replays (kept 13 months).',
+  },
+  {
+    id: 'advertising',
+    label: 'Advertising',
+    Icon: Megaphone,
+    description: 'Lets Google show ads, including ads based on your interests.',
+    detail: 'Google AdSense. Google and its partners may use cookies from your visits here and on other sites. If this is off, we don’t show ad slots.',
+  },
+];
+
+const PANEL = 'border border-border bg-bg-surface shadow-2xl';
+// Accept and Reject are the same size and both solid, so neither choice is played down.
+const CHOICE = 'inline-flex items-center justify-center min-h-11 px-6 rounded-full text-sm font-bold cursor-pointer transition hover:-translate-y-px';
+const ACCEPT = `${CHOICE} bg-(--brand-green) text-black dark:text-black hover:bg-(--brand-green-hover)`;
+const REJECT = `${CHOICE} bg-(--text) text-(--bg) hover:opacity-90`;
+const QUIET = 'inline-flex items-center justify-center min-h-11 px-4 rounded-full border border-border text-sm font-bold text-text-primary cursor-pointer transition-colors hover:border-(--brand-green) hover:text-(--brand-green)';
+
 export default function CookieBanner() {
   const { setConsent, showCookieBanner, toggleCookieBanner } = useUIStore();
   const [visible, setVisible] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [modalPrefs, setModalPrefs] = useState({ analytics: true, advertising: false });
+  const [modalPrefs, setModalPrefs] = useState({ analytics: false, advertising: false });
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -67,6 +101,20 @@ export default function CookieBanner() {
       toggleCookieBanner();
     }
   }, [showCookieBanner, toggleCookieBanner]);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowModal(false);
+    window.addEventListener('keydown', onKey);
+    // Lock both, as Modal does: <body> alone isn't always what scrolls.
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [showModal]);
 
   const applyConsent = (analytics: boolean, advertising: boolean) => {
     const prefs: ConsentPrefs = {
@@ -100,44 +148,26 @@ export default function CookieBanner() {
           <motion.div
             data-cookie-banner
             role="dialog"
-            aria-modal="true"
             aria-label="Cookie consent"
             initial={shouldReduceMotion ? { opacity: 0 } : { y: '100%', opacity: 0 }}
             animate={shouldReduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { y: '100%', opacity: 0 }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-[90] p-4 md:p-6 flex justify-center"
+            className="fixed bottom-0 left-0 right-0 z-[90] p-3 md:p-6 flex justify-center"
           >
-            <div
-              className="w-full max-w-2xl rounded-2xl shadow-2xl p-5 md:p-6"
-              style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}
-            >
-              <p className="text-sm leading-relaxed mb-4" style={{ color: 'var(--text)' }}>
-                We use cookies to personalise content and analyse traffic. Analytics and advertising cookies are optional — necessary cookies keep the site working.{' '}
-                <a href="/privacy" className="underline" style={{ color: 'var(--accent)' }}>Privacy Policy</a>
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={handleAcceptAll}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90"
-                  style={{ background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer' }}
-                >
-                  Accept All
-                </button>
-                <button
-                  onClick={handleRejectAll}
-                  className="px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-                  style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text)', cursor: 'pointer' }}
-                >
-                  Reject All
-                </button>
-                <button
-                  onClick={openModal}
-                  className="px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-80 flex items-center gap-1"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer' }}
-                >
-                  Manage Preferences <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+            <div className={`${PANEL} w-full max-w-3xl rounded-2xl p-5 md:p-6 flex items-center gap-5`}>
+              <div className="hidden sm:block shrink-0 w-44"><PixelScene name="cookie" /></div>
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-text-primary mb-1">Cookie time?</h2>
+                <p className="text-sm leading-relaxed text-text-muted mb-4">
+                  Necessary cookies keep the site working. With your permission, we and partners such as Google and Microsoft also use cookies to measure traffic and show ads. You can change this any time from “Cookie Settings” in the footer.{' '}
+                  <a href="/privacy" className="underline text-(--brand-green)">Privacy Policy</a>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={handleAcceptAll} className={ACCEPT}>Accept All</button>
+                  <button type="button" onClick={handleRejectAll} className={REJECT}>Reject All</button>
+                  <button type="button" onClick={openModal} className={QUIET}>Manage Preferences</button>
+                </div>
               </div>
             </div>
           </motion.div>
@@ -155,123 +185,60 @@ export default function CookieBanner() {
               exit={{ opacity: 0 }}
               onClick={() => setShowModal(false)}
             />
-            <div className="fixed inset-0 z-[96] flex items-end sm:items-center justify-center p-4 pointer-events-none">
+            <div className="fixed inset-0 z-[96] flex items-end sm:items-center justify-center p-3 pointer-events-none">
               <motion.div
                 role="dialog"
                 aria-modal="true"
                 aria-label="Cookie preferences"
-                className="pointer-events-auto w-full max-w-md rounded-2xl shadow-2xl p-6"
-                style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}
+                className={`${PANEL} pointer-events-auto w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl p-5 md:p-6`}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ type: 'spring', damping: 30, stiffness: 300 }}
               >
-                <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-base font-bold" style={{ color: 'var(--text)' }}>Cookie Preferences</h2>
-                  <button
-                    onClick={() => setShowModal(false)}
-                    className="p-1 rounded-md transition-opacity hover:opacity-70"
-                    style={{ color: 'var(--muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}
-                    aria-label="Close"
-                  >
-                    <X className="w-4 h-4" />
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-bold text-text-primary">Cookie Preferences</h2>
+                  <button type="button" onClick={() => setShowModal(false)} className="p-1 rounded-md text-text-muted cursor-pointer hover:text-text-primary" aria-label="Close">
+                    <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <div className="space-y-3 mb-6">
-                  {/* Necessary — always on */}
-                  <div
-                    className="flex items-start justify-between gap-4 p-4 rounded-xl"
-                    style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}
-                  >
-                    <div className="flex items-start gap-3">
-                      <Shield className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Necessary</p>
-                        <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Session management, security, preferences. Always active.</p>
+                <div className="space-y-3 mb-5">
+                  {CATEGORIES.map(({ id, label, Icon, description, detail }) => {
+                    const on = id === 'necessary' || modalPrefs[id];
+                    return (
+                      <div key={id} className="rounded-xl border border-border bg-bg-primary p-4">
+                        <div className="flex items-center gap-3">
+                          <Icon className="w-4 h-4 shrink-0 text-(--brand-green)" />
+                          <p className="flex-1 text-sm font-bold text-text-primary">{label}</p>
+                          {id === 'necessary' ? (
+                            <span className="text-xs font-bold text-(--brand-green)">Always on</span>
+                          ) : (
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={on}
+                              aria-label={`${label} cookies`}
+                              onClick={() => setModalPrefs((p) => ({ ...p, [id]: !p[id] }))}
+                              className={`relative w-11 h-6 shrink-0 rounded-full cursor-pointer transition-colors ${on ? 'bg-(--brand-green)' : 'bg-(--muted3)'}`}
+                            >
+                              <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${on ? 'translate-x-5' : ''}`} />
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-2 text-[13px] leading-relaxed text-text-primary">{description}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-text-muted">{detail}</p>
                       </div>
-                    </div>
-                    <div
-                      aria-checked="true"
-                      role="switch"
-                      aria-label="Necessary cookies (always on)"
-                      className="relative w-9 h-5 rounded-full shrink-0"
-                      style={{ background: 'var(--accent)', opacity: 0.5 }}
-                    >
-                      <div className="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white" />
-                    </div>
-                  </div>
-
-                  {/* Analytics */}
-                  <div
-                    className="flex items-start justify-between gap-4 p-4 rounded-xl"
-                    style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}
-                  >
-                    <div className="flex items-start gap-3">
-                      <BarChart2 className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--muted)' }} />
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Analytics</p>
-                        <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Google Analytics 4, Microsoft Clarity — helps us understand how the site is used.</p>
-                      </div>
-                    </div>
-                    <button
-                      role="switch"
-                      aria-checked={modalPrefs.analytics}
-                      aria-label="Analytics cookies"
-                      onClick={() => setModalPrefs(p => ({ ...p, analytics: !p.analytics }))}
-                      className="relative w-9 h-5 rounded-full shrink-0 transition-colors"
-                      style={{ background: modalPrefs.analytics ? 'var(--accent)' : 'var(--border)', border: 'none', cursor: 'pointer' }}
-                    >
-                      <div
-                        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${modalPrefs.analytics ? 'right-0.5' : 'left-0.5'}`}
-                      />
-                    </button>
-                  </div>
-
-                  {/* Advertising */}
-                  <div
-                    className="flex items-start justify-between gap-4 p-4 rounded-xl"
-                    style={{ background: 'var(--bg2)', border: '1px solid var(--border)' }}
-                  >
-                    <div className="flex items-start gap-3">
-                      <Megaphone className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--muted)' }} />
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Advertising</p>
-                        <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Google AdSense — enables relevant ads. Turning this off shows non-personalised ads.</p>
-                      </div>
-                    </div>
-                    <button
-                      role="switch"
-                      aria-checked={modalPrefs.advertising}
-                      aria-label="Advertising cookies"
-                      onClick={() => setModalPrefs(p => ({ ...p, advertising: !p.advertising }))}
-                      className="relative w-9 h-5 rounded-full shrink-0 transition-colors"
-                      style={{ background: modalPrefs.advertising ? 'var(--accent)' : 'var(--border)', border: 'none', cursor: 'pointer' }}
-                    >
-                      <div
-                        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${modalPrefs.advertising ? 'right-0.5' : 'left-0.5'}`}
-                      />
-                    </button>
-                  </div>
+                    );
+                  })}
                 </div>
 
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleSavePrefs}
-                    className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90"
-                    style={{ background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer' }}
-                  >
-                    Save Preferences
-                  </button>
-                  <button
-                    onClick={handleAcceptAll}
-                    className="px-4 py-2.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-                    style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text)', cursor: 'pointer' }}
-                  >
-                    Accept All
-                  </button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={handleSavePrefs} className={`${ACCEPT} flex-1 whitespace-nowrap`}>Save Preferences</button>
+                  <button type="button" onClick={handleRejectAll} className={QUIET}>Reject All</button>
+                  <button type="button" onClick={handleAcceptAll} className={QUIET}>Accept All</button>
                 </div>
+                <a href="/privacy" className="block mt-4 text-center text-xs underline text-text-muted">Read our Privacy Policy</a>
               </motion.div>
             </div>
           </>

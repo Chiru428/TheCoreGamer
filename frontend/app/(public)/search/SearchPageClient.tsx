@@ -22,6 +22,7 @@ import { CONTENT_TYPE_LABELS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import StoryRow from '@/components/ui/StoryRow';
 import Pagination from '@/components/ui/Pagination';
+import EmptyState from '@/components/ui/empty/EmptyState';
 import type {
  AlgoliaArticleHit,
  AlgoliaGameHit,
@@ -459,10 +460,14 @@ export default function SearchPageClient({ initialParams }: Props) {
 
    {/* -- No query state -------------------------------------------- */}
    {!hasQuery && (
-    <div className="text-center py-20">
-     <Search className="w-12 h-12 mx-auto mb-4 text-text-muted opacity-30" />
-     <h2 className="text-xl font-semibold text-text-primary mb-2">Start typing to search across all content</h2>
-    </div>
+    <EmptyState
+     bare
+     as="h2"
+     scene="search"
+     title="Start typing to search across all content"
+     description="Find news, reviews, guides, games and tags."
+     className="py-16"
+    />
    )}
 
    {/* -- Body: filter sidebar + results ---------------------------- */}
@@ -546,13 +551,13 @@ export default function SearchPageClient({ initialParams }: Props) {
       )}
 
       {!isLoading && results && results.hits.length === 0 && (
-       <div className="text-center py-20">
-        <Search className="w-12 h-12 mx-auto mb-4 text-text-muted opacity-30" />
-        <h2 className="text-xl font-semibold text-text-primary mb-2">
-         No results for &ldquo;{debouncedQuery}&rdquo;
-        </h2>
-        <p className="text-text-muted">Try different keywords</p>
-       </div>
+       <EmptyState
+        bare
+        as="h2"
+        scene="search"
+        title={<>No results for &ldquo;{debouncedQuery}&rdquo;</>}
+        description="Try different keywords"
+       />
       )}
 
       {!isLoading && results && results.hits.length > 0 && (

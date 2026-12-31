@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const ARTICLE_PATH_RE = /^\/(articles|reviews|mod-guides)\/[^/]+$/;
 
@@ -32,20 +33,23 @@ export default function OfflinePage() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-20 text-center">
-      <WifiOff className="w-12 h-12 text-text-dim mx-auto mb-4" aria-hidden />
-      <h1 className="text-2xl font-bold text-text-primary mb-2">You&apos;re offline</h1>
-      <p className="text-sm text-text-muted mb-6">
-        Check your internet connection and try again.
-      </p>
-
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-white text-sm font-medium hover:brightness-110 transition"
-      >
-        <RefreshCw className="w-4 h-4" />
-        Try again
-      </button>
+      <EmptyState
+        bare
+        as="h1"
+        scene="offline"
+        title="You're offline"
+        description="Check your internet connection and try again."
+        action={
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn-primary cursor-pointer"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Try again
+          </button>
+        }
+      />
 
       {cachedArticles.length > 0 && (
         <div className="mt-12 text-left">

@@ -14,6 +14,7 @@ import { fetchPublicUserLists, fetchUserPosts, fetchUserReviews, fetchUserSummar
 import { cn, formatNumber, getInitials } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import type { UserPostItem, UserReviewItem } from '@/types';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const PAGE_SIZE = 10;
 /** Items shown per section on the Overview tab. */
@@ -197,7 +198,7 @@ export default function UserProfile({ username }: { username: string }) {
         </div>
       ) : tab === 'comments' ? (
         <section className="mt-8 max-w-3xl mx-auto">
-          <FeedList feed={posts} empty="No comments yet." render={(post) => <CommentCard key={post.id} post={post} displayName={profile.displayName} />} />
+          <FeedList feed={posts} empty={<EmptyState scene="community" title="No comments yet" className="bg-white dark:bg-bg-surface" />} render={(post) => <CommentCard key={post.id} post={post} displayName={profile.displayName} />} />
           <LoadMore feed={posts} />
         </section>
       ) : tab === 'lists' ? (
@@ -210,7 +211,7 @@ export default function UserProfile({ username }: { username: string }) {
         </div>
       ) : (
         <section className="mt-8 max-w-3xl mx-auto">
-          <FeedList feed={reviews} empty="No ratings yet." render={(review) => <RatingCard key={review.id} review={review} />} />
+          <FeedList feed={reviews} empty={<EmptyState scene="community" title="No ratings yet" className="bg-white dark:bg-bg-surface" />} render={(review) => <RatingCard key={review.id} review={review} />} />
           <LoadMore feed={reviews} />
         </section>
       )}

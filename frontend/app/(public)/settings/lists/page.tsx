@@ -17,6 +17,7 @@ import VisibilityToggle from '@/components/ui/VisibilityToggle';
 import { cn } from '@/lib/utils';
 import PageHeader from '@/components/settings/PageHeader';
 import { ListsSkeleton } from '@/components/settings/Skeletons';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 interface ListFormState {
   name: string;
@@ -196,8 +197,6 @@ export default function SettingsListsPage() {
     );
   };
 
-  const listsBox = 'rounded-2xl border border-border bg-white dark:bg-bg-surface overflow-hidden';
-
   return (
     <div className="w-full space-y-6" style={{ fontFamily: "'Gibson', sans-serif" }}>
 
@@ -226,10 +225,13 @@ export default function SettingsListsPage() {
             {articleLists.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{articleLists.map(renderCard)}</div>
             ) : (
-              <div className={listsBox + ' py-12 text-center'}>
-                <ListChecks className="w-10 h-10 text-text-muted mb-3 mx-auto" />
-                <p className="text-[14px] text-text-muted">No article lists yet.</p>
-              </div>
+              <EmptyState
+                compact
+                scene="scroll"
+                title="No article lists yet"
+                description="Create one to organize articles into your own collections."
+                className="bg-white dark:bg-bg-surface"
+              />
             )}
           </section>
         </>

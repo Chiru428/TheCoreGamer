@@ -7,6 +7,7 @@ import PostCard from '@/components/blog/PostCard';
 import GameListGrid from '@/components/public/lists/GameListGrid';
 import ListAuthorLink from '@/components/public/lists/ListAuthorLink';
 import ShareButtons from '@/components/ui/ShareButtons';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 // Never cached here, so a list stops showing as soon as its owner goes private.
 export const dynamic = 'force-dynamic';
@@ -76,7 +77,7 @@ export default async function ReadingListPage({ params }: Props) {
       </div>
 
       {items.length === 0 ? (
-        <p className="text-center py-12 text-sm" style={{ color: 'var(--muted)' }}>This list is empty.</p>
+        <EmptyState scene="scroll" title="This list is empty" />
       ) : list.systemType ? (
         <GameListGrid items={items} />
       ) : (

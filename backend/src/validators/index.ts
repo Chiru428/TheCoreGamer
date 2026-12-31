@@ -459,6 +459,9 @@ export const updateScreenshotStatusSchema = z.object({
 export const createUserRatingSchema = z.object({
   score: z.number().int().min(1).max(10),
   body: z.string().max(1000).optional(),
+  platform: z.string().max(60).nullish(),
+  playStatus: z.enum(["PLAYING", "FINISHED", "COMPLETED", "DROPPED"]).nullish(),
+  containsSpoilers: z.boolean().optional(),
 });
 
 // ============================================================================

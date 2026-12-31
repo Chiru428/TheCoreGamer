@@ -6,33 +6,13 @@ import { requireAuth } from "@/middleware/requireRole";
 import { validateBody } from "@/middleware/validateBody";
 import { captureError } from "@/lib/sentry";
 import { parsePagination, buildPaginationMeta, successResponse, errorResponse } from "@/types";
-import { cacheGet, cacheSet, cacheDelete } from "@/lib/redis";
+import { cacheGet, cacheSet } from "@/lib/redis";
+import { bustRatingsCache } from "@/lib/ratingsCache";
 import { CACHE_TTL } from "@/lib/constants";
 import { createUserRatingSchema } from "@/validators";
 import { csrfProtection } from "@/middleware/csrfProtection";
 import { isGameReleased } from "@/lib/gameRelease";
 import { triggerFrontendRevalidation } from "@/lib/revalidate";
-
-// Bust all known rating cache keys for a slug atomically — plus everything that embeds
-// the rating average/count: the cached game hub payload (game:hub:<slug>, which carries
-// userRatings) and the frontend ISR page. Without these, a deleted or changed rating kept
-// showing on the game page until the caches expired.
-// Using explicit deletes instead of pattern scan (cacheDeletePattern via
-// redis.keys() is unreliable on Upstash REST tier — often returns empty).
-async function bustRatingsCache(slug: string) {
-  // Bust agg key
-  await cacheDelete(`game:${slug}:ratings:agg`);
-  // Cached game hub payload (includes userRatings.average / count)
-  await cacheDelete(`game:hub:${slug}`);
-  // Bust common paginated keys (pages 1-5, default limits 10 & 50)
-  const pageLimits = [
-    [1, 10], [1, 50], [2, 10], [2, 50], [3, 10], [3, 50],
-    [4, 10], [4, 50], [5, 10], [5, 50],
-  ];
-  await Promise.all(
-    pageLimits.map(([p, l]) => cacheDelete(`game:${slug}:ratings:p${p}:l${l}`))
-  );
-}
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -127,6 +107,7 @@ export async function GET(request: NextRequest, { params }: Params) {
               select: { id: true, username: true, displayName: true, avatarUrl: true },
             },
             Votes: viewerId ? { where: { voterId: viewerId }, select: { value: true } } : false,
+            Reports: viewerId ? { where: { reporterId: viewerId }, select: { id: true } } : false,
           },
           orderBy,
           skip,
@@ -143,6 +124,8 @@ export async function GET(request: NextRequest, { params }: Params) {
       User: undefined,
       myVote: r.Votes && r.Votes.length > 0 ? r.Votes[0].value : null,
       Votes: undefined, // strip raw votes from response
+      myReport: !!r.Reports?.length,
+      Reports: undefined, // who reported stays private
     }));
 
     // Find viewer's own rating (to show edit form)
@@ -206,7 +189,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     const game = await withRetry(() =>
       prisma.game.findUnique({
         where: { slug },
-        select: { id: true, releaseDate: true, releaseStatus: true },
+        select: { id: true, releaseDate: true, releaseStatus: true, platforms: true },
       })
     );
     if (!game) {
@@ -223,11 +206,20 @@ export async function POST(request: NextRequest, { params }: Params) {
 
     const userId = session!.user.id;
 
+    const details = {
+      score: data.score,
+      body: data.body ?? null,
+      // Only a platform this game is actually on
+      platform: data.platform && game.platforms.includes(data.platform) ? data.platform : null,
+      playStatus: data.playStatus ?? null,
+      containsSpoilers: !!data.body && !!data.containsSpoilers,
+    };
+
     const rating = await withRetry(() =>
       prisma.userRating.upsert({
         where: { userId_gameId: { userId, gameId: game.id } },
-        create: { userId, gameId: game.id, score: data.score, body: data.body ?? null },
-        update: { score: data.score, body: data.body ?? null },
+        create: { userId, gameId: game.id, ...details },
+        update: details,
         include: {
           User: {
             select: { id: true, username: true, displayName: true, avatarUrl: true },

@@ -5,49 +5,84 @@ import { Star, Loader2 } from 'lucide-react';
 import { cn, getScoreLabel } from '@/lib/utils';
 import { createGameRating } from '@/lib/api';
 import { useUIStore } from '@/store/uiStore';
-import { useSession } from 'next-auth/react';
-import type { UserRating } from '@/types';
+import { PLAY_STATUS_LABELS } from '@/lib/playStatus';
+import type { PlayStatus, UserRating } from '@/types';
+import PlatformIcon, { shortPlatform } from './PlatformIcon';
 
 function ScoreSelector({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const [hover, setHover] = useState<number | null>(null);
   const display = hover ?? value ?? 0;
 
   return (
-    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <div className="flex gap-0.5 sm:gap-1" onMouseLeave={() => setHover(null)}>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex justify-between sm:justify-start sm:gap-1" onMouseLeave={() => setHover(null)}>
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => onChange(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-0.5"
+            className="p-0.5 cursor-pointer"
             aria-label={`Score ${n}`}
+            aria-pressed={value === n}
           >
             <Star
-              className={cn('w-5 h-5 sm:w-6 sm:h-6 transition-colors', n <= display ? 'text-accent' : 'text-border')}
+              className={cn('w-6 h-6 transition-colors', n <= display ? 'text-(--brand-green)' : 'text-(--muted3)')}
               fill={n <= display ? 'currentColor' : 'none'}
             />
           </button>
         ))}
       </div>
-      {display > 0 && (
-        <span className="text-sm font-bold text-text-primary whitespace-nowrap">
-          {display}/10 · {getScoreLabel(display)}
-        </span>
-      )}
+      <span className={display > 0 ? 'text-sm font-bold text-(--brand-green)' : 'text-xs leading-5 text-(--muted2)'}>
+        {display > 0 ? `${display}/10 · ${getScoreLabel(display)}` : '1 = Unplayable, 10 = Masterpiece'}
+      </span>
     </div>
+  );
+}
+
+/** One-of-several pills; clicking the chosen one clears it. */
+function Choices<T extends string>({ label, options, value, onChange }: {
+  label: string;
+  options: Array<[T, React.ReactNode]>;
+  value: T | null;
+  onChange: (v: T | null) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-xs text-text-muted mb-2">{label}</legend>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {options.map(([id, text]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={value === id}
+            onClick={() => onChange(value === id ? null : id)}
+            className={cn(
+              'inline-flex items-center justify-center gap-2 px-3 py-2 sm:py-1.5 rounded-full border text-xs font-bold cursor-pointer transition-colors',
+              value === id
+                ? 'border-(--brand-green) bg-(--brand-green)/15 text-(--brand-green)'
+                : 'border-border text-text-muted hover:border-(--brand-green)',
+            )}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
 export default function ReviewForm({
   slug,
+  platforms,
   existing,
   onSaved,
   onCancel,
   autoFocus,
 }: {
   slug: string;
+  /** Platforms the game is on */
+  platforms: string[];
   existing: UserRating | null;
   onSaved: (saved: UserRating) => void;
   onCancel?: () => void;
@@ -55,85 +90,94 @@ export default function ReviewForm({
   autoFocus?: boolean;
 }) {
   const { addToast } = useUIStore();
-  const { data: session } = useSession();
   const [score, setScore] = useState<number | null>(existing?.score ?? null);
   const [body, setBody] = useState(existing?.body ?? '');
+  const [platform, setPlatform] = useState<string | null>(existing?.platform ?? null);
+  const [playStatus, setPlayStatus] = useState<PlayStatus | null>(existing?.playStatus ?? null);
+  const [spoilers, setSpoilers] = useState(existing?.containsSpoilers ?? false);
   const [saving, setSaving] = useState(false);
 
+  // The form stays open until the server confirms, so a failed save never loses the text.
   const handleSubmit = async () => {
-    if (!score) {
-      addToast({ type: 'error', message: 'Please select a score (1–10)' });
-      return;
-    }
+    if (!score) return;
     setSaving(true);
-
-    // Build an optimistic rating immediately so the parent can close the
-    // form and show the card without waiting for the API round-trip.
-    const optimistic: UserRating = {
-      ...(existing ?? ({} as UserRating)),
-      id: existing?.id ?? `optimistic-${Date.now()}`,
-      userId: existing?.userId ?? session?.user?.id ?? '',
-      gameId: existing?.gameId ?? '',
+    const res = await createGameRating(slug, {
       score,
-      body: body.trim() || null,
-      helpfulCount: existing?.helpfulCount ?? 0,
-      createdAt: existing?.createdAt ?? new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      myVote: existing?.myVote ?? null,
-      user: existing?.user ?? {
-        id: session?.user?.id ?? '',
-        username: (session?.user as any)?.username ?? session?.user?.name ?? '',
-        displayName: session?.user?.name ?? '',
-        avatarUrl: session?.user?.image ?? null,
-      },
-    } as unknown as UserRating;
-    onSaved(optimistic);
-
-    const res = await createGameRating(slug, { score, body: body.trim() || undefined });
+      body: body.trim() || undefined,
+      platform,
+      playStatus,
+      containsSpoilers: spoilers,
+    });
     setSaving(false);
     if (res.success && res.data) {
       addToast({ type: 'success', message: existing ? 'Review updated' : 'Review posted!' });
-      // Replace the optimistic card with the real server data
       onSaved(res.data);
     } else {
-      addToast({ type: 'error', message: res.error || 'Failed to save review' });
+      addToast({ type: 'error', message: res.error || 'Failed to save review. Your text is still here.' });
     }
   };
 
   return (
-    <div className="p-4 bg-bg-surface rounded-xl mb-6">
-      <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
-        <Star className="w-4 h-4 text-accent" />
+    <div className="mb-6 overflow-hidden rounded-2xl border border-border bg-bg-surface">
+      <h3 className="flex items-center gap-2 border-b border-border px-5 py-3.5 text-sm font-bold text-text-primary">
+        <Star className="w-4 h-4 text-(--brand-green)" />
         {existing ? 'Update your review' : 'Write a review'}
       </h3>
-      <div className="mb-3">
-        <p className="text-xs text-text-muted mb-2">Score (1 = Unplayable, 10 = Masterpiece)</p>
-        <ScoreSelector value={score} onChange={setScore} />
+
+      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,25rem)_1fr] lg:gap-8">
+        {/* Quick picks */}
+        <div className="space-y-5">
+          <div>
+            <p className="text-xs text-text-muted mb-2">Your score</p>
+            <ScoreSelector value={score} onChange={setScore} />
+          </div>
+          {platforms.length > 0 && (
+            <Choices label="Played on (optional)" options={platforms.map((p) => [p, <><PlatformIcon platform={p} /> {shortPlatform(p)}</>])} value={platform} onChange={setPlatform} />
+          )}
+          <Choices
+            label="How far did you get? (optional)"
+            options={Object.entries(PLAY_STATUS_LABELS) as Array<[PlayStatus, string]>}
+            value={playStatus}
+            onChange={setPlayStatus}
+          />
+        </div>
+
+        {/* Writing */}
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between mb-2 text-xs text-text-muted">
+            <span>Your review (optional)</span>
+            <span>{body.length}/1000</span>
+          </div>
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            maxLength={1000}
+            rows={6}
+            autoFocus={autoFocus}
+            aria-label="Your review"
+            placeholder="What stood out? What let you down?"
+            className="w-full flex-1 px-4 py-3 bg-bg-primary border border-border rounded-xl text-sm leading-relaxed text-text-primary outline-none focus:border-(--brand-green) resize-none placeholder:text-(--muted2)"
+          />
+        </div>
       </div>
-      <textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        maxLength={1000}
-        rows={4}
-        autoFocus={autoFocus}
-        placeholder="Share your thoughts... (optional)"
-        className="w-full px-3 py-2 bg-bg-primary border border-border rounded-lg text-sm text-text-primary outline-none focus:border-accent resize-none placeholder:text-text-muted"
-      />
-      <div className="flex items-center justify-between mt-2">
-        <span className="text-xs text-text-muted">{body.length}/1000</span>
-        <div className="flex gap-2">
+
+      <div className="flex flex-col gap-3 border-t border-border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex items-center gap-2 text-xs text-text-muted cursor-pointer">
+          <input type="checkbox" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className="w-4 h-4 accent-(--brand-green)" />
+          Contains spoilers
+        </label>
+        <div className="flex flex-col-reverse items-center gap-2 sm:ml-auto sm:flex-row sm:justify-end sm:gap-3">
+          {!score && <span className="text-xs text-text-muted">Pick a score to post</span>}
           {onCancel && (
-            <button
-              onClick={onCancel}
-              className="px-4 py-2 bg-transparent text-text-muted rounded-lg text-sm font-semibold hover:text-text-primary transition-colors"
-            >
+            <button type="button" onClick={onCancel} className="px-4 py-2 text-text-muted text-sm font-semibold cursor-pointer hover:text-text-primary">
               Cancel
             </button>
           )}
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={saving || !score}
-            className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-semibold disabled:opacity-50 hover:bg-accent/90 transition-colors flex items-center gap-2"
+            className="btn-primary w-full sm:w-auto justify-center min-h-11 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             {existing ? 'Update' : 'Post Review'}

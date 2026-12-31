@@ -11,6 +11,7 @@ import LatestHeading from '@/components/ui/LatestHeading';
 import GuideFilters from '@/components/search/GuideFilters';
 import Pagination from '@/components/ui/Pagination';
 import Skeleton, { FilterBoxSkeleton } from '@/components/ui/Skeleton';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 interface Props {
   initialGuides: Article[];
@@ -142,17 +143,19 @@ export default function GuidesListClient({ initialGuides, totalPages: initialTot
               ))}
             </div>
           ) : displayGuides.length === 0 ? (
-            <div className="py-20 text-center flex flex-col items-center justify-center rounded-lg bg-surface border border-border">
-              <span className="text-4xl mb-4 opacity-50">🎮</span>
-              <h3 className="text-xl font-bold text-text mb-2">No guides found</h3>
-              <p className="text-text-muted mb-6">Try adjusting your filters to find what you're looking for.</p>
-              <button
-                onClick={clearAllFilters}
-                className="px-6 py-2 bg-filter-accent text-black font-bold rounded hover:bg-filter-accent/90 transition-colors"
-              >
-                Clear all filters
-              </button>
-            </div>
+            <EmptyState
+              scene="search"
+              title="No guides found"
+              description="Try adjusting your filters to find what you're looking for."
+              action={
+                <button
+                  onClick={clearAllFilters}
+                  className="px-6 py-2 bg-filter-accent text-black font-bold rounded hover:bg-filter-accent/90 transition-colors"
+                >
+                  Clear all filters
+                </button>
+              }
+            />
           ) : (
             <div className="flex flex-col">
               {displayGuides.map((r, index) => {

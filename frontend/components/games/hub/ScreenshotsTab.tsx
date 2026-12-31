@@ -45,6 +45,20 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
   }, [activeVideo]);
   const [showUpload, setShowUpload] = useState(false);
 
+  // While the upload box is open the page behind stays put, and Escape closes it
+  useEffect(() => {
+    if (!showUpload) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowUpload(false);
+    window.addEventListener('keydown', onKey);
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [showUpload]);
+
   const ITEMS_LIMIT = 9;
   const [videoLimit, setVideoLimit] = useState(ITEMS_LIMIT);
   const [officialLimit, setOfficialLimit] = useState(ITEMS_LIMIT);
@@ -472,18 +486,9 @@ export default function ScreenshotsTab({ slug, game }: { slug: string; game: Gam
       {showUpload && viewerId && (
         <div className={styles.modalOverlay} onClick={() => setShowUpload(false)}>
           <div className={styles.modalBox} onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-end mb-2">
-              <button
-                type="button"
-                onClick={() => setShowUpload(false)}
-                aria-label="Close upload form"
-                style={{ color: 'var(--muted2)' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
             <SubmitForm
               slug={slug}
+              onClose={() => setShowUpload(false)}
               onSubmitted={() => {
                 setShowUpload(false);
                 mutate();

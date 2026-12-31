@@ -154,7 +154,7 @@ export async function POST(request: NextRequest, { params }: Params) {
 
     const webpImage = await convertToWebP(buffer, 85);
     const result = await uploadToCloudinary(webpImage.buffer, {
-      folder: `thecoregamer/screenshots/${game.id}`,
+      folder: `thecoregamer/screenshots/${slug}`,
       format: "webp",
     });
 

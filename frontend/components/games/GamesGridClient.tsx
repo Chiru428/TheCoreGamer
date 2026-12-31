@@ -10,6 +10,7 @@ import GamesFilterSidebar from './GamesFilterSidebar';
 import { GAME_FILTER_KEYS } from '@/lib/games-order';
 import Skeleton, { FilterBoxSkeleton } from '@/components/ui/Skeleton';
 import SortDropdown from '@/components/ui/SortDropdown';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const GAME_SORT_OPTIONS = [
   { value: 'latest', label: 'Latest Releases' },
@@ -142,17 +143,19 @@ export default function GamesGridClient({ initialGames, totalPages: initialTotal
               ))}
             </div>
           ) : displayGames.length === 0 ? (
-            <div className="py-20 text-center flex flex-col items-center justify-center border border-filter-accent/20 rounded-lg bg-surface">
-              <span className="text-4xl mb-4 opacity-50">🎮</span>
-              <h3 className="text-xl font-bold text-text mb-2">No games found</h3>
-              <p className="text-text-muted mb-6">Try adjusting your filters to find what you're looking for.</p>
-              <button
-                onClick={clearAllFilters}
-                className="px-6 py-2 bg-filter-accent text-black font-bold rounded hover:bg-filter-accent/90 transition-colors"
-              >
-                Clear all filters
-              </button>
-            </div>
+            <EmptyState
+              scene="search"
+              title="No games found"
+              description="Try adjusting your filters to find what you're looking for."
+              action={
+                <button
+                  onClick={clearAllFilters}
+                  className="px-6 py-2 bg-filter-accent text-black font-bold rounded hover:bg-filter-accent/90 transition-colors"
+                >
+                  Clear all filters
+                </button>
+              }
+            />
           ) : (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">

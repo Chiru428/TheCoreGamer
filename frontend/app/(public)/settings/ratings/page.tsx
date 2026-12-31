@@ -10,6 +10,7 @@ import { fetchUserReviews } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import Pagination from '@/components/ui/Pagination';
 import PageHeader from '@/components/settings/PageHeader';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const PER_PAGE = 24;
 const GRID = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6';
@@ -54,12 +55,16 @@ export default function RatedGamesPage() {
       ) : !data.success ? (
         <p className="py-16 text-center text-text-muted">Couldn&apos;t load your ratings. Please refresh.</p>
       ) : ratings.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-bg-surface border border-border rounded-2xl">
-          <p className="text-text-muted mb-2">{total ? 'Nothing on this page.' : 'You haven’t rated any games yet.'}</p>
-          <Link href={total ? '/settings/ratings' : '/games'} className="text-accent hover:underline text-sm">
-            {total ? 'Go to the first page' : 'Browse games'}
-          </Link>
-        </div>
+        <EmptyState
+          scene="community"
+          title={total ? 'Nothing on this page' : 'You haven’t rated any games yet'}
+          action={
+            <Link href={total ? '/settings/ratings' : '/games'} className="btn-primary">
+              {total ? 'Go to the first page' : 'Browse games'}
+            </Link>
+          }
+          className="bg-white dark:bg-bg-surface"
+        />
       ) : (
         <>
           <div className={GRID}>

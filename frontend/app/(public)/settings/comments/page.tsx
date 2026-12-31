@@ -6,9 +6,10 @@ import useSWR from 'swr';
 import { fetchUserComments } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { MessageSquare } from 'lucide-react';
-import { CARD, CommentCard } from '@/components/profile/ProfileSections';
-import { cn } from '@/lib/utils';
+import { CommentCard } from '@/components/profile/ProfileSections';
 import PageHeader from '@/components/settings/PageHeader';
+import Link from 'next/link';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 export default function CommentsSettingsPage() {
   const { user, isAuthenticated, isLoading } = useAuthStore();
@@ -58,11 +59,13 @@ export default function CommentsSettingsPage() {
           )}
         </div>
       ) : (
-        <div className={cn(CARD, 'py-16 text-center')}>
-          <MessageSquare className="w-12 h-12 text-text-muted mb-4 mx-auto" />
-          <p className="text-[16px] font-semibold text-text-primary">No comments yet</p>
-          <p className="text-[14px] text-text-muted mt-1">Join the discussion on our articles.</p>
-        </div>
+        <EmptyState
+          scene="community"
+          title="No comments yet"
+          description="Join the discussion on our articles."
+          action={<Link href="/news" className="btn-primary">Browse news</Link>}
+          className="bg-white dark:bg-bg-surface"
+        />
       )}
     </div>
   );

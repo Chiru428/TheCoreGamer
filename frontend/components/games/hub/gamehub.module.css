@@ -618,139 +618,7 @@
   font-weight: 500;
 }
 
-.reviewHeading {
-  font-size: 26px !important;
-}
-
-@media (min-width: 768px) {
-  .reviewHeading {
-    font-size: 30px !important;
-  }
-}
-
 /* ════ REVIEWS TAB ════════════════════════════════════════════════════ */
-
-.reviewHero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-@media (min-width: 768px) {
-  .reviewHero {
-    gap: 24px;
-  }
-}
-
-.reviewHeroMeta {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex: 1 1 280px;
-  margin-left: 0;
-}
-
-@media (min-width: 768px) {
-  .reviewHeroMeta {
-    gap: 36px;
-    margin-left: 24px;
-  }
-}
-
-.hexBadge {
-  width: 126px;
-  height: 145px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.hexBadgeScore {
-  font-size: 2.4rem;
-  font-weight: 900;
-  color: #ffffff;
-}
-
-@media (max-width: 640px) {
-  .hexBadge {
-    width: 104px;
-    height: 120px;
-  }
-
-  .hexBadgeScore {
-    font-size: 1.9rem;
-  }
-}
-
-.reviewVerdictLabel {
-  font-family: 'Gibson', sans-serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--text-strong);
-}
-
-.reviewPlatformRow {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.reviewPlatformIcon {
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  border-bottom: 2px solid transparent;
-  transition: border-bottom-color 0.15s;
-}
-
-@media (min-width: 768px) {
-  .reviewPlatformIcon {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-.reviewPlatformIcon:hover {
-  border-bottom-color: var(--accent);
-}
-
-.reviewReadBtn {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 14px;
-  padding: 6px 16px;
-  background: #00E5A0;
-  color: #1a1a1a;
-  font-weight: 700;
-  border-radius: 9999px;
-  box-shadow: var(--shadow-sm);
-  transition: filter 0.2s, background 0.2s;
-}
-
-.reviewReadBtn:hover {
-  filter: brightness(1.1);
-}
-
-:global([data-theme="light"]) .reviewReadBtn {
-  background: #00866B;
-  color: #ffffff;
-}
-
-.reviewHeroImage {
-  position: relative;
-  flex: 1 1 320px;
-  aspect-ratio: 16 / 9;
-  border-radius: 0px;
-  overflow: hidden;
-}
 
 .platformScoreGrid {
   display: grid;
@@ -816,7 +684,7 @@
   background: var(--bg2);
   color: var(--muted2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 9999px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
@@ -828,43 +696,97 @@
 
 .sortTabActive {
   color: var(--text);
-  border-color: var(--accent);
-  background: rgba(59, 130, 246, 0.1);
+  border-color: var(--brand-green);
+  background: color-mix(in srgb, var(--brand-green) 12%, transparent);
 }
 
-/* Multi-column instead of grid — a grid row stretches every card in it to
-   match its tallest neighbour, which is what left the large empty gap under
-   shorter cards. Columns let each card size to its own content instead. */
+/* One column: reviews are for reading, and a lone card spans the section */
 .ratingGrid {
-  column-count: 1;
-  column-gap: 14px;
-}
-
-@media (min-width: 768px) {
-  .ratingGrid { column-count: 2; }
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .ratingCard {
   background: var(--bg2);
-  border: none;
-  border-radius: 0px;
-  padding: 16px;
-  margin-bottom: 14px;
-  break-inside: avoid;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px 14px;
 }
 
-.reviewScoreBadge {
+.reviewScore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 76px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--score) 45%, transparent);
+  background: color-mix(in srgb, var(--score) 14%, transparent);
+}
+
+.reviewScoreLarge {
+  padding: 14px 18px;
+}
+
+.reviewScoreLarge .reviewScoreNumber {
+  font-size: 36px;
+}
+
+.reviewScoreNumber {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.reviewScoreNumber small {
+  margin-left: 1px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted2);
+}
+
+.reviewScoreLabel {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.reviewAction {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 46px;
-  padding: 0 4px;
-  font-weight: 800;
-  font-size: 0.9rem;
-  color: #fff;
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
 }
+
+.reviewAction:hover:not(:disabled),
+.reviewActionOn {
+  color: var(--brand-green);
+  border-color: var(--brand-green);
+}
+
+.reviewAction:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.reviewActionDanger,
+.reviewActionDanger:hover:not(:disabled) {
+  color: #f87171;
+  border-color: #f87171;
+}
+
 
 /* ════ ARTICLES TAB ═══════════════════════════════════════════════════ */
 

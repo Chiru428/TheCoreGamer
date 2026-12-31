@@ -676,6 +676,7 @@ model User {
   UserDevice                                  UserDevice[]
   UserRating                                  UserRating[]
   UserRatingVotesGiven                        UserRatingVote[]        @relation("UserRatingVoteVoter")
+  UserRatingReport UserRatingReport[] @relation("UserRatingReporter")
   UserScreenshot                              UserScreenshot[]
   StrikesIssued                               UserStrike[]            @relation("StrikesIssued")
   StrikesReceived                             UserStrike[]            @relation("StrikesReceived")
@@ -732,9 +733,13 @@ model UserRating {
   helpfulCount Int              @default(0)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
+  platform         String?
+  playStatus       String?
+  containsSpoilers Boolean      @default(false)
   Game         Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
   User         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   Votes        UserRatingVote[]
+  Reports      UserRatingReport[]
 
   @@unique([userId, gameId])
   @@index([gameId])
@@ -766,6 +771,18 @@ model UserRatingVote {
   Voter        User       @relation("UserRatingVoteVoter", fields: [voterId], references: [id], onDelete: Cascade)
 
   @@unique([userRatingId, voterId])
+  @@index([userRatingId])
+}
+
+model UserRatingReport {
+  id           String     @id @default(cuid())
+  userRatingId String
+  reporterId   String
+  createdAt    DateTime   @default(now())
+  UserRating   UserRating @relation(fields: [userRatingId], references: [id], onDelete: Cascade)
+  Reporter     User       @relation("UserRatingReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([userRatingId, reporterId])
   @@index([userRatingId])
 }
 

@@ -20,6 +20,7 @@ import type { SearchMethodParams } from 'algoliasearch/lite';
 import { CONTENT_TYPE_LABELS } from '@/lib/constants';
 import { formatDate, readingTime } from '@/lib/utils';
 import type { SearchResult, AlgoliaArticleHit, AlgoliaGameHit, AlgoliaTagHit } from '@/types';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 // -- Constants ----------------------------------------------------------------
 
@@ -834,10 +835,14 @@ export default function SearchOverlay({ triggerRef }: SearchOverlayProps) {
 
           {/* No results */}
           {!isLoading && hasSearched && results.length === 0 && games.length === 0 && (
-            <div className="so-empty so-fade-in">
-              <Search className="so-empty-icon" />
-              <p className="so-empty-title">No results for &ldquo;{query}&rdquo;</p>
-              <p className="so-empty-sub">Try different keywords or browse by category</p>
+            <div className="so-fade-in">
+              <EmptyState
+                bare
+                compact
+                scene="search"
+                title={<>No results for &ldquo;{query}&rdquo;</>}
+                description="Try different keywords or browse by category"
+              />
             </div>
           )}
 

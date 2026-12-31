@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import { Mail, Bell, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import PageHeader from '@/components/settings/PageHeader';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 interface InAppNotification {
   id: string;
@@ -250,11 +251,12 @@ export default function NotificationsSettingsPage() {
         </div>
         
         {!hasAny ? (
-          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
-            <p className="text-4xl mb-4">🎮</p>
-            <p className="text-[16px] font-semibold text-text-primary">You're all caught up!</p>
-            <p className="text-[14px] text-text-muted mt-1">No notifications to show.</p>
-          </div>
+          <EmptyState
+            scene="notifications"
+            title="You're all caught up!"
+            description="No notifications to show."
+            className="bg-white dark:bg-bg-surface"
+          />
         ) : (
           GROUP_ORDER.map(group => {
             const items = grouped[group];

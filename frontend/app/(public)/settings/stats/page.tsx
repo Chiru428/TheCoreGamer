@@ -12,6 +12,7 @@ import { Eye, FileText, MessageSquare, Star, TrendingUp, BarChart3 } from 'lucid
 import { Role } from '@/types';
 import { contentTypePath } from '@/lib/seo';
 import PageHeader from '@/components/settings/PageHeader';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 export default function MyPerformancePage() {
   const { user, isAuthenticated, isLoading, hasRole } = useAuthStore();
@@ -149,10 +150,12 @@ export default function MyPerformancePage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
-            <p className="text-[16px] font-semibold text-text-primary">No published articles yet</p>
-            <p className="text-[14px] text-text-muted mt-1">Check back here once you publish content.</p>
-          </div>
+          <EmptyState
+            scene="articles"
+            title="No published articles yet"
+            description="Check back here once you publish content."
+            className="bg-white dark:bg-bg-surface"
+          />
         )}
       </div>
 

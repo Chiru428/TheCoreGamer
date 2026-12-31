@@ -130,7 +130,14 @@ export function RatingCard({ review }: { review: UserReviewItem }) {
             <Star className="w-3 h-3 fill-[#ffc933] text-[#ffc933]" /> {review.score}/10
           </span>
         </div>
-        {review.body && <p className="mt-2 text-[15px] text-text-primary whitespace-pre-wrap wrap-break-word">{review.body}</p>}
+        {review.body && (review.containsSpoilers ? (
+          <details className="mt-2 text-[15px] text-text-primary">
+            <summary className="cursor-pointer text-[13px] font-semibold text-text-muted">Contains spoilers. Click to show.</summary>
+            <p className="mt-2 whitespace-pre-wrap wrap-break-word">{review.body}</p>
+          </details>
+        ) : (
+          <p className="mt-2 text-[15px] text-text-primary whitespace-pre-wrap wrap-break-word">{review.body}</p>
+        ))}
         <div className="mt-auto pt-3 flex items-center justify-between gap-3 text-[13px] text-text-muted">
           <p>{review.body ? 'Reviewed' : 'Rated'} {formatRelativeDate(review.createdAt)}</p>
           <ViewLink href={href} />
@@ -241,10 +248,13 @@ export function ActivityTimeline({ posts, reviews, joinedAt, full, onSeeAll, hre
   );
 }
 
-export function FeedList<T>({ feed, empty, render }: { feed: ReturnType<typeof useFeed<T>>; empty: string; render: (item: T) => React.ReactNode }) {
+export function FeedList<T>({ feed, empty, render }: { feed: ReturnType<typeof useFeed<T>>; empty: React.ReactNode; render: (item: T) => React.ReactNode }) {
   if (feed.isLoading) return <Skeleton className="h-40 w-full rounded-2xl" />;
   if (feed.failed) return <p className={cn(CARD, 'p-8 text-center text-[14px] text-text-muted')}>Couldn&apos;t load this. Please refresh.</p>;
-  if (feed.items.length === 0) return <p className={cn(CARD, 'p-8 text-center text-[14px] text-text-muted')}>{empty}</p>;
+  if (feed.items.length === 0) {
+    // A plain string gets the small card; anything else is shown as given.
+    return typeof empty === 'string' ? <p className={cn(CARD, 'p-8 text-center text-[14px] text-text-muted')}>{empty}</p> : empty;
+  }
   return <div className="space-y-5">{feed.items.map(render)}</div>;
 }
 

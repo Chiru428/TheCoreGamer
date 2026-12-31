@@ -13,7 +13,7 @@ import { useUIStore } from '@/store/uiStore';
 import { subscribeNewsletter } from '@/lib/api';
 
 export default function Footer() {
-  const { addToast } = useUIStore();
+  const { addToast, toggleCookieBanner } = useUIStore();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -46,25 +46,32 @@ export default function Footer() {
     <div className="relative w-full pb-0" style={{ background: 'var(--bg)', fontFamily: "'Gibson', sans-serif" }}>
       {/* -- WEEKLY DIGEST FLOATING BANNER -- */}
       {isHomePage && (
-        <div className="w-full px-4 lg:px-8 relative z-20 -mb-20 md:-mb-28 mt-8 md:mt-12">
-          <div className="max-w-[1140px] w-full mx-auto rounded-3xl shadow-2xl flex flex-col md:flex-row relative" style={{ background: '#1e40af' }}>
-            
-            {/* Left: Gaming Image */}
-            <div className="w-full md:w-[45%] flex items-center justify-center p-4 md:p-6 overflow-hidden rounded-l-3xl">
-              <img 
-                src="/gaming-newsletter-transparent.png" 
-                alt="Gaming Controller" 
-                className="w-full h-full max-h-[180px] md:max-h-[240px] object-contain drop-shadow-2xl scale-[1.2] md:scale-[1.3] translate-y-4 md:translate-y-8" 
+        <div className="w-full px-4 lg:px-8 relative z-20 -mb-16 md:-mb-20 mt-8 md:mt-12">
+          <div className="max-w-[1140px] w-full mx-auto overflow-hidden rounded-3xl border border-border bg-white dark:bg-bg-surface shadow-2xl flex flex-col md:flex-row relative">
+            {/* Brand-colour edge along the top */}
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-(--brand-green)" aria-hidden />
+
+            {/* Left: controller on a soft green glow */}
+            <div className="relative w-full md:w-[42%] flex items-center justify-center px-6 pt-6 md:py-6">
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--brand-green) 26%, transparent), transparent)' }}
+              />
+              <img
+                src="/gaming-newsletter-transparent.png"
+                alt=""
+                className="relative w-full max-h-[140px] md:max-h-[200px] object-contain drop-shadow-2xl"
               />
             </div>
 
             {/* Right: Newsletter Form */}
-            <div className="w-full md:w-[55%] px-8 py-8 md:py-12 md:pr-12 md:pl-0 flex flex-col justify-center z-10 relative">
-              <h2 className="text-2xl md:text-[28px] font-bold text-white mb-3 leading-tight">
-                Subscribe to our newsletter to get updates to our latest articles
+            <div className="w-full md:w-[58%] px-6 py-7 md:py-9 md:pr-12 md:pl-2 flex flex-col justify-center text-center md:text-left relative">
+              <h2 className="text-2xl md:text-[30px] font-bold text-text-primary mb-2 leading-tight">
+                Level up your inbox
               </h2>
-              <p className="text-white/80 text-[14px] mb-6 font-medium">
-                Join gamers by subscribing to our newsletter
+              <p className="text-text-muted text-[15px] mb-5">
+                The week&apos;s biggest gaming news, reviews and guides in one email.
               </p>
               
               <form onSubmit={async (e) => {
@@ -88,30 +95,29 @@ export default function Footer() {
                 } finally {
                   setIsLoading(false);
                 }
-              }} className="relative w-full max-w-[440px]">
+              }} className="flex flex-col sm:flex-row gap-2 w-full max-w-[460px] mx-auto md:mx-0">
               <input 
                 type="email" 
                 required
+                aria-label="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
                 placeholder="Enter your email" 
-                className="w-full bg-white/20 border border-white/30 text-white placeholder-white rounded-full py-3.5 px-6 pr-[130px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-sm disabled:opacity-50"
-                style={{ '--text': '#ffffff' } as React.CSSProperties}
+                className="flex-1 min-w-0 min-h-11 bg-bg-primary border border-border text-text-primary placeholder:text-(--muted2) rounded-full px-5 text-sm focus:outline-none focus:border-(--brand-green) focus:ring-2 focus:ring-(--brand-green)/30 transition-colors disabled:opacity-50"
               />
                 <button 
                   type="submit"
                   disabled={isLoading}
-                  className="absolute right-1.5 top-1.5 bottom-1.5 bg-white text-[#1e40af] text-sm font-bold rounded-full px-6 transition-transform hover:scale-105 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="btn-primary justify-center min-h-11 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {isLoading ? 'Subscribing' : 'Subscribe'}
                 </button>
               </form>
               
-              <p className="text-white/70 text-[11px] mt-4 leading-relaxed">
-                You will be able to unsubscribe at any time.<br/>
-                Read our privacy policy <Link href="/privacy" className="underline hover:text-white">here</Link>
+              <p className="text-(--muted2) text-xs mt-3">
+                Unsubscribe any time. <Link href="/privacy" className="underline hover:text-(--brand-green)">Privacy Policy</Link>
               </p>
             </div>
           </div>
@@ -120,7 +126,7 @@ export default function Footer() {
 
       {/* -- FOOTER MAIN -- */}
       <footer
-        className={cn("transition-all duration-300", isHomePage ? "pt-32 md:pt-40" : "pt-8 md:pt-10")}
+        className={cn("transition-all duration-300", isHomePage ? "pt-24 md:pt-28" : "pt-8 md:pt-10")}
         style={{
           background: 'var(--footer-bg)',
           borderTop: '1px solid var(--border)',
@@ -181,16 +187,17 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="py-6 px-4">
-          <div className="max-w-[1140px] mx-auto flex flex-col-reverse md:flex-row items-center justify-between gap-6 md:gap-4">
-            <p className="text-center md:text-left font-bold" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
+        <div className="py-6">
+          <div className="max-w-[1140px] mx-auto px-7 flex flex-col-reverse items-center gap-6">
+            <p className="text-center font-bold" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
               © Copyright by TheCoreGamer. All rights reserved.
             </p>
-            <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center md:justify-end gap-x-4 md:gap-x-6 gap-y-3">
+            <nav aria-label="Footer navigation" className="flex flex-wrap lg:flex-nowrap items-center justify-center lg:self-end gap-x-4 md:gap-x-6 gap-y-3 whitespace-nowrap">
               {FOOTER_LINKS.legal.map((link) => (
                 <Link key={link.href} href={link.href} className="transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{link.label}</Link>
               ))}
               <Link href="/sitemap.xml" className="transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Site Map</Link>
+              <button type="button" onClick={toggleCookieBanner} className="cursor-pointer transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Cookie Settings</button>
             </nav>
           </div>
         </div>

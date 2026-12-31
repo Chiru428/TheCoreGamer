@@ -12,6 +12,7 @@ import { Bookmark as BookmarkIcon, Loader2, X } from 'lucide-react';
 import Skeleton from '@/components/ui/Skeleton';
 import Pagination from '@/components/ui/Pagination';
 import PageHeader from '@/components/settings/PageHeader';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 export default function BookmarksSettingsPage() {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -106,11 +107,13 @@ export default function BookmarksSettingsPage() {
           )}
         </>
       ) : (
-        <div className="rounded-2xl border border-border bg-white dark:bg-bg-surface py-16 text-center">
-          <BookmarkIcon className="w-12 h-12 text-text-muted mb-4 mx-auto" />
-          <p className="text-[16px] font-semibold text-text-primary">No bookmarks yet</p>
-          <p className="text-[14px] text-text-muted mt-1">Save articles you want to read later.</p>
-        </div>
+        <EmptyState
+          scene="bookmarks"
+          title="No bookmarks yet"
+          description="Save articles you want to read later."
+          action={<Link href="/news" className="btn-primary">Browse news</Link>}
+          className="bg-white dark:bg-bg-surface"
+        />
       )}
     </div>
   );

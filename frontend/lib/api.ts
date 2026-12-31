@@ -5,7 +5,7 @@ import type {
   SearchApiResponse, AutocompleteApiResponse, 
   AdminStats, WorkerHealth, AdPlacement, User, NotificationPreference,
   NewsletterSubscriber, NewsletterStats, AnalyticsData, AdSenseReport,
-  UserRating, UserRatingAggregate,
+  AdminRating, UserRating, UserRatingAggregate,
   Poll,
   UserContentPreference,
   HomepageData,
@@ -512,10 +512,19 @@ export const deleteAutosave = (slugOrId: string, isPending = false) => {
 // COMMUNITY RATINGS
 export const fetchGameRatings = (slug: string, page = 1, sort: 'helpful' | 'recent' | 'highest' | 'lowest' = 'helpful') =>
   apiFetch<{ ratings: UserRating[]; aggregate: UserRatingAggregate }>(`/api/games/${slug}/ratings?page=${page}&sort=${sort}`, { cache: 'no-store' });
-export const createGameRating = (slug: string, data: { score: number; body?: string }) =>
+export const createGameRating = (
+  slug: string,
+  data: { score: number; body?: string; platform?: string | null; playStatus?: string | null; containsSpoilers?: boolean },
+) =>
   apiMutate<UserRating>(`/api/games/${slug}/ratings`, 'POST', data);
 export const deleteGameRating = (slug: string) =>
   apiMutate<null>(`/api/games/${slug}/ratings`, 'DELETE');
+export const reportGameRating = (slug: string, ratingId: string) =>
+  apiMutate<null>(`/api/games/${slug}/ratings/${ratingId}/report`, 'POST');
+export const fetchAdminRatings = (status: 'REPORTED' | 'ALL', page: number) =>
+  apiFetch<AdminRating[]>(`/api/admin/ratings?status=${status}&page=${page}`, { cache: 'no-store' });
+export const deleteAdminRating = (id: string) => apiMutate<null>(`/api/admin/ratings/${id}`, 'DELETE');
+export const dismissRatingReports = (id: string) => apiMutate<null>(`/api/admin/ratings/${id}?reports=1`, 'DELETE');
 export const voteGameRating = (slug: string, ratingId: string, value: 1 | -1) =>
   apiMutate<{ helpfulCount: number; myVote: number | null }>(`/api/games/${slug}/ratings/${ratingId}/vote`, 'POST', { value });
 

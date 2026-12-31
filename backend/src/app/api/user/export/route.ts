@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     const [ratings, readingLists, notifications] = await Promise.all([
       prisma.userRating.findMany({
         where: { userId },
-        select: { id: true, score: true, body: true, createdAt: true, updatedAt: true, Game: { select: { title: true, slug: true } } },
+        select: { id: true, score: true, body: true, platform: true, playStatus: true, containsSpoilers: true, createdAt: true, updatedAt: true, Game: { select: { title: true, slug: true } } },
       }),
       prisma.readingList.findMany({
         where: { userId },

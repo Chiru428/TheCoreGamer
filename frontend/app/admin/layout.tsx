@@ -11,7 +11,8 @@ import {
   LayoutDashboard, Star, Gamepad,
   Tags, MessageSquare, Mail, Megaphone, BarChart3,
   Users, ChevronLeft, Menu, X, Sun, Moon, BookOpen, PieChart, Shield, Bell, Calendar, BookMarked,
-  Newspaper, Tag, MessageCircle, List
+  Newspaper, Tag, MessageCircle, List,
+  Flag,
 } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { STAFF_ROLES } from '@/lib/constants';
@@ -36,6 +37,7 @@ const links = [
   // -- Management ---------------------------------------------------
   { href: '/admin/tags', label: 'Tags', icon: Tags, group: 'Management', roles: ['EDITOR', 'ADMIN'] },
   { href: '/admin/comments', label: 'Comments', icon: MessageSquare, group: 'Management', roles: ['EDITOR', 'ADMIN'] },
+  { href: '/admin/ratings', label: 'Ratings', icon: Flag, group: 'Management', roles: ['EDITOR', 'ADMIN'] },
   { href: '/admin/moderation-log', label: 'Moderation Log', icon: Shield, group: 'Management', roles: ['EDITOR', 'ADMIN'] },
   { href: '/admin/newsletter', label: 'Newsletter', icon: Mail, group: 'Management', roles: ['EDITOR', 'ADMIN'] },
   { href: '/admin/push', label: 'Push Notifications', icon: Bell, group: 'Management', roles: ['EDITOR', 'ADMIN'] },

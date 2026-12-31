@@ -9,18 +9,17 @@ import useSWR from 'swr';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
-import { ThumbsUp, ChevronDown } from 'lucide-react';
+import { ThumbsUp, ChevronDown, Flag, EyeOff } from 'lucide-react';
+import { PLAY_STATUS_LABELS } from '@/lib/playStatus';
 import ReviewForm from './ReviewForm';
 import { isGameReleased } from '@/lib/gameRelease';
-import PlatformIcon from './PlatformIcon';
-import { fetchGameRatings, voteGameRating, deleteGameRating } from '@/lib/api';
+import PlatformIcon, { shortPlatform } from './PlatformIcon';
+import { fetchGameRatings, voteGameRating, deleteGameRating, reportGameRating } from '@/lib/api';
 import { formatDate, getScoreColor, getScoreLabel } from '@/lib/utils';
 import type { GameHubData, UserRating } from '@/types';
 import styles from './gamehub.module.css';
 
 type SortMode = 'helpful' | 'recent' | 'highest' | 'lowest';
-
-const REVIEW_TRUNCATE_LENGTH = 280;
 
 const SORT_TABS: Array<{ id: SortMode; label: string }> = [
   { id: 'helpful', label: 'Most Helpful' },
@@ -51,9 +50,14 @@ function RatingCard({
   const [myVote, setMyVote] = useState<number | null>(rating.myVote ?? null);
   const [deleting, setDeleting] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [reported, setReported] = useState(!!rating.myReport);
   const voteRequestId = useRef(0);
-  const isLong = (rating.body?.length ?? 0) > REVIEW_TRUNCATE_LENGTH;
+  // Whether the clamped text is really cut off, which depends on the card's width
+  const bodyRef = useRef<HTMLParagraphElement>(null);
+  const [isLong, setIsLong] = useState(false);
   const { addToast } = useUIStore();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const handleVote = async () => {
     if (!canVote || isOwn) return;
@@ -80,6 +84,28 @@ function RatingCard({
     }
   };
 
+  const handleReport = async () => {
+    setReported(true);
+    const res = await reportGameRating(slug, rating.id);
+    if (res.success) {
+      addToast({ type: 'success', message: 'Thanks. A moderator will take a look.' });
+    } else {
+      setReported(false);
+      addToast({ type: 'error', message: res.error || 'Failed to report review' });
+    }
+  };
+
+  const hidden = !!rating.containsSpoilers && !isOwn && !revealed;
+
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || isExpanded) return;
+    const measure = () => setIsLong(el.scrollHeight > el.clientHeight + 1);
+    const observer = new ResizeObserver(measure); // also runs once on observe
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rating.body, hidden, isExpanded]);
+
   const handleDelete = async () => {
     if (!isOwn || !onDelete || deleting) return;
     setDeleting(true);
@@ -94,11 +120,11 @@ function RatingCard({
   };
 
   return (
-    <div className={styles.ratingCard}>
-      <div className="flex items-center gap-3 mb-2">
-        <div className="relative w-9 h-9 shrink-0 overflow-hidden" style={{ background: 'var(--bg4)', borderRadius: '50%' }}>
+    <article className={styles.ratingCard}>
+      <div className="flex items-start gap-3">
+        <div className="relative w-10 h-10 shrink-0 overflow-hidden rounded-full" style={{ background: 'var(--bg4)' }}>
           {rating.user.avatarUrl ? (
-            <Image src={rating.user.avatarUrl} alt={`${rating.user.displayName} profile photo`} fill unoptimized className="object-cover" sizes="36px" />
+            <Image src={rating.user.avatarUrl} alt="" fill unoptimized className="object-cover" sizes="40px" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-sm font-bold" style={{ color: 'var(--muted2)' }}>
               {rating.user.displayName.charAt(0).toUpperCase()}
@@ -107,77 +133,122 @@ function RatingCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <div className="text-sm font-bold truncate" style={{ color: 'var(--text)' }}>
+            <Link href={`/users/${rating.user.username}`} className="text-sm font-bold truncate text-text-primary hover:text-(--brand-green)">
               {rating.user.username}
-            </div>
+            </Link>
             {isOwn && (
-              <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded tracking-wider" style={{ background: 'var(--accent)', color: 'var(--bg2)' }}>
+              <span className="shrink-0 text-[10px] uppercase font-black px-2 py-0.5 rounded-full tracking-wider bg-(--brand-green)/15 text-(--brand-green)">
                 Your review
               </span>
             )}
           </div>
-          <div className="text-xs" style={{ color: 'var(--muted2)' }}>{formatDate(rating.createdAt)}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: 'var(--muted2)' }}>
+            <span>{formatDate(rating.createdAt)}</span>
+            {rating.platform && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5">
+                <PlatformIcon platform={rating.platform} /> {rating.platform}
+              </span>
+            )}
+            {rating.playStatus && (
+              <span className="rounded-full border border-border px-2 py-0.5">{PLAY_STATUS_LABELS[rating.playStatus]}</span>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {isOwn && (
-            <div className="flex gap-1 items-center mr-2">
-              {onEdit && (
-                <button onClick={onEdit} className="p-1 hover:text-(--accent) transition-colors" title="Edit your review">
-                  <Pencil className="w-3.5 h-3.5" style={{ color: 'var(--muted2)' }} />
-                </button>
-              )}
-              {onDelete && (
-                <button onClick={handleDelete} disabled={deleting} className="p-1 hover:text-red-400 transition-colors" title="Delete your review">
-                  {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" style={{ color: 'var(--muted2)' }} />}
-                </button>
-              )}
-            </div>
-          )}
-          <span className={styles.reviewScoreBadge} style={{ background: getScoreColor(rating.score) }}>{rating.score}</span>
+        <div className={styles.reviewScore} style={{ '--score': getScoreColor(rating.score) } as React.CSSProperties}>
+          <span className={styles.reviewScoreNumber}>
+            {rating.score}
+            <small>/10</small>
+          </span>
+          <span className={styles.reviewScoreLabel}>{getScoreLabel(rating.score)}</span>
         </div>
       </div>
 
-      {rating.body && (
-        <>
-          <p
-            className={`leading-relaxed ${isLong ? 'mb-1' : !isOwn ? 'mb-3' : ''} ${isLong && !isExpanded ? 'line-clamp-3' : ''}`}
-            style={{ color: 'var(--muted)', fontSize: 14, fontFamily: '"Gibson", sans-serif' }}
-          >
+      {rating.body && hidden && (
+        <button
+          type="button"
+          onClick={() => setRevealed(true)}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border py-4 text-xs font-bold text-text-muted cursor-pointer hover:border-(--brand-green)"
+        >
+          <EyeOff size={14} /> Contains spoilers. Click to show.
+        </button>
+      )}
+
+      {rating.body && !hidden && (
+        <div className="mt-4">
+          <p ref={bodyRef} className={`text-[15px] leading-relaxed text-text-muted whitespace-pre-line wrap-break-word ${isExpanded ? '' : 'line-clamp-4'}`}>
             {rating.body}
           </p>
           {isLong && (
             <button
               type="button"
               onClick={() => setIsExpanded((v) => !v)}
-              className="mb-3 text-xs font-bold hover:underline"
-              style={{ color: 'var(--muted2)' }}
+              className="mt-2 text-[13px] font-bold text-(--brand-green) cursor-pointer hover:underline"
             >
               {isExpanded ? 'Show less' : 'Read more'}
             </button>
           )}
-        </>
+        </div>
       )}
 
-      {!isOwn && (
-        <button
-          type="button"
-          onClick={handleVote}
-          disabled={!canVote}
-          className="flex items-center gap-1.5 text-xs font-semibold disabled:opacity-50"
-          style={{ color: myVote === 1 ? 'var(--green)' : 'var(--muted2)' }}
-          title={canVote ? 'Mark as helpful' : 'Sign in to vote'}
-        >
-          <ThumbsUp size={13} />
-          Helpful{helpful > 0 ? ` (${helpful})` : ''}
-        </button>
-      )}
-    </div>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+        {isOwn ? (
+          <>
+            {rating.helpfulCount > 0 && (
+              <span className="mr-auto text-xs text-text-muted">{rating.helpfulCount} found this helpful</span>
+            )}
+            {onEdit && (
+              <button type="button" onClick={onEdit} className={styles.reviewAction}>
+                <Pencil size={13} /> Edit
+              </button>
+            )}
+            {onDelete && (confirmingDelete ? (
+              <>
+                <span className="text-xs text-text-muted">Delete this review?</span>
+                <button type="button" onClick={handleDelete} disabled={deleting} className={`${styles.reviewAction} ${styles.reviewActionDanger}`}>
+                  {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Yes, delete
+                </button>
+                <button type="button" onClick={() => setConfirmingDelete(false)} disabled={deleting} className={styles.reviewAction}>
+                  Keep it
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setConfirmingDelete(true)} className={styles.reviewAction}>
+                <Trash2 size={13} /> Delete
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handleVote}
+              disabled={!canVote}
+              aria-pressed={myVote === 1}
+              className={`${styles.reviewAction} mr-auto ${myVote === 1 ? styles.reviewActionOn : ''}`}
+              title={canVote ? 'Mark as helpful' : 'Sign in to vote'}
+            >
+              <ThumbsUp size={13} />
+              Helpful{helpful > 0 ? ` (${helpful})` : ''}
+            </button>
+            {canVote && rating.body && (
+              <button type="button" onClick={handleReport} disabled={reported} className={styles.reviewAction}>
+                <Flag size={13} /> {reported ? 'Reported' : 'Report'}
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </article>
   );
 }
 
 export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: string }) {
   const { data: session, status: sessionStatus } = useSession();
   const viewerId = session?.user?.id;
+  // The session can resolve before this tab hydrates, so anything that depends on it
+  // waits for mount, to match what the server rendered.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const [sort, setSort] = useState<SortMode>('helpful');
   const [page, setPage] = useState(1);
@@ -230,44 +301,56 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
       {/* -- Editorial review ------------------------------------------- */}
       {review ? (
         <div className={styles.contentCard}>
-          <div className={`${styles.reviewHero} items-start`}>
-            <div className="flex flex-col gap-0 md:gap-8 flex-1 min-w-70">
-              <div className={`section-title-bar ${styles.reviewHeading} mb-0!`}>TheCoreGamer Review</div>
-              <div className={`${styles.reviewHeroMeta} justify-center md:justify-start -mt-9 md:mt-0`}>
-                <div className={styles.hexBadge} style={{ background: getScoreColor(reviewScore) }}>
-                  <span className={styles.hexBadgeScore}>{reviewScore.toFixed(1)}</span>
+          <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:gap-8 lg:items-center">
+            <div className="order-2 flex flex-col items-start gap-4 lg:order-1">
+              <div className="section-title-bar mb-0!">TheCoreGamer Review</div>
+
+              <div className="flex items-center gap-4">
+                <div className={`${styles.reviewScore} ${styles.reviewScoreLarge}`} style={{ '--score': getScoreColor(reviewScore) } as React.CSSProperties}>
+                  <span className={styles.reviewScoreNumber}>
+                    {reviewScore.toFixed(1)}
+                    <small>/10</small>
+                  </span>
                 </div>
-                <div className="min-w-0 flex flex-col items-center">
-                <div className={styles.reviewVerdictLabel}>{getScoreLabel(reviewScore)}</div>
-                {reviewPlatforms.length > 0 && (
-                  <div className={styles.reviewPlatformRow}>
-                    {reviewPlatforms.map((p) => (
-                      <span key={p} className={styles.reviewPlatformIcon} title={p}>
-                        <PlatformIcon platform={p} />
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {review.Article && (
-                  <Link href={`/reviews/${review.Article.slug}`} className={styles.reviewReadBtn}>
-                    Read Review
-                  </Link>
-                )}
+                <div className="min-w-0">
+                  <p className="text-2xl font-bold leading-tight text-text-primary">{getScoreLabel(reviewScore)}</p>
+                  {reviewPlatforms.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
+                      <span>Tested on</span>
+                      {reviewPlatforms.map((p) => (
+                        <span key={p} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 font-bold">
+                          <PlatformIcon platform={p} /> {shortPlatform(p)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+
+              {review.verdict && (
+                <p className="line-clamp-4 border-l-3 border-(--brand-green) pl-4 text-[15px] leading-relaxed text-text-muted">
+                  {review.verdict}
+                </p>
+              )}
+
+              {review.Article && (
+                <Link href={`/reviews/${review.Article.slug}`} className="btn-primary min-h-11 w-full justify-center sm:w-auto">
+                  Read full review
+                </Link>
+              )}
             </div>
 
             {review.Article?.featuredImageUrl && (
-              <div className={`${styles.reviewHeroImage} -mt-9 md:mt-0`}>
+              <Link href={`/reviews/${review.Article.slug}`} className="relative order-1 block aspect-video overflow-hidden rounded-xl lg:order-2" tabIndex={-1} aria-hidden>
                 <Image
                   src={review.Article.featuredImageUrl}
-                  alt={review.Article.title}
+                  alt=""
                   fill
                   unoptimized
-                  className="object-cover"
-                  sizes="(min-width: 640px) 420px, 100vw"
+                  className="object-cover transition-transform duration-300 hover:scale-105 motion-reduce:transform-none"
+                  sizes="(min-width: 1024px) 560px, 100vw"
                 />
-              </div>
+              </Link>
             )}
           </div>
 
@@ -277,10 +360,10 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
               <div className={styles.detailLabel} style={{ marginBottom: 10 }}>Score by Platform</div>
               <div className={styles.platformScoreGrid}>
                 {platformScores.map((p) => (
-                  <div key={p.id} className={styles.platformScoreCard}>
+                  <div key={p.id} className={`${styles.platformScoreCard} rounded-xl`}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-bold" style={{ color: 'var(--text)' }}>{p.platform}</span>
-                      <span className="text-base font-black" style={{ color: 'var(--accent)' }}>
+                      <span className="text-base font-black" style={{ color: 'var(--brand-green)' }}>
                         {p.overall.toFixed(1)}
                       </span>
                     </div>
@@ -354,14 +437,14 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
       )}
 
       <div ref={editorAnchorRef} className="scroll-mt-28" />
-      {released && viewerId && !isLoading && (!ratingsRes?.data?.aggregate?.userRating || isEditing) && (
+      {mounted && released && viewerId && !isLoading && (!ratingsRes?.data?.aggregate?.userRating || isEditing) && (
         <ReviewForm 
           autoFocus={focusEditor}
           slug={slug} 
+          platforms={game.platforms ?? []}
           existing={ratingsRes?.data?.aggregate?.userRating ?? null} 
           onSaved={(saved) => {
-            // Called twice: once optimistically (immediate), once with real server data.
-            // Both times we update the local SWR cache without re-fetching the server
+            // Put the saved rating straight into the SWR cache, without re-fetching,
             // so the editor never flips back due to a stale cache response.
             mutate(
               (current) => {
@@ -386,7 +469,7 @@ export default function ReviewsTab({ game, slug }: { game: GameHubData; slug: st
           onCancel={ratingsRes?.data?.aggregate?.userRating ? () => setIsEditing(false) : undefined}
         />
       )}
-      {released && sessionStatus === 'unauthenticated' && (
+      {mounted && released && sessionStatus === 'unauthenticated' && (
         <p className="text-sm mb-6 p-4 rounded-xl border border-border" style={{ color: 'var(--muted)', background: 'var(--bg3)' }}>
           <a href={loginHref(`/games/${slug}?tab=reviews`)} style={{ color: 'var(--accent)' }} className="underline hover:no-underline font-bold">Sign in</a> to leave a community review.
         </p>

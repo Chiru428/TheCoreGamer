@@ -16,6 +16,7 @@ import { GAME_LIST_ICONS } from '@/components/public/lists/GameListCards';
 import type { ReadingListItem } from '@/types';
 import PageHeader from '@/components/settings/PageHeader';
 import { ListDetailSkeleton } from '@/components/settings/Skeletons';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 const TOOL =
   'inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-border text-[13px] font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors';
@@ -195,9 +196,12 @@ export default function ListDetailPage() {
       {list.systemType ? (
         <GameListGrid items={items} onRemove={(item) => remove([item.id])} selected={editing ? selected : undefined} onSelect={select} />
       ) : items.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-bg-surface border border-border rounded-2xl">
-          <p className="text-text-muted">This list is empty. Use &quot;Add to list&quot; on an article to add it here.</p>
-        </div>
+        <EmptyState
+          scene="scroll"
+          title="This list is empty"
+          description={<>Use &quot;Add to list&quot; on an article to add it here.</>}
+          className="bg-white dark:bg-bg-surface"
+        />
       ) : editing ? (
         <div className="space-y-2">
           {items.map((item) => {

@@ -12,6 +12,9 @@ const PLATFORM_BRAND_COLORS: Record<string, string> = {
   nintendo: '#E60012',
 };
 
+/** IGDB's long platform names, shortened for labels. */
+export const shortPlatform = (name: string) => (name === 'PC (Microsoft Windows)' ? 'PC' : name);
+
 export default function PlatformIcon({ platform }: { platform: string }) {
   const p = platform.toLowerCase();
   if (p.includes('pc') || p.includes('windows')) return <FaWindows color={PLATFORM_BRAND_COLORS.windows} />;

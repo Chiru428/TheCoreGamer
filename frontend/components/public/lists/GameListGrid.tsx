@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Check, Gamepad2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ReadingListItem } from '@/types';
+import EmptyState from '@/components/ui/empty/EmptyState';
 
 interface Props {
   items: ReadingListItem[];
@@ -16,10 +17,7 @@ interface Props {
 export default function GameListGrid({ items, onRemove, selected, onSelect }: Props) {
   if (items.length === 0) {
     return (
-      <div className="text-center py-16 bg-bg-surface border border-border rounded-2xl">
-        <p className="text-text-muted mb-2">No games here yet.</p>
-        <Link href="/games" className="text-accent hover:underline text-sm">Browse games</Link>
-      </div>
+      <EmptyState scene="scroll" title="No games here yet" action={<Link href="/games" className="btn-primary">Browse games</Link>} />
     );
   }
 
