@@ -1,62 +1,151 @@
+import Link from 'next/link';
 import { buildMeta } from '@/lib/seo';
-export const metadata = buildMeta({ title: 'Privacy Policy', description: 'TheCoreGamer privacy policy', url: '/privacy' });
+import PolicyPage from '@/components/legal/PolicyPage';
+
+export const metadata = buildMeta({ title: 'Privacy Policy', description: 'What TheCoreGamer collects, why, and how to control it.', url: '/privacy' });
+
+const MAIL = <a href="mailto:privacy@thecoregamer.com">privacy@thecoregamer.com</a>;
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold text-text-primary mb-6">Privacy Policy</h1>
-      <div className="space-y-4 text-text-muted text-sm leading-relaxed">
-        <p>Last updated: 10 November 2026</p>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">1. Data We Collect</h2>
-        <p>We collect information you provide directly when you create an account or interact with the site:</p>
-        <ul className="list-disc list-inside space-y-1 ml-2">
-          <li><strong className="text-text-primary">Account details</strong> — display name, username, email address, hashed password, avatar URL, and bio.</li>
-          <li><strong className="text-text-primary">User-generated content</strong> — comments you post, game ratings and reviews you submit, and reading list entries.</li>
-          <li><strong className="text-text-primary">Search queries</strong> — search terms entered in the site search (Algolia), used to power results and improve relevance.</li>
-          <li><strong className="text-text-primary">Engagement data</strong> — which articles or games you view, bookmark, or follow.</li>
-          <li><strong className="text-text-primary">Device and session data</strong> — IP address, browser type, operating system, referring URL, and pages visited, collected automatically via server logs and analytics cookies (subject to your consent).</li>
-          <li><strong className="text-text-primary">Push notification tokens</strong> — device tokens stored to deliver browser push notifications, if you opt in.</li>
-          <li><strong className="text-text-primary">Newsletter subscription</strong> — email address and subscription status, if you subscribe to our newsletter.</li>
-          <li><strong className="text-text-primary">OAuth identifiers</strong> — Discord user ID, Steam ID, or Google account identifier when you use social sign-in (we never store OAuth access tokens beyond the session).</li>
-        </ul>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">2. How We Use Your Information</h2>
-        <p>We use your information to provide and improve our services, personalise content recommendations, display relevant advertisements, send transactional emails (password reset, account deletion confirmation), and communicate with you via newsletter (if subscribed). We do not sell your personal data to third parties.</p>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">3. Third-Party Services</h2>
-        <p>We share data with the following processors under appropriate data-processing agreements or standard contractual clauses:</p>
-        <ul className="list-disc list-inside space-y-1 ml-2">
-          <li><strong className="text-text-primary">Google Analytics 4</strong> — aggregated traffic analysis; analytics cookies set only after you consent. Data retained in GA4 for 14 months.</li>
-          <li><strong className="text-text-primary">Microsoft Clarity</strong> — heatmap and session recording; loads only after analytics consent. Clarity's data retention is 13 months.</li>
-          <li><strong className="text-text-primary">Google AdSense</strong> — advertising; personalised ads served only after advertising consent. Non-personalised ads are shown otherwise.</li>
-          <li><strong className="text-text-primary">Algolia</strong> — search-as-a-service; your search queries are sent to Algolia servers to return results. Algolia retains query logs for 90 days.</li>
-          <li><strong className="text-text-primary">Discord / Steam / Google OAuth</strong> — used only during sign-in; we receive a unique identifier and optionally your email address.</li>
-          <li><strong className="text-text-primary">Resend</strong> — transactional email delivery (e.g. password reset, account deletion). Email metadata is retained per Resend's standard policy.</li>
-        </ul>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">4. Cookies &amp; Consent</h2>
-        <p>We use a cookie consent banner to obtain your explicit permission before loading analytics or advertising cookies. You can change your preferences at any time via the "Cookie Settings" link in the site footer. Consent choices are stored locally for 12 months before we re-prompt you. Strictly necessary cookies (session management, CSRF protection, theme preference) are always active and do not require consent.</p>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">5. Advertising &amp; Google AdSense</h2>
-        <p>We use Google AdSense to display advertisements on this website. Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to this website or other websites.</p>
-        <ul className="list-disc list-inside space-y-1 ml-2">
-          <li>Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
-          <li>You can opt out of personalised advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline text-accent">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor&apos;s use of cookies for personalised advertising by visiting <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" className="underline text-accent">www.aboutads.info</a>.</li>
-          <li>To learn how Google uses data when you use our site, see <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="underline text-accent">How Google uses information from sites or apps that use our services</a>.</li>
-          <li>If you are in the EEA, UK, or Switzerland, personalised ads are shown only if you give advertising consent through our cookie banner. You can change your choice at any time via the &quot;Cookie Settings&quot; link in the site footer.</li>
-        </ul>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">6. Your Rights (GDPR)</h2>
-        <p>If you are in the EEA, UK, or Switzerland you have the right to access, correct, export, and erase your personal data. You may also object to processing, withdraw consent at any time, and lodge a complaint with your local data protection authority.</p>
-        <p className="mt-2">To exercise your data rights, visit your <a href="/settings/profile" className="underline text-accent">Account Settings</a> page where you can download or permanently delete your account. For requests we cannot fulfil automatically, email <a href="mailto:privacy@thecoregamer.com" className="underline text-accent">privacy@thecoregamer.com</a>.</p>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">7. Data Retention</h2>
-        <p>We retain your account data for as long as your account is active. If you delete your account, your profile information (name, username, avatar, bio, email, and password) is anonymised immediately and your personal activity data — bookmarks, reading lists, followed teams, badges, point history, and push subscriptions — is permanently deleted. Comments you have posted remain visible to preserve discussion threads but are no longer associated with your account. Server logs and aggregated analytics data may be retained for up to 90 days for security and abuse-prevention purposes. Backups containing your data are rotated out within 30 days. Newsletter subscription records are retained until you unsubscribe, after which only an anonymised unsubscribed-at timestamp is kept for compliance purposes.</p>
-
-        <h2 className="text-lg font-bold text-text-primary mt-8">8. Contact</h2>
-        <p>For privacy inquiries, email <a href="mailto:privacy@thecoregamer.com" className="underline text-accent">privacy@thecoregamer.com</a>.</p>
-      </div>
-    </div>
+    <PolicyPage
+      group="policies"
+      current="/privacy"
+      title="Privacy Policy"
+      intro="What we collect when you use TheCoreGamer, why we collect it, who helps us process it, and how you stay in control."
+      updated="1 January 2027"
+      highlights={[
+        { title: 'We don’t sell your data', text: 'We use it to run the site, keep accounts safe and understand what people read.' },
+        { title: 'You choose the extras', text: 'Analytics and ad slots stay off until you turn them on, and you can change your mind.' },
+        { title: 'Take it or remove it', text: 'Download a copy of your account data or delete your account from Settings.' },
+      ]}
+      sections={[
+        {
+          id: 'collect',
+          title: 'What we collect',
+          body: (
+            <>
+              <h3>Things you give us</h3>
+              <ul>
+                <li><strong>Account:</strong> display name, username, email address, password (stored only as a one-way hash), and an avatar and bio if you add them.</li>
+                <li><strong>What you post:</strong> comments, game ratings and reviews, screenshots, reading lists and bookmarks.</li>
+                <li><strong>Newsletter:</strong> your email address and whether you have confirmed or unsubscribed.</li>
+                <li><strong>Contact form:</strong> your name, email address and message, which are emailed to us.</li>
+              </ul>
+              <h3>Things recorded as you use the site</h3>
+              <ul>
+                <li><strong>Sign-in and device details:</strong> your browser, a shortened IP address and the country it points to, so you can review your sessions and we can warn you about a new device.</li>
+                <li><strong>Reading activity:</strong> view counts, and for signed-in readers a list of recently viewed articles (the latest 50).</li>
+                <li><strong>Searches:</strong> the terms you type, used to return results and to see what we are missing.</li>
+                <li><strong>Store link clicks:</strong> the store and link, the page you came from, your IP address and browser, and your account if you are signed in.</li>
+                <li><strong>Push notifications:</strong> a subscription address for your browser, only if you turn them on.</li>
+              </ul>
+              <h3>Social sign-in</h3>
+              <p>If you use Google, Discord or Steam, we receive your account identifier with that service and, where it provides them, your name, picture and email address. We never see your password there.</p>
+            </>
+          ),
+        },
+        {
+          id: 'use',
+          title: 'Why we use it',
+          body: (
+            <ul>
+              <li><strong>To provide what you asked for:</strong> your account, comments, lists, notifications and emails such as verification and password reset.</li>
+              <li><strong>To keep the site safe:</strong> stopping spam and abuse, limiting repeated requests and moderating content.</li>
+              <li><strong>To improve the site:</strong> seeing which pages and searches work, and fixing errors.</li>
+              <li><strong>With your consent:</strong> analytics, advertising, the newsletter and push notifications.</li>
+            </ul>
+          ),
+        },
+        {
+          id: 'public',
+          title: 'What other people can see',
+          body: <p>Your display name, username, avatar, bio, comments, game reviews, screenshots and any list you make public are visible to anyone. Your email address and password are never shown.</p>,
+        },
+        {
+          id: 'services',
+          title: 'Services that help us',
+          body: (
+            <>
+              <p>These companies process data for us, or receive it because part of a page comes from them:</p>
+              <ul>
+                <li><strong>Database, hosting and caching</strong> providers, including Supabase and Upstash, store and serve the site.</li>
+                <li><strong>Cloudinary</strong> stores uploaded images.</li>
+                <li><strong>Resend</strong> delivers our emails.</li>
+                <li><strong>ip-api.com</strong> may receive your IP address when you sign in, to work out the country.</li>
+                <li><strong>Algolia</strong> powers search.</li>
+                <li><strong>Sentry</strong> receives error and performance reports.</li>
+                <li><strong>Google Fonts and Adobe Fonts</strong> supply typefaces, so your browser contacts them when pages load.</li>
+                <li><strong>YouTube</strong> plays embedded videos and may set its own cookies on pages that include one.</li>
+                <li><strong>Google Analytics 4</strong> and <strong>Microsoft Clarity</strong>, only if you allow analytics. Clarity records clicks, scrolling and session replays. Analytics data is kept for 14 months (Google) and 13 months (Microsoft).</li>
+                <li><strong>Google AdSense</strong>, described below.</li>
+              </ul>
+              <p>Some of these companies are outside your country, including in the United States.</p>
+            </>
+          ),
+        },
+        {
+          id: 'cookies',
+          title: 'Cookies and your choices',
+          body: (
+            <>
+              <p><strong>Necessary</strong> cookies and browser storage keep you signed in, protect forms, and remember your theme and consent choice. The site cannot work without them.</p>
+              <p><strong>Analytics</strong> and <strong>advertising</strong> are off until you allow them. Change your choice at any time with “Cookie Settings” in the footer. We ask again after 12 months.</p>
+            </>
+          ),
+        },
+        {
+          id: 'ads',
+          title: 'Advertising',
+          body: (
+            <>
+              <p>When advertising is running, ad spaces are filled only if you turn on advertising. Google’s ad script can still load with the page before you choose, which means Google receives your IP address and browser details.</p>
+              <p>Google and its partners may use cookies to show ads based on your visits here and elsewhere. You can manage this in <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or at <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">aboutads.info</a>, and read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+            </>
+          ),
+        },
+        {
+          id: 'retention',
+          title: 'How long we keep it, and deleting your account',
+          body: (
+            <>
+              <p>We keep account data while your account exists. You can delete your account under <Link href="/settings/security">Settings → Security</Link>. If you only use social sign-in, set a password there first.</p>
+              <h3>Removed straight away</h3>
+              <ul>
+                <li>Your email address, name, username, avatar, bio and password.</li>
+                <li>Your bookmarks, reading lists, recently viewed articles and push subscriptions.</li>
+                <li>Your sign-in history, linked social sign-in and two-factor settings.</li>
+              </ul>
+              <h3>Kept, without your name or email</h3>
+              <ul>
+                <li>Comments, game reviews, ratings and screenshots stay, shown as from a deleted user. Delete any comments or reviews you don’t want kept before closing your account.</li>
+                <li>Some records, such as moderation decisions and store link clicks, may remain. Email us if you want them erased.</li>
+              </ul>
+              <p>After you unsubscribe from the newsletter we keep your address marked as unsubscribed, so we don’t email you again. Ask us if you want it erased.</p>
+            </>
+          ),
+        },
+        {
+          id: 'rights',
+          title: 'Your rights',
+          body: (
+            <>
+              <p>Depending on where you live, including the EEA, UK and Switzerland, you can ask to see, correct, export or erase your data, object to how we use it, and withdraw consent. You can also complain to your data protection authority.</p>
+              <p><Link href="/settings/security">Settings → Security</Link> lets you download your profile, comments, ratings, bookmarks, lists, notifications and reactions. For anything else, email {MAIL}.</p>
+            </>
+          ),
+        },
+        {
+          id: 'children',
+          title: 'Children',
+          body: <p>TheCoreGamer is not for children under 13, and we don’t knowingly collect their data. If you believe a child has given us personal information, email {MAIL} and we will remove it.</p>,
+        },
+        {
+          id: 'changes',
+          title: 'Changes and contact',
+          body: <p>When this policy changes we update the date at the top, and tell you about significant changes on the site or by email. Questions go to {MAIL}.</p>,
+        },
+      ]}
+    />
   );
 }

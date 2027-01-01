@@ -86,7 +86,7 @@ export default function OverviewTab({ game, onWriteReview }: { game: GameHubData
     websites.wikia && { label: 'Wikia', href: websites.wikia, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/fandom.svg' } },
     websites.wikipedia && { label: 'Wikipedia', href: websites.wikipedia, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/wikipedia.svg' } },
     websites.facebook && { label: 'Facebook', href: websites.facebook, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/facebook.svg' } },
-    websites.twitter && { label: 'Twitter / X', href: websites.twitter, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/twitter.svg' } },
+    websites.twitter && { label: 'Twitter / X', href: websites.twitter, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/x.svg' } },
     websites.twitch && { label: 'Twitch', href: websites.twitch, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/twitch.svg' } },
     websites.instagram && { label: 'Instagram', href: websites.instagram, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/instagram.svg' } },
     websites.youtube && { label: 'YouTube', href: websites.youtube, group: 'other' as const, icon: { kind: 'image' as const, src: '/icons/links/youtube.svg' } },

@@ -80,12 +80,12 @@ export default function ReviewHero({ article }: { article: Article }) {
           Review
         </Link>
 
-        <h1 className="max-w-[1000px] text-[32px] sm:text-[44px] lg:text-[58px] font-black leading-[1.08] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+        <h1 className="max-w-250 text-[32px] sm:text-[44px] lg:text-[58px] font-black leading-[1.08] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
           {article.title}
         </h1>
 
         {article.excerpt && (
-          <p className="mt-5 max-w-[820px] text-[16px] md:text-[21px] leading-snug text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+          <p className="mt-5 max-w-205 text-[16px] md:text-[21px] leading-snug text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
             {article.excerpt}
           </p>
         )}
@@ -96,7 +96,7 @@ export default function ReviewHero({ article }: { article: Article }) {
           <BookmarkButton articleId={article.id} />
           <a
             href="#comments"
-            className="inline-flex items-center gap-2 rounded-full bg-[#6b7280] px-4 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-90"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-(--bg2) px-4 text-[13px] font-bold text-text-muted transition-colors hover:border-(--brand-green)/50 hover:text-text-primary"
           >
             <MessageCircle size={16} />
             {(article._count?.comments ?? 0) > 0 ? `${article._count?.comments} Comments` : 'Comments'}

@@ -5,6 +5,7 @@ import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import Discord from 'next-auth/providers/discord';
 import type { Role } from '@/types';
+import { isSessionLive } from '@/lib/sessionCheck';
 
 class CustomAuthError extends AuthError {
   constructor(message?: string) {
@@ -111,6 +112,8 @@ const providers: any[] = [
           // Custom fields carried forward into JWT
           role: user.role as Role,
           username: user.username as string,
+          sessionVersion: user.sessionVersion as number,
+          sessionDeviceId: user.sessionDeviceId as string,
         };
       } catch (err) {
         // Re-throw Error instances so NextAuth can surface the message
@@ -170,6 +173,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user, account, trigger, session }) {
       try {
+        // Sign the browser out once its session has been ended elsewhere.
+        if (!user && !account && token.id && Date.now() - Number(token.checkedAt ?? 0) > 60_000) {
+          if (!(await isSessionLive(token))) return null;
+          token.checkedAt = Date.now();
+        }
+
         if (trigger === 'update' && session) {
           if (session.avatarUrl !== undefined) token.picture = session.avatarUrl;
           if (session.displayName !== undefined) token.displayName = session.displayName;
@@ -193,6 +202,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               secureCookie: (process.env.NEXTAUTH_URL || '').startsWith('https://'),
             });
           } catch { /* no pre-existing session, or headers() unavailable */ }
+          // A leftover cookie from an ended session is a fresh sign-in, not a link.
+          if (existingToken && !(await isSessionLive(existingToken))) existingToken = null;
           const linkingUserId = (existingToken?.id as string | undefined) || null;
 
           try {
@@ -224,6 +235,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 provider: account.provider,
                 providerAccountId: account.providerAccountId,
                 currentUserId: linkingUserId,
+                currentSessionVersion: existingToken?.sv,
+                currentSessionDeviceId: existingToken?.did,
               }),
             });
             const json = await res.json();
@@ -232,6 +245,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               token.role = json.data.role;
               token.username = json.data.username;
               token.displayName = json.data.displayName;
+              token.sv = json.data.sessionVersion;
+              token.did = json.data.sessionDeviceId;
             } else {
               console.error("OAuth sync failed:", json.error);
               if (linkingUserId && existingToken) {
@@ -241,6 +256,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 token.role = existingToken.role;
                 token.username = existingToken.username;
                 token.displayName = existingToken.displayName;
+                token.sv = existingToken.sv;
+                token.did = existingToken.did;
               } else {
                 // Fresh sign-in that couldn't be synced — throw so NextAuth surfaces
                 // the error on /auth/error rather than issuing a broken session.
@@ -254,6 +271,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               token.role = existingToken.role;
               token.username = existingToken.username;
               token.displayName = existingToken.displayName;
+              token.sv = existingToken.sv;
+              token.did = existingToken.did;
             } else {
               // Re-throw so the outer catch can abort the login
               throw err;
@@ -266,6 +285,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           token.username = (user as { username?: string }).username ?? '';
           token.displayName = (user as { displayName?: string }).displayName ?? '';
           token.picture = (user as { image?: string | null }).image ?? null;
+          token.sv = (user as { sessionVersion?: number }).sessionVersion;
+          token.did = (user as { sessionDeviceId?: string }).sessionDeviceId;
         }
         return token;
       } catch (err) {

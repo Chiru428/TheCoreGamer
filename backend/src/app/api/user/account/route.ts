@@ -15,9 +15,9 @@ export const runtime = "nodejs";
  * DELETE /api/user/account — anonymize the authenticated user's account (GDPR deletion).
  *
  * The User row is kept (not hard-deleted) so existing comment threads stay intact —
- * PII fields are scrubbed and the account becomes unusable for login. Personal
- * activity data (bookmarks, reading lists, price alerts, follows, push
- * subscriptions) is removed entirely.
+ * PII fields, linked social sign-in and two-factor data are scrubbed and the
+ * account becomes unusable for login. Personal activity data (bookmarks, reading
+ * lists, push subscriptions, sign-in history, recently viewed) is removed entirely.
  */
 export async function DELETE(request: Request) {
   const csrfError = csrfProtection(request);
@@ -53,6 +53,8 @@ export async function DELETE(request: Request) {
       prisma.bookmark.deleteMany({ where: { userId } }),
       prisma.readingList.deleteMany({ where: { userId } }),
       prisma.pushSubscription.deleteMany({ where: { userId } }),
+      prisma.userDevice.deleteMany({ where: { userId } }),
+      prisma.recentlyViewed.deleteMany({ where: { userId } }),
       prisma.comment.updateMany({
         where: { authorId: userId },
         data: { authorId: null, authorName: "Deleted User" },
@@ -66,6 +68,21 @@ export async function DELETE(request: Request) {
           avatarUrl: null,
           bio: null,
           passwordHash: null,
+          // Unlink social sign-in, or signing in with that provider (Steam matches
+          // on this ID alone) would open the deleted account again.
+          oauthProvider: null,
+          oauthId: null,
+          twoFactorEnabled: false,
+          twoFactorSecret: null,
+          twoFactorBackupCodes: [],
+          emailVerified: false,
+          emailVerificationToken: null,
+          emailVerificationExpires: null,
+          passwordResetToken: null,
+          passwordResetExpires: null,
+          lastLoginAt: null,
+          // Signs out every device still holding a session.
+          sessionVersion: { increment: 1 },
         },
       }),
       prisma.moderationLog.create({

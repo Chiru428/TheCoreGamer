@@ -136,7 +136,11 @@ export default function GamesGridClient({ initialGames, totalPages: initialTotal
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
               {Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="flex flex-col gap-3">
-                  <Skeleton className="w-full aspect-2/3 rounded-xl" />
+                  {/* The wrapper holds the poster shape: .shimmer uses size containment, so as a flex
+                      item with only an aspect ratio it collapses to nothing */}
+                  <div className="aspect-2/3 w-full">
+                    <Skeleton className="h-full w-full rounded-xl" />
+                  </div>
                   <Skeleton className="w-3/4 h-4" />
                   <Skeleton className="w-1/2 h-3" />
                 </div>

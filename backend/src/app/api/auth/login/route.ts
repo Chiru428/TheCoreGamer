@@ -121,6 +121,9 @@ export async function POST(request: Request) {
         avatarUrl: user.avatarUrl,
         role: user.role,
         username: user.username,
+        // Stored in the session token so the session can be ended later.
+        sessionVersion: user.sessionVersion,
+        sessionDeviceId: device.id,
       })
     );
   } catch (err) {

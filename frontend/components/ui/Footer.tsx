@@ -47,9 +47,9 @@ export default function Footer() {
       {/* -- WEEKLY DIGEST FLOATING BANNER -- */}
       {isHomePage && (
         <div className="w-full px-4 lg:px-8 relative z-20 -mb-16 md:-mb-20 mt-8 md:mt-12">
-          <div className="max-w-[1140px] w-full mx-auto overflow-hidden rounded-3xl border border-border bg-white dark:bg-bg-surface shadow-2xl flex flex-col md:flex-row relative">
+          <div className="max-w-285 w-full mx-auto overflow-hidden rounded-3xl border border-border bg-white dark:bg-bg-surface shadow-2xl flex flex-col md:flex-row relative">
             {/* Brand-colour edge along the top */}
-            <div className="absolute inset-x-0 top-0 h-[3px] bg-(--brand-green)" aria-hidden />
+            <div className="absolute inset-x-0 top-0 h-0.75 bg-(--brand-green)" aria-hidden />
 
             {/* Left: controller on a soft green glow */}
             <div className="relative w-full md:w-[42%] flex items-center justify-center px-6 pt-6 md:py-6">
@@ -61,7 +61,7 @@ export default function Footer() {
               <img
                 src="/gaming-newsletter-transparent.png"
                 alt=""
-                className="relative w-full max-h-[140px] md:max-h-[200px] object-contain drop-shadow-2xl"
+                className="relative w-full max-h-35 md:max-h-50 object-contain drop-shadow-2xl"
               />
             </div>
 
@@ -95,7 +95,7 @@ export default function Footer() {
                 } finally {
                   setIsLoading(false);
                 }
-              }} className="flex flex-col sm:flex-row gap-2 w-full max-w-[460px] mx-auto md:mx-0">
+              }} className="flex flex-col sm:flex-row gap-2 w-full max-w-115 mx-auto md:mx-0">
               <input 
                 type="email" 
                 required
@@ -140,20 +140,20 @@ export default function Footer() {
           '--border': 'rgba(255,255,255,0.14)',
         } as CSSProperties}
       >
-        <div ref={footerRef} className="max-w-[1140px] mx-auto px-7 pb-6 flex flex-col lg:flex-row gap-6 lg:gap-20">
+        <div ref={footerRef} className="max-w-285 mx-auto px-7 pb-6 flex flex-col lg:flex-row gap-6 lg:gap-20">
 
           {/* Col 1: Brand */}
           <div className={cn("footer-col-animate w-full lg:w-[35%] flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-6", isVisible && "is-visible")} style={isVisible ? { transitionDelay: '0ms' } : {}}>
             <Link href="/" className="flex items-center" aria-label="TheCoreGamer Home">
               <div className="flex items-center">
-                <img src="/logo_white.svg?v=2" alt="TheCoreGamer Logo" className="h-[24px] w-auto object-contain" />
+                <img src="/logo_white.svg?v=2" alt="TheCoreGamer Logo" className="h-6 w-auto object-contain" />
               </div>
             </Link>
 
             <div className="flex items-center gap-3">
               {[
                 { href: 'https://instagram.com', iconSrc: '/icons/links/instagram.svg', label: 'Instagram' },
-                { href: 'https://twitter.com', iconSrc: '/icons/links/twitter.svg', label: 'Twitter' },
+                { href: 'https://twitter.com', iconSrc: '/icons/links/x.svg', label: 'X' },
                 { href: 'https://facebook.com', iconSrc: '/icons/links/facebook.svg', label: 'Facebook' },
               ].map(({ href, iconSrc, label }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
@@ -188,7 +188,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="py-6">
-          <div className="max-w-[1140px] mx-auto px-7 flex flex-col-reverse items-center gap-6">
+          <div className="max-w-285 mx-auto px-7 flex flex-col-reverse items-center gap-6">
             <p className="text-center font-bold" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
               © Copyright by TheCoreGamer. All rights reserved.
             </p>
@@ -196,7 +196,7 @@ export default function Footer() {
               {FOOTER_LINKS.legal.map((link) => (
                 <Link key={link.href} href={link.href} className="transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{link.label}</Link>
               ))}
-              <Link href="/sitemap.xml" className="transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Site Map</Link>
+              <Link href="/sitemap" className="transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Site Map</Link>
               <button type="button" onClick={toggleCookieBanner} className="cursor-pointer transition-colors hover:text-[#4270ed] font-bold hover:underline" style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Cookie Settings</button>
             </nav>
           </div>
@@ -206,7 +206,7 @@ export default function Footer() {
       {/* -- BOTTOM NEWSLETTER BAR (NOT HOMEPAGE) -- */}
       {!isHomePage && (
         <div className="w-full pt-5 pb-24 md:py-5 flex items-center justify-center border-t border-white/5" style={{ background: '#181818' }}>
-          <div className="max-w-[1140px] px-4 w-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
+          <div className="max-w-285 px-4 w-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
             <span className="text-white font-bold text-[15px] md:text-[16px] text-center">
               Level up your inbox with the latest gaming news, reviews, and guides.
             </span>
@@ -231,7 +231,7 @@ export default function Footer() {
                 } finally {
                   setIsLoading(false);
                 }
-              }} className="flex items-stretch w-full md:w-auto max-w-[400px]">
+              }} className="flex items-stretch w-full md:w-auto max-w-100">
               <input 
                 type="email" 
                 required
@@ -239,7 +239,7 @@ export default function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
                 placeholder="Email Address" 
-                className="w-full md:w-[220px] bg-white text-black placeholder-gray-500 py-1.5 px-3 text-[14px] focus:outline-none"
+                className="w-full md:w-55 bg-white text-black placeholder-gray-500 py-1.5 px-3 text-[14px] focus:outline-none"
                 style={{ '--text': '#000000' } as React.CSSProperties}
               />
               <button 

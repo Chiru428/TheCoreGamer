@@ -105,7 +105,7 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
         }} />
       )}
 
-      <article className="max-w-[1280px] mx-auto px-4 lg:px-0 pt-0 pb-6 md:py-6 relative">
+      <article className="max-w-320 mx-auto px-4 min-[1328px]:px-0 pt-0 pb-6 md:py-6 relative">
         {article.featuredImageUrl && (
           <div className="w-full">
             <FeaturedImage 
@@ -117,12 +117,13 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
           </div>
         )}
 
-        <div className="max-w-[945.6px] lg:pl-[68px] relative">
+        <div className="max-w-[945.6px] relative">
 
-          {/* Sticky left-gap action bar — hidden on mobile, only renders at lg+ */}
-          <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-[1000px] w-[52px] pt-4">
+          {/* Sticky action bar, in the empty space left of the article, which starts at the featured image's
+              left edge. From 1408px only the buttons fit there, and from 1456px the progress line too. */}
+          <div className="hidden min-[1408px]:flex flex-col absolute -left-12 min-[1456px]:-left-19.5 min-[1488px]:-left-23 top-0 bottom-250 w-13 pt-4">
             <div className="sticky top-24">
-              <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} />
+              <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} commentCount={article._count?.comments ?? 0} trackClassName="hidden min-[1456px]:block" />
             </div>
           </div>
 
@@ -132,9 +133,9 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
 
             <div
               className="flex flex-col lg:flex-row gap-8"
-              style={{ width: 'calc(100% + max(0px, min(100vw, 1280px) - 945.6px))' }}
+              style={{ width: 'calc(100% + max(0px, min(100vw - 3rem, 1280px) - 945.6px))' }}
             >
-              <div className="w-full lg:w-[849.6px] lg:shrink-0 lg:border-r-2 lg:border-border lg:pr-8">
+              <div className="w-full min-w-0 lg:w-[917.6px] lg:pr-8">
                 {/* Hero */}
                 <div className="mt-1 md:mt-2 mb-3 md:mb-6">
                   {/* FTC disclosure — must be clear and conspicuous, not buried in fine print */}
@@ -237,7 +238,7 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
                 />
               )}
               <ReadingManager slug={slug} wordCount={wc} />
-              <div className="-mx-5 md:mx-0">
+              <div className="wide-prose -mx-5 md:mx-0">
                 <ArticleBody
                   content={article.content}
                   slug={slug}
@@ -259,7 +260,7 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
                       <Link
                         key={tag.id}
                         href={`/tags/${tag.slug}`}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-text-primary bg-bg-elevated border border-border hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-colors"
+                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-text-primary bg-bg-elevated border border-border hover:border-(--brand-green) hover:text-(--brand-green) transition-colors"
                       >
                         {tag.name}
                       </Link>
@@ -289,14 +290,13 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
                 />
               )}
               <div className="w-full flex justify-center">
-                <AdSlot slot="ADS-02" className="w-full max-w-[728px]" />
+                <AdSlot slot="ADS-02" className="w-full max-w-182" />
               </div>
               <CommentSection articleId={article.id} />
             </div>
             </div>
 
-              <aside className="w-full lg:flex-1 flex flex-col">
-                <hr className="border-border lg:hidden w-full" />
+              <aside className="w-full lg:flex-1 lg:min-w-67.5 flex flex-col">
                 {article.polls && article.polls.length > 0 && (
                   <div className="space-y-4 mb-8 mt-6 hidden lg:block">
                     {article.polls.map(poll => <PollWidget key={poll.id} pollId={poll.id} />)}
@@ -307,7 +307,7 @@ export default async function GenericArticlePage({ params, expectedPath }: { par
                   <div className="sticky top-24 w-full z-10">
                     <AdSlot slot="ADS-07" />
                   </div>
-                  <div className="h-[1000px]" />
+                  <div className="h-250" />
                 </div>
                 {/* B6 — Lazy-render related posts to keep initial paint fast */}
                 <div className="w-full">

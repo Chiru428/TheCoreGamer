@@ -13,7 +13,7 @@ const staticPages = [
   '', '/articles', '/reviews', '/guides', '/games',
   '/news', '/deals', '/opinions', '/lists', '/about', '/contact',
   '/advertise', '/privacy', '/terms', '/dmca', '/affiliate-disclosure', '/search',
-  '/review-policy', '/corrections',
+  '/review-policy', '/corrections', '/sitemap',
   '/platforms', '/genres', '/series',
   '/platforms/ps5', '/platforms/xbox-series-x', '/platforms/nintendo-switch',
   '/platforms/pc', '/platforms/ios', '/platforms/android'

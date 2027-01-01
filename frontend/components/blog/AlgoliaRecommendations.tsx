@@ -47,6 +47,22 @@ interface AlgoliaRecommendationsProps {
   emptyFallback?: ReactNode;
 }
 
+/* The sidebar uses the same panel as the homepage cards: rounded, bordered, gradient line on top.
+   */
+const SIDEBAR_PANEL =
+  'relative mt-12 overflow-hidden rounded-2xl border border-border bg-white px-4 py-5 md:mt-0 md:px-5 dark:bg-(--bg2)';
+
+function SidebarHeading({ title, className }: { title: string; className?: string }) {
+  return (
+    <>
+      <div className="absolute inset-x-0 top-0 h-0.75 bg-linear-to-r from-[#00866B] to-[#22d3ee] dark:from-[#00e5a0]" aria-hidden />
+      <h3 className={cn('mb-4 text-[20px] font-bold leading-snug text-text-primary md:mb-3 md:text-[24px]', className)} style={{ fontFamily: "'Gibson', sans-serif" }}>
+        {title}
+      </h3>
+    </>
+  );
+}
+
 export default function AlgoliaRecommendations({
   objectID,
   indexName = 'articles',
@@ -106,7 +122,7 @@ export default function AlgoliaRecommendations({
   if (isLoading) {
     if (hideSkeleton) return null;
     return (
-      <section className={cn(layout === 'sidebar' ? 'md:bg-[var(--bg2)] md:px-7 md:py-5 mt-12 md:mt-0' : 'mt-12', className)}>
+      <section className={cn(layout === 'sidebar' ? SIDEBAR_PANEL : 'mt-12', className)}>
         {layout !== 'sidebar' ? (
           <>
             <h3 className={cn('section-title-bar', showDivider ? 'mb-3' : 'mb-6', titleClassName)}>
@@ -115,14 +131,7 @@ export default function AlgoliaRecommendations({
             {showDivider && <hr className="border-border mb-6" />}
           </>
         ) : (
-          <>
-            <h3 className={cn('section-title-bar flex md:hidden !text-[20px]', showDivider ? 'mb-3' : 'mb-6', titleClassName)} style={{ fontFamily: "'Gibson', sans-serif" }}>
-              {title}
-            </h3>
-            <div className="hidden md:block pb-3 border-b-2 border-accent mb-0">
-              <span className="font-gibson text-[28px] md:text-[28px] font-bold leading-[1.2] text-text-primary block">{title}</span>
-            </div>
-          </>
+          <SidebarHeading title={title} className={titleClassName} />
         )}
         <div className={
           layout === 'sidebar' ? 'flex flex-col m-0 p-0 list-none'
@@ -132,8 +141,8 @@ export default function AlgoliaRecommendations({
         }>
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className={cn(
-              layout === 'sidebar' ? 'shimmer h-16 my-4 border-b border-border last:border-b-0' : 'shimmer h-40 card-sm',
-              layout === 'scroll' && 'w-[220px] shrink-0'
+              layout === 'sidebar' ? 'shimmer h-16 my-2 rounded-lg' : 'shimmer h-40 card-sm',
+              layout === 'scroll' && 'w-55 shrink-0'
             )} />
           ))}
         </div>
@@ -144,7 +153,7 @@ export default function AlgoliaRecommendations({
   if (hasError || hits.length === 0) return emptyFallback;
 
   return (
-    <section className={cn(layout === 'sidebar' ? 'md:bg-[var(--bg2)] md:px-7 md:py-5 mt-12 md:mt-0' : 'mt-12', className)}>
+    <section className={cn(layout === 'sidebar' ? SIDEBAR_PANEL : 'mt-12', className)}>
       {layout !== 'sidebar' ? (
         <>
           <h3 className={cn('section-title-bar', showDivider ? 'mb-3' : 'mb-6', titleClassName)}>
@@ -153,14 +162,7 @@ export default function AlgoliaRecommendations({
           {showDivider && <hr className="border-border mb-6" />}
         </>
       ) : (
-        <>
-          <h3 className={cn('section-title-bar flex md:hidden !text-[20px]', showDivider ? 'mb-3' : 'mb-6', titleClassName)} style={{ fontFamily: "'Gibson', sans-serif" }}>
-            {title}
-          </h3>
-          <div className="hidden md:block pb-3 border-b-2 border-accent mb-0">
-            <span className="font-gibson text-[28px] md:text-[28px] font-bold leading-[1.2] text-text-primary block">{title}</span>
-          </div>
-        </>
+        <SidebarHeading title={title} className={titleClassName} />
       )}
 
       {layout === 'scroll' ? (
@@ -174,9 +176,9 @@ export default function AlgoliaRecommendations({
                 key={hit.objectID}
                 href={hrefFor(hit)}
                 onClick={() => handleClick(hit, i)}
-                className="card-sm flex flex-col group w-[220px] sm:w-[260px] shrink-0 snap-start"
+                className="card-sm flex flex-col group w-55 sm:w-65 shrink-0 snap-start"
               >
-                <div className={cn('relative w-full overflow-hidden bg-bg-elevated', indexName === 'games' ? 'aspect-[3/4]' : 'aspect-video')}>
+                <div className={cn('relative w-full overflow-hidden bg-bg-elevated', indexName === 'games' ? 'aspect-3/4' : 'aspect-video')}>
                   {image ? (
                     <Image quality={100} src={image} alt={hit.title} fill className="object-cover transition-transform duration-1000 ease-out" sizes="260px" unoptimized />
                   ) : (
@@ -208,72 +210,39 @@ export default function AlgoliaRecommendations({
           })}
         </div>
       ) : layout === 'sidebar' ? (
-        <ul className="grid grid-cols-2 md:flex md:flex-col gap-4 md:gap-0 m-0 p-0 list-none">
+        <ul className="m-0 flex list-none flex-col p-0">
           {hits.map((hit, i) => {
-            const image = hit.coverImageUrl ?? hit.featuredImageUrl;
+            // The featured image is 16:9, which suits these thumbnails better than a portrait cover
+            const image = hit.featuredImageUrl ?? hit.coverImageUrl;
             const tc = CONTENT_TYPE_COLORS[hit.contentType ?? ''] || { bg: 'var(--accent)', color: '#fff' };
+            const isGuide = hit.contentType === 'GUIDE' && hit.guideType;
             return (
-              <li key={hit.objectID} className="md:border-b md:border-border md:last:border-b-0">
-                {/* Desktop: Popular Layout */}
+              <li key={hit.objectID} className="min-w-0">
                 <Link
                   href={hrefFor(hit)}
                   onClick={() => handleClick(hit, i)}
-                  className="hidden md:flex group items-start gap-[10px] py-[14px] no-underline"
+                  className="group flex items-start gap-3 py-2.5 no-underline"
                 >
-                  <div className="flex-1 min-w-0">
-                    <p className="font-gibson text-[16px] font-bold text-text-strong leading-[1.4] m-0">
+                  <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-bg-elevated">
+                    {image ? (
+                      <Image quality={100} src={image} alt="" fill className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" sizes="112px" unoptimized />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Gamepad2 className="h-6 w-6 opacity-30" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    {hit.contentType && (
+                      <span className={cn('block text-[11px] font-extrabold uppercase tracking-[0.14em]', !staticBadges && 'category-badge-bounce')} style={{ color: isGuide ? getGuideTypeColor(hit.guideType!) : (tc.textColor || tc.bg) }}>
+                        {isGuide ? hit.guideType : (CONTENT_TYPE_LABELS[hit.contentType] || hit.contentType)}
+                      </span>
+                    )}
+                    <p className="m-0 mt-1 line-clamp-3 text-[15px] font-bold leading-snug text-text-primary" style={{ fontFamily: "'Gibson', sans-serif" }}>
                       <span className="hover-underline-animation">{hit.title}</span>
                     </p>
-                    <div className="flex flex-col gap-1 mt-2">
-                      {hit.authorName && (
-                        <span className="text-[14px] font-bold text-[var(--brand-green)]">{hit.authorName}</span>
-                      )}
-                      <div className="flex flex-wrap items-center gap-3">
-                        {hit.publishedAtISO && (
-                          <span className="text-[14px] font-medium text-muted">{formatDate(hit.publishedAtISO)}</span>
-                        )}
-                        {hit.contentType && (
-                          <span className={cn(!staticBadges && 'category-badge-bounce', 'text-[12px] font-bold tracking-[0.5px] uppercase')} style={{ color: (hit.contentType === 'GUIDE' && hit.guideType) ? getGuideTypeColor(hit.guideType) : (tc.textColor || tc.bg) }}>
-                            {(hit.contentType === 'GUIDE' && hit.guideType) ? hit.guideType : (CONTENT_TYPE_LABELS[hit.contentType] || hit.contentType)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-
-                {/* Mobile: Small Card Grid Layout */}
-                <Link
-                  href={hrefFor(hit)}
-                  onClick={() => handleClick(hit, i)}
-                  className="flex md:hidden flex-col gap-2 group mt-2 md:mt-0"
-                >
-                  <div className="relative w-full aspect-video overflow-hidden bg-bg-elevated rounded-none">
-                    {image ? (
-                      <Image quality={100} src={image} alt={hit.title} fill className="object-cover" sizes="50vw" unoptimized />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Gamepad2 className="w-8 h-8 opacity-30" />
-                      </div>
-                    )}
-                    {hit.contentType && (
-                      <div className="absolute bottom-2 left-2">
-                        <span className={cn(!staticBadges && 'category-badge-bounce')} style={{ display: 'inline-block', fontSize: '10px', fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase', padding: '2px 4px', borderRadius: '2px', backgroundColor: (hit.contentType === 'GUIDE' && hit.guideType) ? getGuideTypeColor(hit.guideType) : tc.bg, color: tc.textColor || '#fff' }}>
-                          {(hit.contentType === 'GUIDE' && hit.guideType) ? hit.guideType : (CONTENT_TYPE_LABELS[hit.contentType] || hit.contentType)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-0 mt-1.5">
-                    {hit.authorName && (
-                      <span className="text-[14px] font-bold text-[var(--brand-green)]">{hit.authorName}</span>
-                    )}
-                    {hit.publishedAtISO && (
-                      <span className="text-[14px] font-medium text-muted">{formatDate(hit.publishedAtISO)}</span>
-                    )}
-                    <p className="text-[16px] font-bold text-text-strong leading-[1.3] mt-0.5" style={{ fontFamily: '"Gibson", sans-serif' }}>
-                      <span className="hover-underline-animation">{hit.title}</span>
+                    <p className="m-0 mt-1.5 text-[13px] text-text-muted">
+                      {hit.publishedAtISO && <span className="inline-block whitespace-nowrap">{formatDate(hit.publishedAtISO)}</span>}
                     </p>
                   </div>
                 </Link>
@@ -319,7 +288,7 @@ export default function AlgoliaRecommendations({
               onClick={() => handleClick(hit, i)}
               className="card-sm flex flex-col group"
             >
-              <div className="relative w-full aspect-[3/4] overflow-hidden bg-bg-elevated">
+              <div className="relative w-full aspect-3/4 overflow-hidden bg-bg-elevated">
                 {hit.coverImageUrl ? (
                   <Image quality={100} src={hit.coverImageUrl} alt={hit.title} fill className="object-cover" sizes="(max-width: 640px) 50vw, 25vw" unoptimized />
                 ) : (

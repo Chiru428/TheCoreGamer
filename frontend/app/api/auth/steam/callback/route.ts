@@ -98,6 +98,8 @@ export async function GET(req: NextRequest) {
         provider: 'steam',
         providerAccountId: profile.steamid,
         currentUserId,
+        currentSessionVersion: existingToken?.sv,
+        currentSessionDeviceId: existingToken?.did,
       }),
     });
 

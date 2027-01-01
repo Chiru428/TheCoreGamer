@@ -91,21 +91,20 @@ export default function ArticleLikeButton({
         onClick={toggle}
         className={
           variant === 'sidebar'
-            ? `flex items-center justify-center w-10 h-10 rounded-full transition-all duration-150 hover:scale-110 active:scale-95 ${
+            ? `flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-150 hover:scale-105 active:scale-95 ${
                 liked
-                  ? 'text-[#ef4444] bg-[#ef4444]/15 hover:bg-[#ef4444]/25'
-                  : 'text-text-muted bg-transparent hover:bg-black/10 dark:hover:bg-white/10 hover:text-text-primary'
+                  ? 'text-[#ef4444] border-[#ef4444]/50 bg-[#ef4444]/15'
+                  : 'text-text-muted border-border bg-(--bg2) hover:border-(--brand-green)/50 hover:text-text-primary'
               }`
-            : 'flex items-center justify-center w-8 h-8 rounded-full text-white transition-transform hover:scale-105'
+            : `flex items-center justify-center w-9 h-9 rounded-full border transition-all hover:scale-105 active:scale-95 ${liked ? 'text-[#ef4444] border-[#ef4444]/50 bg-[#ef4444]/15' : 'text-text-muted border-border bg-(--bg2) hover:border-(--brand-green)/50 hover:text-text-primary'}`
         }
-        style={variant === 'default' ? { backgroundColor: liked ? '#ef4444' : '#6b7280' } : undefined}
         aria-label={liked ? 'Unlike' : 'Like'}
         aria-pressed={liked}
-        title={liked ? 'Unlike' : 'Like'}
+        title={variant === 'default' ? (liked ? 'Unlike' : 'Like') : undefined}
       >
         <svg
-          width="20"
-          height="20"
+          width={variant === 'sidebar' ? 20 : 17}
+          height={variant === 'sidebar' ? 20 : 17}
           viewBox="0 0 24 24"
           fill={liked ? 'currentColor' : 'none'}
           stroke="currentColor"

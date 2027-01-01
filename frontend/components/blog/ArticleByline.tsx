@@ -1,11 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import useSWR from 'swr';
-import { Link2, Mail, Share2, Bookmark } from 'lucide-react';
+import { Link2, Mail, Share2 } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
-import { useAuthStore } from '@/store/authStore';
-import { toggleBookmark, fetchBookmarkIds } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import ProfileLink from '@/components/ui/ProfileLink';
 
@@ -45,7 +42,6 @@ interface ArticleBylineProps {
 
 export default function ArticleByline({ authorName, authorUsername, publishedAt, commentCount, title, url, articleId }: ArticleBylineProps) {
   const { addToast } = useUIStore();
-  const { isAuthenticated } = useAuthStore();
   const [fullUrl, setFullUrl] = useState(url);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -64,31 +60,6 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
     window.addEventListener('commentCountUpdated', handleCommentUpdate);
     return () => window.removeEventListener('commentCountUpdated', handleCommentUpdate);
   }, [articleId]);
-
-  const { data: bookmarksData, mutate: mutateBookmarks } = useSWR(isAuthenticated ? 'bookmark-ids' : null, fetchBookmarkIds);
-  const [localBookmarked, setLocalBookmarked] = useState<boolean>(false);
-
-  useEffect(() => {
-    try {
-      const cached = JSON.parse(localStorage.getItem('local_bookmarks') || '{}');
-      if (cached[articleId]) setLocalBookmarked(true);
-    } catch {}
-  }, [articleId]);
-
-  useEffect(() => {
-    if (bookmarksData && bookmarksData.success && Array.isArray(bookmarksData.data)) {
-      try {
-        const newCache: Record<string, boolean> = {};
-        bookmarksData.data.forEach((b: any) => {
-          newCache[b.articleId] = true;
-        });
-        localStorage.setItem('local_bookmarks', JSON.stringify(newCache));
-        setLocalBookmarked(!!newCache[articleId]);
-      } catch {}
-    }
-  }, [bookmarksData, articleId]);
-
-  const bookmarked = bookmarksData ? (bookmarksData.data?.some((b: any) => b.articleId === articleId) || false) : localBookmarked;
 
   useEffect(() => {
     setFullUrl(`${window.location.origin}${url}`);
@@ -109,49 +80,8 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
     setMobileMenuOpen(false);
   };
 
-  const handleToggleBookmark = async () => {
-    if (!isAuthenticated) {
-      addToast({ type: 'warning', message: 'Please log in to bookmark articles.' });
-      return;
-    }
-
-    const isCurrentlyBookmarked = bookmarked;
-
-    try {
-      const cached = JSON.parse(localStorage.getItem('local_bookmarks') || '{}');
-      if (isCurrentlyBookmarked) {
-        delete cached[articleId];
-      } else {
-        cached[articleId] = true;
-      }
-      localStorage.setItem('local_bookmarks', JSON.stringify(cached));
-      setLocalBookmarked(!isCurrentlyBookmarked);
-    } catch {}
-
-    mutateBookmarks(
-      {
-        ...bookmarksData,
-        success: true,
-        data: isCurrentlyBookmarked
-          ? bookmarksData?.data?.filter((b) => b.articleId !== articleId) || []
-          : [...(bookmarksData?.data || []), { articleId } as any],
-      },
-      false
-    );
-
-    const res = await toggleBookmark(articleId);
-    if (!res.success) {
-      mutateBookmarks();
-      addToast({ type: 'error', message: 'Failed to update bookmark' });
-    } else {
-      addToast({ type: 'success', message: isCurrentlyBookmarked ? 'Bookmark removed' : 'Article bookmarked!' });
-      mutateBookmarks();
-    }
-    setMobileMenuOpen(false);
-  };
-
   const iconButtons = [
-    { label: 'X', tooltip: 'Share on Twitter', bg: '#000000', icon: XIcon, href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}` },
+    { label: 'X', tooltip: 'Share on X', bg: '#000000', icon: XIcon, href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}` },
     { label: 'Facebook', tooltip: 'Share on Facebook', bg: '#1877F2', icon: FacebookIcon, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}` },
     { label: 'Reddit', tooltip: 'Share on Reddit', bg: '#FF4500', icon: RedditIcon, href: `https://reddit.com/submit?url=${encodeURIComponent(fullUrl)}&title=${encodeURIComponent(title)}` },
     { label: 'WhatsApp', tooltip: 'Share on WhatsApp', bg: '#25D366', icon: WhatsAppIcon, href: `https://wa.me/?text=${encodeURIComponent(`${title} ${fullUrl}`)}` },
@@ -207,15 +137,6 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
           >
             <Link2 className="w-4 h-4" />
           </button>
-          <button
-            onClick={handleToggleBookmark}
-            className="flex items-center justify-center w-8 h-8 rounded-full text-white transition-transform hover:scale-105"
-            style={{ backgroundColor: bookmarked ? 'var(--accent)' : '#6b7280' }}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
-            title={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
-          >
-            <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`} />
-          </button>
         </div>
       </div>
 
@@ -270,16 +191,6 @@ export default function ArticleByline({ authorName, authorUsername, publishedAt,
               </div>
             )}
           </div>
-          <span className="text-text-dim">|</span>
-          <button
-            onClick={handleToggleBookmark}
-            className="flex items-center justify-center w-8 h-8 rounded-full text-white transition-transform hover:scale-105"
-            style={{ backgroundColor: bookmarked ? 'var(--accent)' : '#6b7280' }}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
-            title={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
-          >
-            <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`} />
-          </button>
         </div>
       </div>
     </div>

@@ -89,16 +89,15 @@ export default function BookmarkButton({ articleId, variant = 'default', classNa
       onClick={handleToggle}
       className={
         variant === 'sidebar'
-          ? `flex items-center justify-center w-10 h-10 rounded-full transition-all duration-150 hover:scale-110 active:scale-95 ${
+          ? `flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-150 hover:scale-105 active:scale-95 ${
               bookmarked
-                ? 'text-[var(--brand-green)] bg-[var(--brand-green)]/15 hover:bg-[var(--brand-green)]/25'
-                : 'text-text-muted bg-transparent hover:bg-black/10 dark:hover:bg-white/10 hover:text-text-primary'
+                ? 'text-(--brand-green) border-(--brand-green)/50 bg-(--brand-green)/15'
+                : 'text-text-muted border-border bg-(--bg2) hover:border-(--brand-green)/50 hover:text-text-primary'
             }`
-          : `flex items-center justify-center w-8 h-8 rounded-full text-white transition-transform hover:scale-105 ${className || ''}`
+          : `flex items-center justify-center w-9 h-9 rounded-full border transition-all hover:scale-105 active:scale-95 ${bookmarked ? 'text-(--brand-green) border-(--brand-green)/50 bg-(--brand-green)/15' : 'text-text-muted border-border bg-(--bg2) hover:border-(--brand-green)/50 hover:text-text-primary'} ${className || ''}`
       }
-      style={variant === 'default' ? { backgroundColor: bookmarked ? 'var(--brand-green)' : '#6b7280' } : undefined}
       aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
-      title={bookmarked ? 'Remove bookmark' : 'Bookmark article'}
+      title={variant === 'default' ? (bookmarked ? 'Remove bookmark' : 'Bookmark article') : undefined}
     >
       {bookmarked ? (
         <Bookmark size={variant === 'sidebar' ? 20 : 16} fill="currentColor" />

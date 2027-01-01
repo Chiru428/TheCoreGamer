@@ -237,11 +237,12 @@
 .gaming-content code:not(pre code) {
   font-family: var(--gc-font-mono);
   font-size: 0.85em;
-  background: color-mix(in srgb, var(--brand-green) 15%, transparent);
-  color: var(--brand-green);
+  /* Neutral on purpose: green is kept for things that can be clicked */
+  background: color-mix(in srgb, var(--gc-text) 9%, transparent);
+  color: var(--gc-text);
   padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--gc-accent-dim);
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gc-text) 18%, transparent);
 }
 
 .gaming-content .code-block-wrapper {
@@ -251,8 +252,9 @@
   margin: 1.5rem 0;
 }
 
-.gaming-content .code-block-wrapper > div:first-child {
-  border-bottom: 2px solid var(--gc-border) !important;
+/* The copy button sits in the block's top-right corner; the right padding keeps long lines clear of it */
+.gaming-content .code-block-wrapper pre {
+  padding: 16px 96px 16px 20px;
 }
 
 .gaming-content pre {
@@ -267,7 +269,7 @@
 .gaming-content pre code {
   font-family: var(--gc-font-mono);
   font-size: 0.875rem;
-  line-height: 1.8;
+  line-height: 1.5;
   color: var(--gc-muted);
   background: none;
   border: none;
@@ -770,10 +772,6 @@
 
 [data-theme="light"] .gaming-content .code-block-wrapper {
   border: 2px solid #9aa3b0 !important;
-}
-
-[data-theme="light"] .gaming-content .code-block-wrapper > div:first-child {
-  border-bottom: 2px solid #9aa3b0 !important;
 }
 
 [data-theme="light"] .gaming-content pre {
@@ -1784,24 +1782,110 @@ details.spoiler-block[open] summary {
   aspect-ratio: 4/3;
 }
 
-/* 3 images: one large, remaining two down adjacent */
+/* 3 images: one large on the left, the other two stacked on the right */
 .gc-gallery-grid-3 {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  aspect-ratio: 2 / 1;
+  gap: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gc-gallery-grid-3 .gc-gallery-grid-item {
+  position: relative;
+  min-height: 0;
 }
 .gc-gallery-grid-3 .gc-gallery-grid-item:first-child {
-  grid-column: 1 / 3;
-  aspect-ratio: 16/9;
+  grid-row: 1 / 3;
 }
-.gc-gallery-grid-3 .gc-gallery-grid-item:not(:first-child) {
-  aspect-ratio: 4/3;
+.gc-gallery-grid-3 .gc-gallery-grid-img {
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 639px) {
+  .gc-gallery-grid-3 {
+    aspect-ratio: 4 / 3;
+    gap: 6px;
+    border-radius: 8px;
+  }
 }
 
-/* 4 images: 2x2 grid */
+/* 2x2 grid, kept for any already-rendered content; new 4+ galleries use the mosaic below */
 .gc-gallery-grid-4 {
   grid-template-columns: 1fr 1fr;
 }
 .gc-gallery-grid-4 .gc-gallery-grid-item {
   aspect-ratio: 4/3;
+}
+
+/* 4 or more images: one large tile, a wide one beside it and two small ones below that */
+.gc-gallery-mosaic {
+  grid-template-columns: minmax(0, 3.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 2.27fr) minmax(0, 1fr);
+  aspect-ratio: 2 / 1;
+  gap: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gc-gallery-mosaic .gc-gallery-grid-item {
+  position: relative;
+  min-height: 0;
+}
+.gc-gallery-mosaic .gc-gallery-grid-item:nth-child(1) {
+  grid-row: 1 / 3;
+}
+.gc-gallery-mosaic .gc-gallery-grid-item:nth-child(2) {
+  grid-column: 2 / 4;
+}
+.gc-gallery-mosaic .gc-gallery-grid-item:nth-child(n + 5) {
+  display: none;
+}
+.gc-gallery-mosaic .gc-gallery-grid-img {
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+.gc-gallery-mosaic .gc-gallery-more,
+.gc-gallery-mosaic .gc-gallery-expand {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  pointer-events: none; /* clicks go to the image underneath */
+}
+.gc-gallery-more {
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.gc-gallery-mosaic .gc-gallery-expand {
+  left: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 40px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.65);
+}
+@media (max-width: 639px) {
+  .gc-gallery-mosaic {
+    aspect-ratio: 4 / 3;
+    gap: 6px;
+    border-radius: 8px;
+  }
+  .gc-gallery-more {
+    font-size: 1.1rem;
+  }
+  .gc-gallery-mosaic .gc-gallery-expand {
+    left: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 30px;
+  }
 }
 
 /* ── INLINE IMAGE CAROUSEL ─────────────────────────────────────── */
@@ -7140,4 +7224,75 @@ tr:last-child .gc-loot-td {
 
 .review-article .gaming-content > :last-child {
   margin-bottom: 0;
+}
+
+/* Rounded corners for single and paired images, matching the 3 and 4+ image galleries */
+.gaming-content img.gc-zoomable,
+.gaming-content .gc-figure img {
+  border-radius: 12px;
+}
+.gc-gallery-grid-2 {
+  gap: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .gaming-content img.gc-zoomable,
+  .gaming-content .gc-figure img {
+    border-radius: 8px;
+  }
+  .gc-gallery-grid-2 {
+    gap: 6px;
+    border-radius: 8px;
+  }
+}
+
+/* Video embeds take the same rounded corners as images */
+.gaming-content .youtube-embed,
+.gaming-content .twitch-embed {
+  border-radius: 12px;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .gaming-content .youtube-embed,
+  .gaming-content .twitch-embed {
+    border-radius: 8px;
+  }
+}
+
+/* A heading needs more room than body text after an image and its credit */
+.gaming-content .gc-figure + :is(h2, h3, h4) {
+  margin-top: 2rem !important;
+}
+
+/* News, guide, list, deal and opinion pages: the title block and media span from the featured image's
+   left edge, and the body text is inset equally on both sides within them. */
+@media (min-width: 1024px) {
+  .wide-prose .gaming-content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, .code-block-wrapper, hr, .table-wrapper),
+  .wide-prose .gaming-content .mod-guide-section > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, .code-block-wrapper, hr, .table-wrapper) {
+    max-width: calc(100% - 118px);
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+/* Every card-like block inside an article has the same rounded corners as the images. */
+.gaming-content :is(blockquote, .table-wrapper, .code-block-wrapper, .pull-quote, .boss-card, .build-card, .benchmark-card,
+  .gc-mod-card, .review-score-card, .pros-cons-block, .req-grid, .patch-notes-block, .faq-item, .gc-controversy-block,
+  .gc-cb-summary, .gc-related-articles, .gc-inline-poll, .gc-loot-table-wrap, .gc-comparison-table,
+  .gc-stat-compare-table, .gc-newsletter-cta--card, .deal-card-block, .spoiler-block) {
+  border-radius: 12px !important;
+}
+/* Clip coloured header rows and inner panels to the curve. Tables keep their own sideways scrolling. */
+.gaming-content :is(.boss-card, .build-card, .benchmark-card, .gc-mod-card, .review-score-card, .pros-cons-block,
+  .req-grid, .patch-notes-block, .faq-item) {
+  overflow: clip;
+}
+@media (max-width: 639px) {
+  .gaming-content :is(blockquote, .table-wrapper, .code-block-wrapper, .pull-quote, .boss-card, .build-card, .benchmark-card,
+    .gc-mod-card, .review-score-card, .pros-cons-block, .req-grid, .patch-notes-block, .faq-item, .gc-controversy-block,
+    .gc-cb-summary, .gc-related-articles, .gc-inline-poll, .gc-loot-table-wrap, .gc-comparison-table,
+    .gc-stat-compare-table, .gc-newsletter-cta--card, .deal-card-block, .spoiler-block) {
+    border-radius: 8px !important;
+  }
 }

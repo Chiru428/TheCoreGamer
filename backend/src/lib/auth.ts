@@ -101,6 +101,7 @@ import { NextRequest } from "next/server";
 import { headers } from "next/headers";
 import { getToken } from "next-auth/jwt";
 import { jwtCallback, sessionCallback } from "./auth-callbacks";
+import { isSessionLive } from "./sessionCheck";
 
 const {
   handlers,
@@ -198,6 +199,7 @@ const {
 
 export const auth = async (...args: any[]) => {
   if (args.length === 0) {
+    let token: any = null;
     try {
       const reqHeaders = await headers();
       // Reconstruct a NextRequest so getToken can parse the cookies securely
@@ -215,17 +217,18 @@ export const auth = async (...args: any[]) => {
         cookieName = "next-auth.session-token";
       }
 
-      const token = await getToken({
+      token = await getToken({
         req,
         secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
         secureCookie: cookieName.startsWith("__Secure-"),
         salt: cookieName,
         cookieName,
       });
-      if (token) return { user: token } as any;
     } catch (e) {
       // Fallback if headers() fails
     }
+    // Outside the try, so a failed lookup is an error rather than a way past the check.
+    if (token) return ((await isSessionLive(token)) ? { user: token } : null) as any;
   }
   return (originalAuth as any)(...args);
 };

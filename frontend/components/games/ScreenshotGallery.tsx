@@ -56,7 +56,7 @@ export function SubmitForm({ slug, onSubmitted, onClose }: { slug: string; onSub
     setEntries(prev => [...prev, ...newEntries]);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     setIsDragging(false);
     addFiles(Array.from(e.dataTransfer.files));

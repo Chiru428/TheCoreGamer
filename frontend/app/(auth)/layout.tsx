@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Bot } from '@/components/ui/empty/PixelScene';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -6,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Background SVG Tech Lines (Angular 45-deg) */}
       {/* NOTE: SVG path `d` and `transform` attributes do NOT support CSS calc().
           Use a viewBox-based coordinate system instead for responsive positioning. */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-30 dark:opacity-30 opacity-60">
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-60 dark:opacity-30">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" preserveAspectRatio="none">
           <defs>
             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -74,13 +75,21 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </svg>
       </div>
 
-      <div className="relative z-10 w-full max-w-[480px] px-4">
-        {/* Card content (login or register page) */}
-        {children}
+      <div className="relative z-10 w-full max-w-120 px-4">
+        {/* Card content, with the mascot standing beside it on wide screens */}
+        <div className="relative">
+          {children}
+          <div className="pointer-events-none absolute right-full bottom-0 hidden w-28 lg:block" aria-hidden>
+            <svg viewBox="0 0 18 18" className="px-scene" shapeRendering="crispEdges" focusable="false">
+              <rect x={0} y={17} width={18} height={1} className="px-s" />
+              <Bot x={2} y={0} />
+            </svg>
+          </div>
+        </div>
 
         {/* Back link */}
         <div className="mt-8 text-center">
-          <Link href="/" className="text-[11px] text-[#555] dark:text-[#555] hover:text-[#888] dark:hover:text-[#888] transition-colors flex items-center justify-center gap-1 uppercase tracking-wider">
+          <Link href="/" className="text-[12px] text-text-dim hover:text-text-primary transition-colors flex items-center justify-center gap-1 uppercase tracking-wider">
             <span aria-hidden="true">←</span> Back to TheCoreGamer
           </Link>
         </div>

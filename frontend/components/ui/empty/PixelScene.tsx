@@ -43,7 +43,7 @@ const BOT = [
 ];
 
 /** The mascot. 14×17 pixels, so feet rest on y + 17. */
-function Bot({ x, y, asleep = false }: { x: number; y: number; asleep?: boolean }) {
+export function Bot({ x, y, asleep = false }: { x: number; y: number; asleep?: boolean }) {
   return (
     <g>
       <Sprite x={x} y={y} rows={BOT} />

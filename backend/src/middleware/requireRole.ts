@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getClientIp } from "@/middleware/rateLimit";
 import type { Role } from "@/generated/prisma";
+import { isSessionLive } from "@/lib/sessionCheck";
 
 /**
  * Checks whether the requester's IP is in the admin allowlist.
@@ -65,7 +66,8 @@ export async function requireRole(
       salt: cookieName,
       cookieName,
     });
-    if (token) session = { user: token };
+    // An ended session is refused here, without falling back to auth().
+    if (token) session = (await isSessionLive(token)) ? { user: token } : { user: null };
   }
   if (!session) {
     session = await auth();
@@ -113,7 +115,8 @@ export async function requireAuth(request?: Request) {
       salt: cookieName,
       cookieName,
     });
-    if (token) session = { user: token };
+    // An ended session is refused here, without falling back to auth().
+    if (token) session = (await isSessionLive(token)) ? { user: token } : { user: null };
   }
   if (!session) {
     session = await auth();

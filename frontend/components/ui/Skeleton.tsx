@@ -78,7 +78,7 @@ function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number })
 export function RowCardSkeleton() {
   return (
     <div className="flex items-center gap-3 sm:gap-5 py-4 sm:py-5">
-      <Skeleton className="aspect-video w-39 sm:w-67.5 xl:w-[320px] shrink-0 rounded-[10px]" />
+      <Skeleton className="aspect-video w-39 sm:w-67.5 xl:w-80 shrink-0 rounded-[10px]" />
       <div className="flex-1 min-w-0 space-y-2.5">
         <Skeleton className="h-3 w-1/4 rounded-md" />
         <Skeleton className="h-5 w-full rounded-md" />
@@ -178,59 +178,51 @@ export function ReviewDetailSkeleton() {
           {/* Everything after the body stays in the 910px reading column */}
           <div className="max-w-227.5 mx-auto">
 
-          {/* Game card (mirrors components/review/ReviewInfoCard.tsx): cover panel with the hexagon
-              score, title and user stars on the left; divided sections on the right */}
-          <div className="my-6 grid md:grid-cols-[340px_1fr] overflow-hidden border border-border bg-bg-surface">
-            {/* Same layout on every size: info laid over the cover; 2:3 on phones, taller panel from md up */}
-            <div className="relative aspect-3/4 md:aspect-auto md:min-h-100">
+          {/* Game card (mirrors components/review/ReviewInfoCard.tsx): full cover with the score and title
+              on the left; divided sections on the right */}
+          <div className="my-6 grid md:grid-cols-[300px_1fr] overflow-hidden rounded-2xl border border-border bg-bg-surface">
+            <div className="relative h-100 md:h-auto md:min-h-112.5">
               <Skeleton className="absolute inset-0 rounded-none" />
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-5 pb-5">
                 <div className="flex items-center gap-3.5">
-                  <Skeleton
-                    className="shrink-0"
-                    style={{
-                      width: 58, height: 67, borderRadius: 0,
-                      clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-                    }}
-                  />
+                  <Skeleton className="h-12 w-19 shrink-0 rounded-xl" />
                   <div className="space-y-2">
-                    <Skeleton className="h-5 w-28" />
-                    <Skeleton className="h-4 w-36" />
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-3 w-32" />
                   </div>
                 </div>
                 <Skeleton className="h-7 w-48" />
-                <Skeleton className="h-9 w-full rounded-lg" />
               </div>
             </div>
             <div className="flex min-w-0 flex-col divide-y divide-border">
-              <div className="px-6 py-5">
-                <Skeleton className="mb-3 h-3 w-16" />
+              <div className="px-5 py-3">
+                <Skeleton className="mb-2 h-3 w-16" />
                 <div className="flex gap-2.5">
                   <Skeleton className="h-8 w-28 rounded-full" />
                   <Skeleton className="h-8 w-32 rounded-full" />
                 </div>
               </div>
-              <div className="px-6 py-5">
-                <Skeleton className="mb-3 h-3 w-20" />
+              <div className="px-5 py-3">
+                <Skeleton className="mb-2 h-3 w-20" />
                 <div className="flex gap-2.5">
-                  <Skeleton className="h-10 w-24 rounded-lg" />
-                  <Skeleton className="h-10 w-32 rounded-lg" />
-                  <Skeleton className="h-10 w-24 rounded-lg" />
+                  <Skeleton className="h-8 w-24 rounded-lg" />
+                  <Skeleton className="h-8 w-32 rounded-lg" />
+                  <Skeleton className="h-8 w-24 rounded-lg" />
                 </div>
               </div>
-              <div className="px-6 py-5">
-                <Skeleton className="mb-3 h-3 w-16" />
+              <div className="px-5 py-3">
+                <Skeleton className="mb-2 h-3 w-16" />
                 <div className="flex items-center gap-4">
-                  <Skeleton className="h-14 w-14 rounded-xl" />
+                  <Skeleton className="h-10 w-14 rounded-xl" />
                   <div className="space-y-2">
                     <Skeleton className="h-5 w-24" />
                     <Skeleton className="h-4 w-44" />
                   </div>
                 </div>
               </div>
-              <div className="px-6 py-5">
-                <Skeleton className="mb-3 h-3 w-16" />
-                <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:gap-x-8">
+              <div className="px-5 py-3">
+                <Skeleton className="mb-2 h-3 w-16" />
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(115px,1fr))] gap-x-4 gap-y-2">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div key={i} className="space-y-2">
                       <Skeleton className="h-3 w-20" />
@@ -239,8 +231,8 @@ export function ReviewDetailSkeleton() {
                   ))}
                 </div>
               </div>
-              <div className="mt-auto px-6 py-5">
-                <Skeleton className="mb-3 h-3 w-14" />
+              <div className="mt-auto px-5 py-3">
+                <Skeleton className="mb-2 h-3 w-14" />
                 <div className="flex gap-2.5">
                   <Skeleton className="h-11 w-28 rounded-lg" />
                   <Skeleton className="h-11 w-32 rounded-lg" />
@@ -280,15 +272,15 @@ export function ReviewDetailSkeleton() {
 
 export function DetailSkeleton() {
   return (
-    <article className="max-w-7xl mx-auto px-4 lg:px-0 pt-0 pb-6 md:py-6 relative">
+    <article className="max-w-7xl mx-auto px-4 min-[1328px]:px-0 pt-0 pb-6 md:py-6 relative">
       {/* Full-width featured image */}
       <div className="w-full">
-        <Skeleton className="w-full aspect-video rounded-none border-0" />
+        <Skeleton className="mt-4 md:mt-0 w-full aspect-video rounded-xl border-0" />
       </div>
 
-      <div className="max-w-[945.6px] lg:pl-17 relative">
+      <div className="max-w-[945.6px] relative">
         {/* Sticky left action bar — 3 square icon buttons */}
-        <div className="hidden lg:flex flex-col absolute left-0 top-0 bottom-250 w-11 pt-4">
+        <div className="hidden min-[1408px]:flex flex-col absolute -left-12 top-0 bottom-250 w-11 pt-4">
           <div className="sticky top-24 flex flex-col items-center">
             <Skeleton className="h-11 w-11 rounded-none" />
             <Skeleton className="h-11 w-11 rounded-none" />
@@ -300,10 +292,10 @@ export function DetailSkeleton() {
           <div className="flex-1 min-w-0">
             <div
               className="flex flex-col lg:flex-row gap-8"
-              style={{ width: 'calc(100% + max(0px, min(100vw, 1280px) - 945.6px))' }}
+              style={{ width: 'calc(100% + max(0px, min(100vw - 3rem, 1280px) - 945.6px))' }}
             >
-              {/* Main column — matches lg:w-[849.6px] lg:border-r-2 */}
-              <div className="w-full lg:w-[849.6px] lg:shrink-0 lg:border-r-2 lg:border-border lg:pr-8">
+              {/* Main column — matches lg:w-[917.6px] */}
+              <div className="w-full min-w-0 lg:w-[917.6px] lg:pr-8">
 
                 {/* Breadcrumb + Title */}
                 <div className="mt-1 md:mt-2 mb-3 md:mb-6">

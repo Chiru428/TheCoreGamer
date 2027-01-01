@@ -11,8 +11,9 @@ import type { Comment, CommentSort, TenorGif } from '@/types';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import CommentItem from './CommentItem';
+import EmptyState from '@/components/ui/empty/EmptyState';
 import Button from '@/components/ui/Button';
-import { MessageSquare, LogIn, Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon, EyeOff, Quote, AtSign, X, Smile } from 'lucide-react';
+import { LogIn, Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon, EyeOff, Quote, AtSign, X, Smile } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Theme as EmojiPickerTheme, EmojiStyle } from 'emoji-picker-react';
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
@@ -462,7 +463,7 @@ function CommentForm({
             {isInline && (
               <Button type="button" variant="ghost" size="sm" onClick={() => { setReplyTo(null); reset({ body: '' }); setGifPreview(null); clearEditor(); }}>Cancel</Button>
             )}
-            <Button type="submit" size="sm" loading={isSubmitting} className="rounded-full px-5! bg-white text-black hover:bg-gray-200 dark:bg-[#E4E6EB] dark:text-[#050505] dark:hover:bg-[#D8DADF] border-none font-bold">{isInline ? 'Reply' : 'Comment'}</Button>
+            <Button type="submit" size="sm" loading={isSubmitting} className="rounded-full px-5! bg-[#00e5a0] text-black hover:bg-[#00c98c] dark:bg-[#00e5a0] dark:text-black dark:hover:bg-[#00c98c] border-none font-bold">{isInline ? 'Reply' : 'Comment'}</Button>
           </div>
         </div>
       </div>
@@ -1008,12 +1009,12 @@ export default function CommentSection({ articleId }: CommentSectionProps) {
   };
 
   return (
-    <section className="mt-8 pt-8 border-t-[3px] border-border scroll-mt-28" id="comments">
+    <section className="mt-8 pt-8 border-t border-border scroll-mt-28" id="comments">
       <h3 className="text-lg font-bold text-text-primary mb-6 flex items-center">
         {isLoading ? (
           <span className="shimmer inline-block w-24 h-6 rounded" />
         ) : (
-          <>{totalCount} {totalCount === 1 ? 'comment' : 'comments'}</>
+          <>{totalCount > 0 ? `${totalCount} ${totalCount === 1 ? 'comment' : 'comments'}` : 'Comments'}</>
         )}
       </h3>
 
@@ -1073,10 +1074,7 @@ export default function CommentSection({ articleId }: CommentSectionProps) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-8">
-          <MessageSquare className="w-10 h-10 text-border mx-auto mb-3" />
-          <p className="text-sm text-text-muted">No comments yet. Be the first to share your thoughts!</p>
-        </div>
+        <EmptyState scene="community" title="No comments yet" description="Be the first to share your thoughts!" compact />
       )}
     </section>
   );

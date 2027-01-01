@@ -10,7 +10,7 @@ interface Props {
 export default function FeaturedImage({ src, alt, credit, priority }: Props) {
   return (
     <>
-      <div className="relative left-1/2 -ml-[50vw] w-screen md:left-0 md:ml-0 md:w-full aspect-video overflow-hidden mt-0 md:mt-6 rounded-none border-0">
+      <div className="relative w-full aspect-video overflow-hidden mt-4 md:mt-6 rounded-xl border-0">
         <Image quality={100} 
           src={src} 
           alt={alt} 
@@ -21,7 +21,7 @@ export default function FeaturedImage({ src, alt, credit, priority }: Props) {
         />
       </div>
       {credit && (
-        <p className="text-[11px] text-text-dim mt-1 mb-[6px] px-4 md:px-0">
+        <p className="text-[11px] text-text-dim mt-1 mb-1.5">
           © {credit}
         </p>
       )}

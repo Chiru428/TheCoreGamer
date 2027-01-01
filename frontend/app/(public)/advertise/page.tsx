@@ -1,82 +1,74 @@
-import { Metadata } from 'next';
-import { SITE_NAME } from '@/lib/constants';
+import { Check } from 'lucide-react';
+import { buildMeta } from '@/lib/seo';
+import PageShell, { AccentBar, GIBSON, PANEL } from '@/components/legal/PageShell';
+import { AUTH_BUTTON } from '@/components/auth/AuthFields';
+import { cn } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: `Advertise with Us - ${SITE_NAME}`,
-  description: 'Reach our engaged gaming audience. Learn about advertising opportunities on TheCoreGamer.',
-};
+export const metadata = buildMeta({
+  title: 'Advertise with TheCoreGamer',
+  description: 'Newsletter sponsorships and custom campaigns on TheCoreGamer.',
+  url: '/advertise',
+});
+
+const MAIL = 'partnerships@thecoregamer.com';
+
+const PACKAGES = [
+  { name: 'Standard', price: '$199', unit: 'per send', features: ['A sponsored section in one newsletter', 'Headline, text and button', 'Sent to all confirmed subscribers'] },
+  { name: 'Featured', price: '$499', unit: '3 sends a month', featured: true, features: ['A sponsored section in three newsletters', 'Featured image, headline, text and button', 'Optional targeting by genre or platform'] },
+  { name: 'Premium', price: '$1,499', unit: 'per month', features: ['A sponsored section in every weekly newsletter', 'Top placement and help with the creative', 'Report with open and click rates'] },
+];
+
+const STEPS = [
+  { title: 'Tell us your goal', text: 'What you are promoting, who it is for, your dates and budget.' },
+  { title: 'We suggest a plan', text: 'A package or a custom idea, with audience figures to go with it.' },
+  { title: 'Approve and launch', text: 'You check the sponsored copy before it goes out.' },
+];
+
+const HEADING = 'mt-10 mb-4 text-[25px] font-bold text-text-primary';
 
 export default function AdvertisePage() {
   return (
-    <main className="w-full max-w-[800px] mx-auto px-4 py-16 md:py-24">
-      <h1 className="text-4xl md:text-5xl font-bold mb-6 text-text-strong font-rajdhani">
-        Advertise with Us
-      </h1>
-      
-      <div className="prose dark:prose-invert max-w-none text-text">
-        <p className="text-lg text-text-muted mb-8 leading-relaxed">
-          TheCoreGamer offers a variety of advertising solutions to reach our highly engaged audience of gamers, modders, and tech enthusiasts. 
-        </p>
-
-        <h2 className="text-2xl font-bold mb-4 mt-8 text-text-strong">Why Advertise With Us?</h2>
-        <ul className="list-disc pl-6 mb-8 space-y-2 text-text-muted">
-          <li>Reach a dedicated community of hardcore and casual gamers.</li>
-          <li>High engagement rates on mod guides, reviews, and news.</li>
-          <li>Custom sponsorship opportunities tailored to your brand.</li>
-        </ul>
-
-        <h2 className="text-2xl font-bold mb-4 mt-8 text-text-strong">Newsletter Sponsorship</h2>
-        <p className="mb-6 text-text-muted leading-relaxed">
-          Put your brand directly in front of thousands of engaged gamers with a sponsored section in our newsletter.
-          Each sponsored placement includes a featured image, headline, short description, and a call-to-action
-          button linking to your site.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 not-prose">
-          <div className="bg-bg-surface border border-border p-6 rounded-xl flex flex-col">
-            <p className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-2">Standard</p>
-            <p className="text-3xl font-bold text-text-strong mb-1">$199</p>
-            <p className="text-xs text-text-muted mb-4">per send</p>
-            <ul className="text-sm text-text-muted space-y-1.5 list-disc pl-4 flex-1">
-              <li>Sponsored section in one newsletter send</li>
-              <li>Headline, body copy, and CTA button</li>
-              <li>Sent to our full subscriber list</li>
+    <PageShell group="company" current="/advertise" title="Advertise with Us" intro="Reach people who play, through our newsletter or a campaign built around your release.">
+      <h2 className={HEADING} style={GIBSON}>Newsletter sponsorship</h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        {PACKAGES.map(({ name, price, unit, features, featured }) => (
+          <div key={name} className={cn(PANEL, 'flex flex-col p-6', featured && 'border-(--brand-green) dark:border-(--brand-green)')}>
+            {featured && <AccentBar />}
+            <p className="text-[13px] font-bold uppercase tracking-[2px] text-text-dim">{name}</p>
+            <p className="mt-2 text-[36px] font-bold leading-none text-text-primary" style={GIBSON}>{price}</p>
+            <p className="mt-1 text-[14px] text-text-dim">{unit}</p>
+            <ul className="mt-5 space-y-2.5">
+              {features.map((feature) => (
+                <li key={feature} className="flex gap-2.5 text-[15px] leading-snug text-text-muted">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-(--brand-green)" aria-hidden />
+                  {feature}
+                </li>
+              ))}
             </ul>
           </div>
-          <div className="bg-bg-surface border border-accent p-6 rounded-xl flex flex-col relative">
-            <span className="absolute -top-3 left-6 bg-accent text-white text-xs font-bold px-2 py-0.5 rounded-full">Most Popular</span>
-            <p className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-2">Featured</p>
-            <p className="text-3xl font-bold text-text-strong mb-1">$499</p>
-            <p className="text-xs text-text-muted mb-4">3 sends / month</p>
-            <ul className="text-sm text-text-muted space-y-1.5 list-disc pl-4 flex-1">
-              <li>Sponsored section across 3 newsletter sends</li>
-              <li>Featured image + headline, body copy, and CTA</li>
-              <li>Optional audience segmentation by genre/platform</li>
-            </ul>
-          </div>
-          <div className="bg-bg-surface border border-border p-6 rounded-xl flex flex-col">
-            <p className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-2">Premium</p>
-            <p className="text-3xl font-bold text-text-strong mb-1">$1,499</p>
-            <p className="text-xs text-text-muted mb-4">per month</p>
-            <ul className="text-sm text-text-muted space-y-1.5 list-disc pl-4 flex-1">
-              <li>Sponsored section in every weekly send</li>
-              <li>Priority placement and creative support</li>
-              <li>Performance report with open &amp; click rates</li>
-            </ul>
-          </div>
-        </div>
-
-        <h2 className="text-2xl font-bold mb-4 mt-8 text-text-strong">Get in Touch</h2>
-        <p className="mb-4 text-text-muted">
-          For all advertising inquiries, please reach out to our partnerships team. We'll be happy to provide our media kit and discuss how we can work together.
-        </p>
-
-        <div className="bg-bg-surface border border-border p-6 rounded-xl mt-8">
-          <p className="font-bold text-accent mb-2">Email our partnerships team:</p>
-          <a href="mailto:partnerships@thecoregamer.com" className="text-lg hover:underline decoration-accent underline-offset-4">
-            partnerships@thecoregamer.com
-          </a>
-        </div>
+        ))}
       </div>
-    </main>
+
+      <h2 className={HEADING} style={GIBSON}>How it works</h2>
+      <ol className="grid gap-4 md:grid-cols-3">
+        {STEPS.map(({ title, text }, index) => (
+          <li key={title} className={cn(PANEL, 'p-6')}>
+            <p className="text-[28px] font-bold text-(--brand-green)" style={GIBSON}>{index + 1}</p>
+            <p className="mt-1 text-[17px] font-bold text-text-primary">{title}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-text-muted">{text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className={cn(PANEL, 'mt-10 px-6 py-8 text-center md:px-10')}>
+        <AccentBar />
+        <h2 className="text-[25px] font-bold text-text-primary" style={GIBSON}>Start a conversation</h2>
+        <p className="mx-auto mt-2 max-w-[60ch] text-[16px] leading-relaxed text-text-muted">
+          Sponsored content is always labelled, and sponsorship never affects review scores.
+        </p>
+        <a href={`mailto:${MAIL}`} className={cn(AUTH_BUTTON, 'mx-auto mt-5 max-w-80')}>Email our partnerships team</a>
+        <p className="mt-3 break-all text-[14px] text-text-dim">{MAIL}</p>
+      </div>
+    </PageShell>
   );
 }

@@ -137,8 +137,9 @@ export default function SaveToListDropdown({ articleId }: SaveToListDropdownProp
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-semibold whitespace-nowrap transition-transform hover:scale-105 text-white"
-        style={{ backgroundColor: isSaved ? 'var(--accent)' : '#6b7280' }}
+        className={`flex items-center gap-1.5 h-9 pl-3 pr-3.5 rounded-full border text-[13px] font-semibold whitespace-nowrap transition-all hover:scale-105 active:scale-95 ${
+          isSaved ? 'text-(--brand-green) border-(--brand-green)/50 bg-(--brand-green)/15' : 'text-text-muted border-border bg-(--bg2) hover:border-(--brand-green)/50 hover:text-text-primary'
+        }`}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={isSaved ? 'In your lists' : 'Add to list'}

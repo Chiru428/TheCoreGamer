@@ -4,8 +4,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useUIStore } from '@/store/uiStore';
-import { Mail, MessageSquare, Loader2, Check } from 'lucide-react';
+import { Mail, Loader2, Check, LifeBuoy, ShieldCheck, Megaphone, Copyright } from 'lucide-react';
+import PageShell, { AccentBar, GIBSON, PANEL } from '@/components/legal/PageShell';
+import { AUTH_BUTTON } from '@/components/auth/AuthFields';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import Link from 'next/link';
 import { submitContactForm } from '@/lib/api';
 
 const schema = z.object({ 
@@ -15,6 +19,17 @@ const schema = z.object({
   message: z.string().min(10, 'Message must be at least 10 characters'),
   website: z.string().optional(),
 });
+
+const FIELD =
+  'w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-[16px] text-text-primary outline-none transition-colors placeholder:text-gray-500 focus:border-(--brand-green) focus:ring-1 focus:ring-(--brand-green) dark:border-border dark:bg-black/30 dark:placeholder:text-white/50';
+const LABEL = 'mb-1.5 block text-[14px] font-semibold text-text-primary';
+
+const TOPICS = [
+  { Icon: LifeBuoy, title: 'Help and corrections', text: 'Account trouble, feedback or an error in an article.', email: 'support@thecoregamer.com' },
+  { Icon: ShieldCheck, title: 'Privacy', text: 'Questions about your data or a request to erase it.', email: 'privacy@thecoregamer.com' },
+  { Icon: Megaphone, title: 'Advertising', text: 'Sponsorships and partnerships.', email: 'partnerships@thecoregamer.com' },
+  { Icon: Copyright, title: 'Copyright', text: 'Report content that uses your work.', email: 'dmca@thecoregamer.com' },
+];
 
 export default function ContactPage() {
   const { addToast } = useUIStore();
@@ -42,125 +57,73 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-16 md:py-24">
-      <div className="rounded-2xl bg-white/90 dark:bg-[#333333] backdrop-blur-md shadow-[0_8px_40px_rgba(0,0,0,0.1)] dark:shadow-2xl p-8 lg:p-12 border border-gray-200 dark:border-white/[0.04]">
-        
-        <div className="flex items-center justify-center gap-4 mb-6">
-          <div className="relative z-10 flex items-center gap-3 logo-container">
-            <div className="flex flex-col items-center justify-center leading-none text-center">
-              <div className="relative w-[60px] h-[60px] mb-2">
-                <img 
-                  src="/logo_circle_black.svg?v=2" 
-                  alt="TCG Logo" 
-                  className="w-full h-full object-contain block dark:hidden"
-                />
-                <img 
-                  src="/logo_circle_white.svg?v=2" 
-                  alt="TCG Logo" 
-                  className="w-full h-full object-contain hidden dark:block"
-                />
+    <PageShell group="company" current="/contact" title="Contact Us" intro="A question, a tip or something we got wrong? Send a message, or email the right team directly.">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className={cn(PANEL, 'px-5 py-7 md:px-8')}>
+          <AccentBar />
+          <h2 className="mb-5 text-[23px] font-bold text-text-primary" style={GIBSON}>Send a message</h2>
+          <form onSubmit={handleSubmit(onSubmit as never)} className="space-y-4">
+            {/* Honeypot — hidden from people, bots fill it */}
+            <input
+              {...register('website')}
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-2499.75 h-0 w-0 opacity-0"
+            />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className={LABEL}>Your name</label>
+                <input {...register('name')} id="contact-name" type="text" autoComplete="name" className={FIELD} />
+                {errors.name && <p className="mt-1 pl-1 text-xs text-red-500">{errors.name?.message as string}</p>}
               </div>
-              <span className="logo-text text-gray-600 dark:text-[#ccc]" style={{ fontFamily: "'Barlow', sans-serif", fontWeight: 600, fontSize: '18px', letterSpacing: '0.5px', marginTop: '4px', textTransform: 'uppercase' }}>
-                Contact Support
-              </span>
+              <div>
+                <label htmlFor="contact-email" className={LABEL}>Email address</label>
+                <input {...register('email')} id="contact-email" type="email" autoComplete="email" className={FIELD} />
+                {errors.email && <p className="mt-1 pl-1 text-xs text-red-500">{errors.email?.message as string}</p>}
+              </div>
             </div>
-          </div>
-        </div>
-
-        <p className="text-base text-gray-500 dark:text-[#777] text-center mb-10 mt-2">
-          Have a question or feedback? We&apos;d love to hear from you.
-        </p>
-
-        <form onSubmit={handleSubmit(onSubmit as never)} className="space-y-4">
-          {/* Honeypot — hidden from people, bots fill it */}
-          <input
-            {...register('website')}
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="absolute -left-[9999px] h-0 w-0 opacity-0"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Name field */}
-            <div className="relative">
-              <input 
-                {...register('name')} 
-                type="text" 
-                placeholder="Your Name" 
-                className="w-full bg-white dark:bg-[#222222] border border-gray-300 shadow-sm dark:border-white/[0.06] focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 text-black dark:text-white rounded-xl px-4 py-3.5 text-[15px] outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-[#555]" 
-              />
-              {errors.name && <p className="text-red-500 text-xs mt-1 pl-1">{errors.name?.message as string}</p>}
+              <div>
+                <label htmlFor="contact-subject" className={LABEL}>Subject</label>
+                <input {...register('subject')} id="contact-subject" type="text" className={FIELD} />
+                {errors.subject && <p className="mt-1 pl-1 text-xs text-red-500">{errors.subject?.message as string}</p>}
+              </div>
+            <div>
+              <label htmlFor="contact-message" className={LABEL}>Message</label>
+              <textarea {...register('message')} id="contact-message" rows={7} className={cn(FIELD, 'resize-y')} />
+              {errors.message && <p className="mt-1 pl-1 text-xs text-red-500">{errors.message?.message as string}</p>}
             </div>
 
-            {/* Email field */}
-            <div className="relative">
-              <input 
-                {...register('email')} 
-                type="email" 
-                placeholder="Email Address" 
-                className="w-full bg-white dark:bg-[#222222] border border-gray-300 shadow-sm dark:border-white/[0.06] focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 text-black dark:text-white rounded-xl px-4 py-3.5 text-[15px] outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-[#555]" 
-              />
-              {errors.email && <p className="text-red-500 text-xs mt-1 pl-1">{errors.email?.message as string}</p>}
-            </div>
-          </div>
-
-          {/* Subject field */}
-          <div className="relative">
-            <input 
-              {...register('subject')} 
-              type="text" 
-              placeholder="Subject" 
-              className="w-full bg-white dark:bg-[#222222] border border-gray-300 shadow-sm dark:border-white/[0.06] focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 text-black dark:text-white rounded-xl px-4 py-3.5 text-[15px] outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-[#555]" 
-            />
-            {errors.subject && <p className="text-red-500 text-xs mt-1 pl-1">{errors.subject?.message as string}</p>}
-          </div>
-
-          {/* Message field */}
-          <div className="relative">
-            <textarea 
-              {...register('message')} 
-              rows={5} 
-              placeholder="Your Message..."
-              className="w-full bg-white dark:bg-[#222222] border border-gray-300 shadow-sm dark:border-white/[0.06] focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 text-black dark:text-white rounded-xl px-4 py-3.5 text-[15px] outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-[#555] resize-y" 
-            />
-            {errors.message && <p className="text-red-500 text-xs mt-1 pl-1">{errors.message?.message as string}</p>}
-          </div>
-
-          <button
-            type="submit"
-            disabled={buttonState === 'loading' || buttonState === 'success'}
-            className="w-full bg-gradient-to-r from-[#1A74DB] to-[#1D84F5] hover:from-[#2580e8] hover:to-[#2e92fc] hover:shadow-[0_0_20px_rgba(29,132,245,0.4)] text-white font-medium rounded-xl py-3.5 text-[15px] transition-all mt-6 flex items-center justify-center gap-2 border border-blue-400/20"
-          >
-            {buttonState === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
-            {buttonState === 'success' && <Check className="w-4 h-4" />}
-            {(buttonState === 'idle' || buttonState === 'error') && (
-              <>
-                <MessageSquare className="w-4 h-4" />
-                Send Message
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="flex items-center my-8">
-          <div className="flex-1 border-t border-gray-200 dark:border-white/[0.04]"></div>
-          <span className="px-4 text-[13px] text-gray-400 dark:text-[#666] font-medium uppercase tracking-wider">or</span>
-          <div className="flex-1 border-t border-gray-200 dark:border-white/[0.04]"></div>
+            <button type="submit" disabled={buttonState === 'loading' || buttonState === 'success'} className={AUTH_BUTTON}>
+              {buttonState === 'loading' && <Loader2 className="h-4 w-4 animate-spin" />}
+              {buttonState === 'success' && <Check className="h-4 w-4" />}
+              {(buttonState === 'idle' || buttonState === 'error') && (
+                <>
+                  <Mail className="h-4 w-4" />
+                  Send message
+                </>
+              )}
+            </button>
+            <p className="text-[13px] text-text-dim">
+              We use these details only to answer you. See our <Link href="/privacy" className="text-(--brand-green) underline">Privacy Policy</Link>.
+            </p>
+          </form>
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center">
-           <Mail className="w-6 h-6 text-[#1A74DB] mb-3" />
-           <p className="text-[15px] text-gray-500 dark:text-[#777]">
-             You can also email us directly at
-           </p>
-           <a href="mailto:support@thecoregamer.com" className="text-base font-medium text-black dark:text-white hover:text-[#1A74DB] dark:hover:text-[#1A74DB] transition-colors mt-1">
-             support@thecoregamer.com
-           </a>
-        </div>
+        <ul className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          {TOPICS.map(({ Icon, title, text, email }) => (
+            <li key={email} className={cn(PANEL, 'p-5')}>
+              <div className="flex items-center gap-2.5">
+                <Icon className="h-5 w-5 text-(--brand-green)" aria-hidden />
+                <h2 className="text-[17px] font-bold text-text-primary" style={GIBSON}>{title}</h2>
+              </div>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-text-muted">{text}</p>
+              <a href={`mailto:${email}`} className="mt-2 block break-all text-[15px] font-semibold text-(--brand-green) hover:underline">{email}</a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </PageShell>
   );
 }
-
-

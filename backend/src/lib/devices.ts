@@ -142,11 +142,15 @@ export async function recordLoginDevice(
     }
   }
 
+  // A removed device gets a new record, so sessions tied to the old one stay ended.
+  if (existing?.revokedAt) {
+    await prisma.userDevice.deleteMany({ where: { id: existing.id } });
+  }
+
   const device = await prisma.userDevice.upsert({
     where: { userId_deviceHash: { userId, deviceHash } },
     update: { 
       lastSeenAt: new Date(), 
-      revokedAt: null,
       ipAddress: anonymizedIp,
       ...(location ? { location } : {})
     },

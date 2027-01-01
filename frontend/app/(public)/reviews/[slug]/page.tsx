@@ -99,26 +99,31 @@ export default async function ReviewDetailPage({ params }: Props) {
         <ReviewHero article={article} />
 
         {/* Article — opaque and stacked above the hero so it slides over the image */}
-        <div className="relative z-10 bg-[var(--bg)] shadow-[0_-24px_48px_rgba(0,0,0,0.35)]">
+        <div className="relative z-10 bg-(--bg) shadow-[0_-24px_48px_rgba(0,0,0,0.35)]">
           {/* 1132px outer column = 1100px of content + 16px padding each side: body images use all 1100px, everything else is held to 910px */}
-          <div className="relative max-w-[1132px] mx-auto px-4 pt-8 pb-10">
+          <div className="relative max-w-283 mx-auto px-4 pt-8 pb-10">
 
-            {/* Sticky action bar, placed outside the 1100px image frame (left: -60px of the column) — xl+ only, it needs the side room */}
+            {/* The article itself. The action bar sticks only within this block, so it scrolls away
+                well before the related tags, as on the other article pages. */}
+            <div className="relative">
+
+            {/* Sticky action bar, placed outside the 1100px image frame — xl+ only, it needs the side room.
+                -84px = 68px left of the column, plus the column's 16px padding. */}
             <div
-              className="hidden xl:block absolute top-8 bottom-0 w-[52px]"
-              style={{ left: -68 }}
+              className="hidden xl:block absolute top-0 bottom-62.5 w-13"
+              style={{ left: -84 }}
             >
               <div
                 className="sticky"
                 style={{ top: 'calc(var(--sticky-offset, 90px) + 16px)' }}
               >
-                <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} />
+                <ArticleActionRail articleId={article.id} likeCount={article._count?.reactions ?? 0} commentCount={article._count?.comments ?? 0} />
               </div>
             </div>
 
             {/* FTC disclosure — must be clear and conspicuous, not buried in fine print */}
             {article.isSponsored && (
-              <div className="max-w-[910px] mx-auto mb-6">
+              <div className="max-w-227.5 mx-auto mb-6">
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: '10px',
                   padding: '10px 16px',
@@ -145,7 +150,7 @@ export default async function ReviewDetailPage({ params }: Props) {
 
             <div id="article-content" className="w-full">
               {article.videoAssets && article.videoAssets.length > 0 && (
-                <div className="max-w-[910px] mx-auto">
+                <div className="max-w-227.5 mx-auto">
                   <MuxPlayerEmbed
                     playbackId={article.videoAssets[0].muxPlaybackId}
                     title={article.videoAssets[0].title || article.title}
@@ -162,7 +167,7 @@ export default async function ReviewDetailPage({ params }: Props) {
               </div>
 
               {/* Everything after the body stays in the 910px reading column */}
-              <div className="max-w-[910px] mx-auto">
+              <div className="max-w-227.5 mx-auto">
 
               {/* Game details + score card, right above the verdict */}
               {review && <ReviewInfoCard article={article} review={review} />}
@@ -194,6 +199,11 @@ export default async function ReviewDetailPage({ params }: Props) {
                 </div>
               )}
 
+              </div>
+            </div>
+            </div>
+
+            <div className="max-w-227.5 mx-auto">
               {article.tags && article.tags.length > 0 && (
                 <div className="mt-8">
                   <p className="text-xs font-semibold uppercase tracking-wide text-text-muted mb-2">Related Tags</p>
@@ -202,7 +212,7 @@ export default async function ReviewDetailPage({ params }: Props) {
                       <Link
                         key={tag.id}
                         href={`/tags/${tag.slug}`}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-text-primary bg-bg-elevated border border-border hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-colors"
+                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-text-primary bg-bg-elevated border border-border hover:border-(--brand-green) hover:text-(--brand-green) transition-colors"
                       >
                         {tag.name}
                       </Link>
@@ -221,10 +231,9 @@ export default async function ReviewDetailPage({ params }: Props) {
               </div>
 
               <div className="w-full flex justify-center">
-                <AdSlot slot="ADS-02" className="w-full max-w-[728px]" />
+                <AdSlot slot="ADS-02" className="w-full max-w-182" />
               </div>
               <CommentSection articleId={article.id} />
-              </div>
             </div>
           </div>
         </div>

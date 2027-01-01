@@ -438,7 +438,7 @@ export default function ArticleBody({ content, className = '', slug }: ArticleBo
       });
     })
 
-    // Gallery grids (2, 3, 4 images)
+    // Gallery grids and mosaics
     const galleryGrids = containerRef.current.querySelectorAll('.gc-gallery-grid[data-type="gallery-grid"]')
     galleryGrids.forEach(grid => {
       const imgs = Array.from(grid.querySelectorAll<HTMLImageElement>('img.gc-gallery-grid-img'))
@@ -450,8 +450,12 @@ export default function ArticleBody({ content, className = '', slug }: ArticleBo
       }))
       imgs.forEach((img, idx) => {
         img.style.cursor = 'zoom-in'
-        img.addEventListener('click', () => {
-          setGalleryLightbox({ images: srcs, index: idx })
+        const open = () => setGalleryLightbox({ images: srcs, index: idx })
+        img.tabIndex = 0
+        img.setAttribute('role', 'button')
+        img.addEventListener('click', open)
+        img.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() }
         })
       })
     })
@@ -1159,9 +1163,9 @@ function renderNode(node: TipTapNode, idCounts: Map<string, number>, docHeadings
     }
 
     case 'codeBlock':
-      return `<div class="code-block-wrapper group my-6 border border-border rounded-lg overflow-hidden bg-background">
-        <div class="flex justify-end items-center px-2 py-1.5 bg-background border-b border-border">
-          <button class="copy-code-btn text-text-muted hover:text-text-primary px-2 py-1 rounded-md text-xs flex items-center gap-1.5 transition-colors" aria-label="Copy code">
+      return `<div class="code-block-wrapper group relative my-6 border border-border rounded-lg overflow-hidden bg-background">
+        <div class="absolute right-2 top-2 z-10">
+          <button class="copy-code-btn bg-background border border-border text-text-muted hover:text-text-primary px-2 py-1 rounded-md text-xs flex items-center gap-1.5 transition-colors" aria-label="Copy code">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
             <span class="copy-text">Copy</span>
           </button>
@@ -1269,41 +1273,26 @@ function renderNode(node: TipTapNode, idCounts: Map<string, number>, docHeadings
       
       if (filled.length === 0) return ''
 
-      if (filled.length >= 2 && filled.length <= 4) {
-        const gridClass = `gc-gallery-grid gc-gallery-grid-${filled.length}`;
-        const imagesHtml = filled.map((slot: any) => 
-          `<div class="gc-gallery-grid-item" data-lb-index="${slot.lbIndex}">
-            <img src="${escapeAttr(slot.src)}" alt="${escapeAttr(slot.alt)}" loading="lazy" decoding="async" class="gc-gallery-grid-img" data-caption="${escapeAttr(slot.caption || '')}" data-credit="${escapeAttr(slot.credit || '')}" />
+      // 2–3 images are a plain grid. 4 or more become a mosaic: one large tile, one wide tile and two
+      // small ones. Images past the fourth stay in the markup (hidden) so the viewer can show them all,
+      // and the fourth tile says how many more there are.
+      const isMosaic = filled.length >= 4
+      const gridClass = isMosaic ? 'gc-gallery-grid gc-gallery-mosaic' : `gc-gallery-grid gc-gallery-grid-${filled.length}`;
+      const imagesHtml = filled.map((slot: any, i: number) => {
+        const more = isMosaic && i === 3 && filled.length > 4
+          ? `<div class="gc-gallery-more" aria-hidden="true">+${filled.length - 4}</div>`
+          : ''
+        const expand = isMosaic && i === 0
+          ? `<div class="gc-gallery-expand" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></div>`
+          : ''
+        return `<div class="gc-gallery-grid-item" data-lb-index="${slot.lbIndex}">
+            <img src="${escapeAttr(slot.src)}" alt="${escapeAttr(slot.alt)}" loading="lazy" decoding="async" class="gc-gallery-grid-img" data-caption="${escapeAttr(slot.caption || '')}" data-credit="${escapeAttr(slot.credit || '')}" />${more}${expand}
           </div>`
-        ).join('')
+      }).join('')
 
-        return `<div class="${gridClass}" data-type="gallery-grid" data-lb-total="${filled.length}">
+      return `<div class="${gridClass}" data-type="gallery-grid" data-lb-total="${filled.length}">
           ${imagesHtml}
         </div>`
-      }
-
-      const thumbnails = filled.map((slot: any, i: number) =>
-        `<button class="gc-gallery-lb-thumb${i === 0 ? ' active' : ''}" data-dot="${i}" aria-label="Go to image ${i+1}">
-          <img src="${escapeAttr(slot.src)}" alt="Thumbnail" loading="lazy" />
-        </button>`
-      ).join('')
-
-      const hiddenImages = filled.map((slot: any) => 
-         `<img src="${escapeAttr(slot.src)}" alt="${escapeAttr(slot.alt)}" loading="lazy" decoding="async" data-lb-index="${slot.lbIndex}" data-caption="${escapeAttr(slot.caption || '')}" data-credit="${escapeAttr(slot.credit || '')}" style="display:none" />`
-      ).join('')
-
-      return `<div class="gc-inline-carousel" data-type="gallery" data-lb-total="${filled.length}">
-        ${hiddenImages}
-        <div class="gc-gallery-lightbox-card">
-          <div class="gc-gallery-lightbox-img-wrap">
-            <div class="carousel-counter-overlay">1 of ${filled.length}</div>
-            <img class="main-carousel-img" src="${escapeAttr(filled[0].src)}" alt="${escapeAttr(filled[0].alt)}" />
-            <button class="gc-gallery-lb-arrow gc-gallery-lb-prev" aria-label="Previous"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-            <button class="gc-gallery-lb-arrow gc-gallery-lb-next" aria-label="Next"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-          </div>
-          <div class="gc-gallery-lb-thumbnails">${thumbnails}</div>
-        </div>
-      </div>`
     }
 
     case 'customDiv':

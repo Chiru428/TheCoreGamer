@@ -4,6 +4,7 @@ import { captureError } from "@/lib/sentry";
 import { successResponse, errorResponse } from "@/types";
 import { recordLoginDevice, parseUserAgent } from "@/lib/devices";
 import { sendNewDeviceAlertEmail } from "@/lib/resend";
+import { isSessionLive } from "@/lib/sessionCheck";
 
 export async function POST(request: Request) {
   try {
@@ -12,7 +13,10 @@ export async function POST(request: Request) {
       return NextResponse.json(errorResponse("Unauthorized"), { status: 401 });
     }
 
-    const { email, name, image, provider, providerAccountId, currentUserId } = await request.json();
+    const {
+      email, name, image, provider, providerAccountId,
+      currentUserId, currentSessionVersion, currentSessionDeviceId,
+    } = await request.json();
 
     if (!provider || !providerAccountId) {
       return NextResponse.json(errorResponse("Missing required fields"), { status: 400 });
@@ -24,6 +28,12 @@ export async function POST(request: Request) {
     // from email — Steam supplies none, and a shared email would otherwise
     // require risky inference.
     if (currentUserId) {
+      // An ended session must not be able to attach a sign-in method to the account.
+      const live = await isSessionLive({ id: currentUserId, sv: currentSessionVersion, did: currentSessionDeviceId });
+      if (!live) {
+        return NextResponse.json(errorResponse("Your session has ended. Please sign in again."), { status: 401 });
+      }
+
       const currentUser = await prisma.user.findUnique({ where: { id: currentUserId } });
       if (!currentUser) {
         return NextResponse.json(errorResponse("Account not found"), { status: 404 });
@@ -64,6 +74,8 @@ export async function POST(request: Request) {
           username: linkedUser.username,
           displayName: linkedUser.displayName,
           avatarUrl: linkedUser.avatarUrl,
+          sessionVersion: linkedUser.sessionVersion,
+          sessionDeviceId: device.id,
         })
       );
     }
@@ -138,6 +150,8 @@ export async function POST(request: Request) {
         username: user.username,
         displayName: user.displayName,
         avatarUrl: user.avatarUrl,
+        sessionVersion: user.sessionVersion,
+        sessionDeviceId: device.id,
       })
     );
   } catch (err) {
